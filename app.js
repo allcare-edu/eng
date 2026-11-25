@@ -1,4 +1,4 @@
-/* 올케어에듀 오답 입력 · 학습 현황 — 화면만 여기(깃허브)에 있고, 저장·집계는 반별 Apps Script가 합니다. (v2: 강사용 ?a= 지원) */
+/* 올케어에듀 오답 입력 · 학습 현황 — 화면만 여기(깃허브)에 있고, 저장·집계는 반별 Apps Script가 합니다. (v3: 강사용 ?a= 지원, 응답 없으면 25초 후 다시 요청) */
 (function () {
   var API = window.API;
   var q = new URLSearchParams(location.search);
@@ -27,10 +27,21 @@
     'window.google={script:{run:mk(null,null)}};})();';
 
   var url = API + '?api=1&' + (a ? 'a=' + encodeURIComponent(a) + (v ? '&v=' + encodeURIComponent(v) : '') : p ? 'p=' + encodeURIComponent(p) : 's=' + encodeURIComponent(s));
-  var tries = 0;
+  // 구글이 가끔 응답을 안 주고 멈추는 일이 있어, 25초가 지나면 끊고 다시 요청합니다 (최대 4번)
+  var TRIES = 4, WAIT = 25000, tries = 0;
+  function getJson(u) {
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT);
+    var req = fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + '_t=' + Date.now() + '_' + tries, ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); });
+    var late = new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, WAIT + 500); });
+    return Promise.race([req, late]).then(function (j) { clearTimeout(timer); return j; },
+                                          function (e) { clearTimeout(timer); throw e; });
+  }
   (function go() {
     tries++;
-    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+    if (tries > 1) show('<p style="font-size:16px;line-height:1.7">조금 오래 걸리고 있어요.<br>다시 불러오는 중… (' + tries + '/' + TRIES + ')</p>');
+    getJson(url).then(function (j) {
       if (j.error) throw new Error(j.error);
       var tag = '<script>' + SHIM + '<\/script>';
       var html = String(j.html || '');
@@ -39,7 +50,7 @@
       document.open(); document.write(html); document.close();
       if (j.title) document.title = j.title;
     }).catch(function () {
-      if (tries < 3) setTimeout(go, 1200 * tries);
+      if (tries < TRIES) setTimeout(go, 800 * tries);
       else fail('화면을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.');
     });
   })();

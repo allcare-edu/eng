@@ -69,10 +69,18 @@ html,body{margin:0;height:100%;background:#f5f6f8;color:#1d2433;font-family:-app
     inner(fr, it.name);
     try { history.replaceState(null, '', location.pathname + location.search + '#' + it.k); } catch (e) {}
   }
-  var tries = 0;
+  var TRIES = 4, WAIT = 25000, tries = 0;   // 응답이 없으면 25초 후 다시 요청 (최대 4번)
+  function getJson(u) {
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT);
+    var req = fetch(u + '&_t=' + Date.now() + '_' + tries, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); });
+    var late = new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, WAIT + 500); });
+    return Promise.race([req, late]).then(function (j) { clearTimeout(timer); return j; },
+                                          function (e) { clearTimeout(timer); throw e; });
+  }
   (function go() {
     tries++;
-    fetch(API + (s ? '?h=' + encodeURIComponent(s) : '?hp=' + encodeURIComponent(p))).then(function (r) { return r.json(); }).then(function (j) {
+    getJson(API + (s ? '?h=' + encodeURIComponent(s) : '?hp=' + encodeURIComponent(p))).then(function (j) {
       if (j.error === 'bad') { fail('링크를 확인해 주세요.<br>이 링크는 사용할 수 없습니다. 학원에서 받은 <b>본인 전용 링크</b>로 들어와 주세요.'); return; }
       if (j.error || !j.items || !j.items.length) throw new Error(j.error || 'empty');
       document.getElementById('who').innerHTML = String(j.name).replace(/[<>&"]/g, '') + '<small>' + (j.role === 'p' ? '학부모님' : '학생') + '</small>';
@@ -85,7 +93,7 @@ html,body{margin:0;height:100%;background:#f5f6f8;color:#1d2433;font-family:-app
       });
       show(items.filter(function (it) { return '#' + it.k === location.hash; })[0] || items[0]);
     }).catch(function () {
-      if (tries < 3) setTimeout(go, 1200 * tries);
+      if (tries < TRIES) setTimeout(go, 800 * tries);
       else fail('화면을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.', true);
     });
   })();
