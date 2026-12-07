@@ -31,6 +31,9 @@
   --cF:light-dark(#A61E4D,#ff8fb1);
   --cG:light-dark(#7A4E1D,#e0b07a);
   --cH:light-dark(#4A5563,#b4bcc8);
+  --cP:light-dark(#0B57D0,#8ab4f8);
+  --cQ:light-dark(#6B6B00,#d6d66b);
+  --cR:light-dark(#5F6368,#bdc1c6);
   --en:"Times New Roman",Tinos,"Liberation Serif",serif;
   --kr:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --gut:max(5vw,16px,env(safe-area-inset-left,0px));
@@ -173,6 +176,33 @@ a{color:inherit}
 .oi .tb{border:1.5px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12.5px;font-weight:800;color:var(--ink2)}
 .oi .go{color:var(--hc);text-decoration:none;font-weight:800}
 .oi .tr{font-size:14px;color:var(--ink2);margin-top:4px}
+.ingtile{display:block;border:2px solid var(--cP);border-radius:12px;padding:11px 14px;margin:14px 0 4px;text-decoration:none}
+.ingtile b{display:block;font-size:16px;color:var(--cP);letter-spacing:-.2px}
+.ingtile span{font-size:13.5px;color:var(--ink2)}
+.more.ingl{margin-left:6px}
+.itab{display:grid;gap:8px}
+.itr{display:block;border:2px solid var(--hc);border-radius:10px;padding:9px 12px;text-decoration:none}
+.itr .h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.itr .h b{color:var(--hc);font-size:16.5px}
+.itr .h span{font-size:13.5px;color:var(--ink2);font-weight:700}
+.itr .m{font-size:14px;margin-top:2px}
+.itr .x,.ipair .x,.ir .x{font-family:var(--en)}
+.itr .x{font-size:16.5px;margin-top:4px}
+.itr .x b,.ipair .x b,.ir .x b{color:var(--hc)}
+.ipair{border-top:1px solid var(--line2);padding:10px 0}
+.ipair:first-of-type{border-top:0;padding-top:4px}
+.ipair .t{font-weight:800;font-size:14px;margin-bottom:5px}
+.ipair .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+.ipair a{display:block;border:2px solid var(--hc);border-radius:10px;padding:8px 11px;text-decoration:none}
+.ipair .x{font-size:16px;line-height:1.45}
+.ipair .v{font-size:13.5px;color:var(--hc);margin-top:3px;font-weight:800}
+.ipair .s{font-size:12px;color:var(--mute);font-weight:800}
+.igrp h4 .n{color:var(--mute);margin-left:6px}
+.igrp .sh{font-size:13.5px;font-weight:800;color:var(--hc);margin:12px 0 2px}
+.ir{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line2);text-decoration:none}
+.ir .s{font-size:12.5px;color:var(--mute);font-weight:800;white-space:nowrap}
+.ir .x{font-size:16px;line-height:1.45}
+.ir .v{grid-column:2;font-size:13px;color:var(--ink2)}
 .oi .tr i{font-style:normal;color:var(--mute);font-weight:800;margin-right:4px}
 .grp{font-size:12.5px;font-weight:800;color:var(--navy);margin:14px 0 0;padding-top:8px;border-top:2px solid var(--line)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
@@ -317,7 +347,8 @@ function cardsHTML(s) {
          `<div class="q">${enWithKeys(s, o[1], o[2], o[3])}</div>` + (o[4] ? `<div class="nt">${esc(o[4])}</div>` : '') +
          `<div class="kr"><span>직독직해</span>${esc(krFor(s, o[1], o[2]))}</div>` +
          `<p class="one">${esc(g.one)}</p>` +
-         `<a class="more" href="#g-${hx(g.id)}" data-from="${s.i}">자세히 보기 · 범위 문장 ${nSent(g.id)}개</a></div>`;
+         `<a class="more" href="#g-${hx(g.id)}" data-from="${s.i}">자세히 보기 · 범위 문장 ${nSent(g.id)}개</a>` +
+         (ING_CATS.includes(g.cat) ? `<a class="more ingl" href="#ing" data-from="${s.i}">-ing 구별하기</a>` : '') + '</div>';
     if (A.list.length > 1) h += `<div class="alt" style="${cvar(g.cat)}">` + A.list.map((x, j) => j === A.cur ? '' :
          `<button type="button" data-alt="${j}" style="${cvar(G[s.o[x][0]].cat)}">${esc(G[s.o[x][0]].name)}</button>`).join('') + '</div>';
   }
@@ -371,8 +402,11 @@ function renderPassage() {
 
 function tapWord(sid, pos) {
   const s = S[sid], seg = SEG[sid].find(g => g.a === pos);
+  const isIng = /ings?$/i.test(s.t.slice(seg.a, seg.b));
+  const kin = o => o[3].some(k => ov(seg.a, seg.b, k[0], k[1])) ? 0 : 1;
+  const ing = o => isIng && !kin(o) && ING_CATS.includes(G[o[0]].cat) ? 0 : 1;
   const list = s.o.map((o, i) => [i, o]).filter(([i, o]) => ov(seg.a, seg.b, o[1], o[2]))
-    .sort((x, y) => (x[1][2] - x[1][1]) - (y[1][2] - y[1][1])).map(x => x[0]);
+    .sort((x, y) => (ing(x[1]) - ing(y[1])) || (kin(x[1]) - kin(y[1])) || ((x[1][2] - x[1][1]) - (y[1][2] - y[1][1]))).map(x => x[0]);
   const A = act[sid];
   if (A && A.pos === pos) { delete act[sid]; paintSent(sid); return; }
   act[sid] = {pos, list, cur: 0};
@@ -383,6 +417,7 @@ function tapWord(sid, pos) {
 function gramIndex() {
   const tapped = Object.entries(st.taps).filter(([p]) => G[p]).sort((a, b) => b[1] - a[1]).slice(0, 6);
   let h = `<p class="intro">시험 범위 25지문에 나온 문법을 ${D.gram.length}가지로 모았어요. 누르면 자세한 설명과 그 문법이 나온 범위 문장이 모두 나옵니다.</p>`;
+  h += `<a class="ingtile" href="#ing"><b>-ing 구별하기 — 동명사 · 현재분사 · 분사구문</b><span>범위의 -ing와 분사구문 ${ingRows().reduce((n, g) => n + g[3].length, 0)}곳을 한 쪽에서 비교해요 · 구별 순서 · 헷갈리는 짝 · 전체 목록</span></a>`;
   if (tapped.length) h += `<h3 style="${cvar('A')}">내가 자주 막힌 문법</h3><div class="ggrid">` + tapped.map(([p, n]) => tile(p, `${n}번 눌러 봄`)).join('') + '</div>';
   for (const [c, name] of D.cats) {
     h += `<h3 style="${cvar(c)}">${esc(name)}</h3><div class="ggrid">` + D.gram.filter(g => g.cat === c).map(g => tile(g.id, nSent(g.id) + '문장')).join('') + '</div>';
@@ -414,6 +449,7 @@ function gramPage(pid, from) {
   $('#gpage').innerHTML = `<div style="${cvar(g.cat)}">` +
     `<button type="button" class="back" data-back="${from || ''}">← ${from ? '보던 문장으로' : '문법 목록'}</button>` +
     `<div class="ctl">${esc(CAT[g.cat])}</div><h2>${esc(g.name)}</h2><p class="lead">${esc(g.one)}</p>` +
+    (ING_CATS.includes(g.cat) ? `<a class="more" href="#ing">-ing 구별하기 — 동명사 · 현재분사 · 분사구문 →</a>` : '') +
     `<div class="sec"><h4>이렇게 알아봐요</h4><ul>${g.sig.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
     `<div class="sec"><h4>이렇게 해석해요</h4><div class="fm">${fm}</div></div>` +
     `<div class="sec"><h4>해석 순서</h4><ol>${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` +
@@ -422,6 +458,32 @@ function gramPage(pid, from) {
     `<ol>${g.ex.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="tr">${esc(ex.r)}</div></div>` +
     `<div class="sec occ"><h4>시험 범위에서 이 문법이 나온 문장 ${Object.keys(bySid).length}개</h4>` +
     `<p class="empty">먼저 해석해 보고 「해석 보기」로 맞춰 보세요.</p>${items}</div></div>`;
+}
+
+const ING_CATS = ['D', 'P', 'Q', 'R'];
+function ingRows() {
+  return D.ing.groups.map(([name, c, pids]) => [name, c, pids, pids.flatMap(p => (OCC[p] || []).map(([sid, oi]) => [p, sid, oi]))]);
+}
+function boldIn(ph, kw) { const i = ph.indexOf(kw); return i < 0 ? esc(ph) : esc(ph.slice(0, i)) + '<b>' + esc(kw) + '</b>' + esc(ph.slice(i + kw.length)); }
+function sLab(sid) { const s = S[sid]; return `${esc(PIDX[sid.split('-')[0]].s)} ${CIRC[s.n - 1] || s.n}`; }
+function ingPage(from) {
+  const I = D.ing, catOf = v => v.includes('분사구문') ? 'Q' : v.includes('동명사') ? 'D' : (v.includes('현재분사') || v.includes('진행형')) ? 'P' : 'R';
+  const rows = ingRows(), total = rows.reduce((n, g) => n + g[3].length, 0);
+  const tab = I.table.map(([t, c, role, mean, ph, kw, sid]) => `<a class="itr" href="#s-${sid}" style="${cvar(c)}"><div class="h"><b>${esc(t)}</b><span>${esc(role)}</span></div>` +
+    `<div class="m">해석 · ${esc(mean)}</div><div class="x">${boldIn(ph, kw)}</div></a>`).join('');
+  const pairs = I.pairs.map(([name, ...two]) => `<div class="ipair"><div class="t">${esc(name)}</div><div class="two">` +
+    two.map(([sid, ph, kw, v]) => `<a href="#s-${sid}" style="${cvar(catOf(v))}"><div class="s">${sLab(sid)}</div><div class="x">${boldIn(ph, kw)}</div><div class="v">${esc(v)}</div></a>`).join('') + '</div></div>').join('');
+  const grp = rows.map(([name, c, pids, list]) => `<div class="sec igrp" style="${cvar(c)}"><h4>${esc(name)}<span class="n">${list.length}곳</span></h4>` +
+    pids.map(p => { const L = list.filter(x => x[0] === p).sort((a, b) => S[a[1]].ord - S[b[1]].ord || S[a[1]].o[a[2]][1] - S[b[1]].o[b[2]][1]); if (!L.length) return '';
+      return `<div class="sh">${esc(G[p].name)} · ${L.length}</div>` + L.map(([pp, sid, oi]) => { const s = S[sid], o = s.o[oi];
+        return `<a class="ir" href="#s-${sid}"><span class="s">${sLab(sid)}</span><span class="x">${enWithKeys(s, o[1], o[2], o[3])}</span>${o[4] ? `<span class="v">${esc(o[4])}</span>` : ''}</a>`; }).join(''); }).join('') + '</div>').join('');
+  $('#gpage').innerHTML = `<div style="${cvar('P')}">` +
+    `<button type="button" class="back" data-back="${from || ''}">← ${from ? '보던 문장으로' : '문법 목록'}</button>` +
+    `<div class="ctl">문법 비교</div><h2>${esc(I.title)} — ${esc(I.sub)}</h2><p class="lead">${esc(I.lead)}</p>` +
+    `<div class="sec"><h4>한눈에 비교</h4><div class="itab">${tab}</div></div>` +
+    `<div class="sec"><h4>구별 순서 — 위에서부터 차례로 물어보기</h4><ol>${I.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` +
+    `<div class="sec"><h4>헷갈리는 짝 — 범위 문장으로</h4>${pairs}</div>` +
+    `<p class="intro">시험 범위의 -ing와 분사구문 ${total}곳을 모두 구별해 두었어요. 누르면 그 문장으로 가서 해석해 볼 수 있어요.</p>${grp}</div>`;
 }
 
 function stats() {
@@ -495,6 +557,7 @@ function route() {
   stopAll();
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('g-')) { const pid = Object.keys(G).find(p => hx(p) === h.slice(2)); if (pid) { show('g'); $('#gidx').hidden = true; $('#gpage').hidden = false; gramPage(pid, route.from); window.scrollTo(0, 0); route.from = null; return; } }
+  if (h === 'ing') { show('g'); $('#gidx').hidden = true; $('#gpage').hidden = false; ingPage(route.from); window.scrollTo(0, 0); route.from = null; return; }
   if (h === 'g') { show('g'); $('#gpage').hidden = true; $('#gidx').hidden = false; gramIndex(); window.scrollTo(0, 0); return; }
   if (h === 'me') { show('me'); stats(); window.scrollTo(0, 0); return; }
   let sid = null;
