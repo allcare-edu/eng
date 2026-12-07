@@ -1,0 +1,555 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>html{color-scheme:light}</style></head><body><title>고1 문법 해석 연습</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for 고1 students who get stuck on grammar while reading
+   IDEA an annotated reading notebook: tap the part you can't read, a margin note opens under the line
+   PICTURE the live sentence card: English in Times, grammar underlines, the opened note card
+   COLOUR white ground, ink, academy navy #1F4E79 leading; eight category colours used only as rules and text
+   TYPE Tinos (Times) for English, Nanum Gothic for Korean
+   LAYOUT sticky header + tabs; one 760px reading column; phone = same column, chips scroll sideways */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#14161a);
+  --card:light-dark(#ffffff,#1a1d22);
+  --ink:light-dark(#1b1d21,#e8e9eb);
+  --ink2:light-dark(#454a52,#c0c4cb);
+  --mute:light-dark(#71767e,#90959d);
+  --line:light-dark(#d9dce1,#31353c);
+  --line2:light-dark(#eceef1,#24272d);
+  --navy:light-dark(#1F4E79,#93bde6);
+  --vcol:light-dark(#0F6E56,#6fd3b8);
+  --ok:light-dark(#18794E,#74d6a3);
+  --hard:light-dark(#B45A00,#ffb562);
+  --cA:light-dark(#1F4E79,#93bde6);
+  --cB:light-dark(#0F6E6E,#6fd3cf);
+  --cC:light-dark(#2E7D32,#8fd694);
+  --cD:light-dark(#A85400,#ffb562);
+  --cE:light-dark(#6B3FA0,#c9a8f3);
+  --cF:light-dark(#A61E4D,#ff8fb1);
+  --cG:light-dark(#7A4E1D,#e0b07a);
+  --cH:light-dark(#4A5563,#b4bcc8);
+  --en:"Times New Roman",Tinos,"Liberation Serif",serif;
+  --kr:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --gut:max(5vw,16px,env(safe-area-inset-left,0px));
+  --gutR:max(5vw,16px,env(safe-area-inset-right,0px));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--kr);overflow-x:clip;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:0 var(--gutR) 48px var(--gut)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--bg);border-bottom:2px solid var(--navy)}
+.top .in{max-width:780px;margin:0 auto;padding:10px var(--gutR) 0 var(--gut)}
+.brand{display:flex;align-items:center;gap:10px}
+.plate{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 6px;display:inline-flex}
+.plate img{height:22px;width:auto;display:block}
+.ttl{font-weight:800;font-size:18px;color:var(--navy);letter-spacing:-.3px}
+.sub{font-size:12.5px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+.tab{padding:9px 12px 10px;font-weight:800;font-size:14.5px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab[aria-current=page]{color:var(--navy);border-bottom-color:var(--navy)}
+#load{padding:40px 0;color:var(--mute)}
+.pchips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:thin}
+.pc{flex:0 0 auto;min-width:44px;padding:7px 9px 6px;border:2px solid var(--line);border-radius:9px;font-weight:800;font-size:13.5px;text-align:center}
+.pc.on{border-color:var(--navy);color:var(--navy)}
+.pc small{display:block;font-size:10.5px;font-weight:700;color:var(--ok);line-height:1.1;min-height:1.1em}
+.phead{border:2px solid var(--navy);border-radius:12px;padding:14px 16px;margin:10px 0 12px}
+.phead .lab{font-size:12.5px;color:var(--mute)}
+.phead h2{margin:4px 0 2px;font-size:19px;line-height:1.35;letter-spacing:-.3px}
+.phead .en{font-family:var(--en);font-size:16px;color:var(--ink2)}
+.phead .gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;text-decoration:none;line-height:1.4}
+.chip i{font-style:normal;color:var(--mute);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.tg{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:800;color:var(--ink2);min-height:36px}
+.tg[aria-pressed=true]{border-color:var(--navy);color:var(--navy)}
+.tg b{font-family:var(--en);font-size:14px}
+.hint{font-size:13.5px;color:var(--ink2);margin:6px 0 4px}
+.legend{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
+.legend b{font-family:var(--en)}
+.sc{border:2px solid var(--line);border-radius:12px;margin:12px 0;background:var(--card);scroll-margin-top:120px}
+.sc.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.sc.hard{border-color:color-mix(in srgb,var(--hard) 65%,var(--line))}
+.sc.flash{border-color:var(--navy)}
+.sh{display:flex;gap:8px;padding:13px 14px 4px}
+.no{font-family:var(--en);font-weight:700;color:var(--navy);font-size:19px;line-height:1.75;flex:0 0 auto}
+.nocol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto}
+.pl{width:34px;height:34px;border:2px solid var(--navy);border-radius:50%;color:var(--navy);font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0}
+.pl.on{border-style:dashed}
+.pl.sm{width:30px;height:30px;font-size:11px}
+.sc.playing{border-color:var(--navy);border-style:dashed}
+.aud{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 6px}
+.pa{border:2px solid var(--navy);color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13.5px;min-height:38px}
+.pa.on{border-style:dashed}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{padding:6px 11px;font-size:13px;font-weight:800;color:var(--mute);min-height:34px}
+.seg button[aria-pressed=true]{color:var(--navy);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.exh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.en{font-family:var(--en);font-size:19px;line-height:2.05;word-break:normal;overflow-wrap:anywhere}
+.en .w{cursor:pointer;border-radius:3px}
+.en .w:hover{background:color-mix(in srgb,var(--navy) 10%,transparent)}
+.en .g{text-decoration:underline dotted color-mix(in srgb,var(--mute) 70%,transparent);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.en .on{text-decoration:underline solid var(--hc);text-decoration-thickness:2.5px;text-underline-offset:5px}
+.en .kk{font-weight:700;color:var(--hc)}
+.en .bS{border-bottom:2px solid var(--navy)}
+.en .bV{border-bottom:2px solid var(--vcol);color:var(--vcol);font-weight:700}
+.en .rl{font:800 11px/1 var(--kr);vertical-align:super;padding:0 2px;color:var(--navy)}
+.en .rl.V{color:var(--vcol)}
+.en .br{color:var(--mute);font-weight:700}
+.en .br.m{color:var(--cE)}
+.en .sep{color:var(--navy);font-weight:700;font-style:normal;padding:0 1px}
+.cards{padding:0 14px}
+.gc{border:2px solid var(--hc);border-radius:10px;padding:10px 12px;margin:8px 0}
+.gc .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.gc .ct{font-size:12px;font-weight:800;color:var(--hc)}
+.gc .nm{font-weight:800;font-size:15.5px;letter-spacing:-.2px}
+.gc .q{font-family:var(--en);font-size:17px;margin:6px 0 2px;line-height:1.5}
+.gc .q b{color:var(--hc)}
+.gc .nt{font-size:14.5px;font-weight:700;color:var(--ink)}
+.gc .kr{font-size:14px;color:var(--ink2);margin-top:4px}
+.gc .kr span{color:var(--mute);font-size:12.5px;font-weight:700;margin-right:4px}
+.gc .one{font-size:13.5px;color:var(--ink2);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line2)}
+.gc .fx{font-size:13.5px;margin-top:4px}
+.gc .fx em{font-style:normal;font-family:var(--en);font-size:15px}
+.more{display:inline-block;margin-top:8px;font-weight:800;font-size:13.5px;color:var(--hc);text-decoration:none;border:2px solid var(--hc);border-radius:8px;padding:5px 10px}
+.alt{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.alt button{border:1.5px solid var(--hc);color:var(--hc);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800}
+.sn{border:1.5px dashed var(--line);border-radius:10px;padding:7px 11px;margin:8px 0;font-size:13.5px}
+.sn summary{cursor:pointer;font-weight:800;color:var(--ink2)}
+.sn p{margin:6px 0 0;color:var(--ink2)}
+.sn .wr{font-family:var(--en);font-size:14.5px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 12px}
+.b{border:2px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:800;min-height:38px}
+.b[aria-pressed=true]{border-color:var(--navy);color:var(--navy)}
+.acts .sp{flex:1}
+.ck{border:2px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;color:var(--mute);min-height:38px;white-space:nowrap}
+.ck.ok[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
+.ck.hard[aria-pressed=true]{border-color:var(--hard);color:var(--hard)}
+.trbox{margin:0 14px 12px;border-top:1px solid var(--line2);padding-top:8px}
+.trbox table{border-collapse:collapse;width:100%}
+.trbox td{padding:5px 0;vertical-align:top;border-bottom:1px solid var(--line2)}
+.trbox td.e{font-family:var(--en);font-size:16px;padding-right:12px;width:52%}
+.trbox td.k{font-size:14px;color:var(--ink2)}
+.trbox .full{margin:10px 0 2px;font-size:15px;font-weight:700}
+.trbox .full span{display:block;font-size:12px;color:var(--mute);font-weight:800}
+.glist{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.pnav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.pnav button{border:2px solid var(--navy);color:var(--navy);border-radius:9px;padding:8px 14px;font-weight:800}
+.gidx h3{font-size:15px;margin:22px 0 8px;padding-left:9px;border-left:4px solid var(--hc);color:var(--hc)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.gt{border:2px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;font-weight:800;font-size:14px;line-height:1.35}
+.gt:hover{border-color:var(--hc)}
+.gt span{flex:0 0 auto;color:var(--hc);font-size:12.5px;white-space:nowrap}
+.gt.seen{border-style:solid;border-color:color-mix(in srgb,var(--hc) 45%,var(--line))}
+.intro{font-size:14px;color:var(--ink2);margin:14px 0 4px}
+.gp .back{margin:14px 0 4px;font-weight:800;color:var(--navy)}
+.gp h2{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:6px 0 4px;letter-spacing:-.5px;color:var(--hc)}
+.gp .ctl{font-size:13px;font-weight:800;color:var(--hc)}
+.gp .lead{font-size:16.5px;line-height:1.65;margin:10px 0 4px;font-weight:700}
+.sec{border:2px solid var(--line);border-radius:12px;padding:12px 15px;margin:12px 0}
+.sec h4{margin:0 0 6px;font-size:14px;color:var(--hc)}
+.sec ul,.sec ol{margin:0;padding-left:20px}
+.sec li{margin:4px 0}
+.fm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.fm .l{font-family:var(--en);font-size:16px}
+.fm .a{color:var(--hc);font-weight:800}
+.fm .r{font-size:14.5px}
+.pr li b{color:var(--ink)}
+.exs .en{font-size:18px;line-height:1.95}
+.exs .tr{font-size:14.5px;color:var(--ink2);margin-top:8px;border-top:1px solid var(--line2);padding-top:6px}
+.occ h4{margin:0 0 2px}
+.oi{border-top:1px solid var(--line2);padding:10px 0}
+.oi:first-of-type{border-top:0}
+.oi .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--mute);font-weight:800}
+.oi .en{font-size:17.5px;line-height:1.85}
+.oi .nt{font-size:13.5px;color:var(--ink2);font-weight:700}
+.oi .tb{border:1.5px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.oi .go{color:var(--hc);text-decoration:none;font-weight:800}
+.oi .tr{font-size:14px;color:var(--ink2);margin-top:4px}
+.oi .tr i{font-style:normal;color:var(--mute);font-weight:800;margin-right:4px}
+.grp{font-size:12.5px;font-weight:800;color:var(--navy);margin:14px 0 0;padding-top:8px;border-top:2px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.kpi{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:clamp(22px,6vw,30px);font-weight:800;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute);font-weight:700}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.row .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:12px;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:color-mix(in srgb,var(--navy) 35%,transparent)}
+.row .v{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:800;white-space:nowrap}
+.hl{display:block;border-top:1px solid var(--line2);padding:8px 0;text-decoration:none}
+.hl b{color:var(--hard);margin-right:6px}
+.hl span{font-family:var(--en);font-size:15.5px}
+.reset{margin-top:22px;border:2px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:800;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:6px 0}
+@media (max-width:600px){
+  .en{font-size:18px}
+  .sub{display:none}
+  .trbox td.e{width:50%;font-size:15px}
+  .row{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto}
+  .fm{grid-template-columns:minmax(0,1fr)}
+  .fm .a{display:none}
+  .fm .r{margin-bottom:6px;padding-left:10px;border-left:2px solid var(--hc)}
+}
+</style>
+
+<header class="top"><div class="in">
+  <div class="brand">
+    <span class="plate"><img src="logo.png" alt="올케어에듀"></span>
+    <span class="ttl">문법 해석 연습</span>
+    <span class="sub">고1 2학기 기말 · 25지문 207문장</span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a class="tab" href="#p" data-v="p">해석 연습</a>
+    <a class="tab" href="#g" data-v="g">문법별 모아 보기</a>
+    <a class="tab" href="#me" data-v="me">내 기록</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <p id="load">자료를 불러오는 중…</p>
+
+  <section id="vP" hidden>
+    <div class="pchips" id="pchips"></div>
+    <div class="phead" id="phead"></div>
+    <div class="opts">
+      <button class="tg" id="oMark" type="button">문법 밑줄</button>
+      <button class="tg" id="oChunk" type="button">끊어 읽기 <b>/</b></button>
+      <button class="tg" id="oBone" type="button">뼈대 보기 <b>S V</b></button>
+    </div>
+    <div class="aud" id="aud">
+      <button class="pa" id="playAll" type="button">▶ 지문 전체 듣기</button>
+      <span class="seg" role="group" aria-label="목소리"><button type="button" data-voice="f">여자</button><button type="button" data-voice="m">남자</button></span>
+      <span class="seg" role="group" aria-label="빠르기"><button type="button" data-rate="0.85">더 천천히</button><button type="button" data-rate="1">천천히</button><button type="button" data-rate="1.2">보통</button></span>
+    </div>
+    <p class="legend" id="legend" hidden><b>S</b> 주어 · <b>V</b> 동사 · <b>&lt; &gt;</b> 앞 명사를 꾸미는 말 · <b>( )</b> 부사 역할(때·이유·방법 등)</p>
+    <p class="hint">먼저 혼자 해석해 보세요. 막히는 낱말을 누르면 그 부분의 문법 설명이 문장 바로 아래에 열립니다. 점선 밑줄이 있는 곳에 문법 포인트가 있어요.</p>
+    <div id="slist"></div>
+    <div class="pnav"><button id="prevP" type="button">← 이전 지문</button><button id="nextP" type="button">다음 지문 →</button></div>
+  </section>
+
+  <section id="vG" hidden>
+    <div id="gidx" class="gidx"></div>
+    <div id="gpage" class="gp" hidden></div>
+  </section>
+
+  <section id="vM" hidden></section>
+</main>
+
+<script>
+{
+const $ = (q, r = document) => r.querySelector(q);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'allcare-g1f-gram-v1';
+const CIRC = '❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴';
+let st = {ok:{}, hard:{}, taps:{}, seen:{}, opt:{mark:true, chunk:false, bone:false}, p:'T1', demo:false};
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) { st = Object.assign(st, j); st.opt = Object.assign({mark:true, chunk:false, bone:false}, j.opt || {}); } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+let D, G = {}, CAT = {}, PS = [], S = {}, PIDX = {}, OCC = {}, SEG = {};
+const act = {};          // sid -> {pos, list:[oi...], cur}
+const open = {};         // sid -> {tr:bool, gl:bool}
+const hx = id => id.replace(/_/g, '-');
+
+function segs(t) {
+  const out = []; const re = /[A-Za-z0-9][A-Za-z0-9’'\-]*|[^A-Za-z0-9]/g; let m;
+  while ((m = re.exec(t))) out.push({a: m.index, b: m.index + m[0].length, x: m[0], w: /[A-Za-z0-9]/.test(m[0][0])});
+  return out;
+}
+const ov = (a, b, c, d) => a < d && b > c;
+
+function renderEn(s, o) {
+  const sg = SEG[s.i] || (SEG[s.i] = segs(s.t)); const ins = {};
+  const at = p => ins[p] || (ins[p] = {c:'', o:'', sep:false, r:''});
+  if (o.bone) {
+    for (const [p, ch] of s.b) { const I = at(p); const m = (ch === '<' || ch === '>') ? ' m' : ''; if (ch === '<' || ch === '(') I.o += `<span class="br${m}">${esc(ch)}</span>`; else I.c += `<span class="br${m}">${esc(ch)}</span>`; }
+    for (const [r, a] of s.v) at(a).r += `<span class="rl ${r}">${r}</span>`;
+  }
+  if (o.chunk) for (const c of s.c.slice(1)) at(c[0]).sep = true;
+  let h = '';
+  for (const g of sg) {
+    const I = ins[g.a];
+    if (I) h += I.c + (I.sep ? '<i class="sep">/ </i>' : '') + I.r + I.o;
+    const cl = [];
+    if (o.mark && s.o.some(x => ov(g.a, g.b, x[1], x[2])) && g.x !== ' ') cl.push('g');
+    if (o.bone) { for (const [r, a, b] of s.v) if (ov(g.a, g.b, a, b)) cl.push('b' + r); }
+    if (o.hl) for (const [a, b, k] of o.hl) {
+      if (ov(g.a, g.b, a, b)) cl.push('on');
+      if (k.some(([ka, kb]) => ov(g.a, g.b, ka, kb))) cl.push('kk');
+    }
+    const c = cl.length ? ` class="${g.w ? 'w ' : ''}${[...new Set(cl)].join(' ')}"` : (g.w ? ' class="w"' : '');
+    h += g.w ? `<span${c} data-p="${g.a}">${esc(g.x)}</span>` : (cl.length ? `<span${c}>${esc(g.x)}</span>` : esc(g.x));
+  }
+  const E = ins[s.t.length]; if (E) h += E.c;
+  return h;
+}
+
+function krFor(s, a, b) { const out = []; s.c.forEach((c, i) => { if (ov(c[0], c[1], a, b)) out.push(s.k[i]); }); return out.join(' / '); }
+function enWithKeys(s, a, b, k) {
+  let h = '', p = a;
+  for (const [ka, kb] of [...k].sort((x, y) => x[0] - y[0])) { if (ka < p) continue; h += esc(s.t.slice(p, ka)) + '<b>' + esc(s.t.slice(ka, kb)) + '</b>'; p = kb; }
+  return h + esc(s.t.slice(p, b));
+}
+const nSent = pid => new Set((OCC[pid] || []).map(x => x[0])).size;
+const cvar = cat => `--hc:var(--c${cat})`;
+
+function cardsHTML(s) {
+  const A = act[s.i]; if (!A) return '';
+  const pos = A.pos, seg = SEG[s.i].find(g => g.a === pos) || {a: pos, b: pos + 1};
+  let h = '';
+  if (!A.list.length) {
+    const ci = s.c.findIndex(c => c[0] <= pos && pos < c[1]);
+    const c = s.c[ci] || [0, s.t.length];
+    h += `<div class="gc" style="${cvar('A')}"><div class="hd"><b class="nm">이 낱말이 든 덩어리</b></div>` +
+         `<div class="q">${esc(s.t.slice(c[0], c[1]))}</div><div class="kr"><span>직독직해</span>${esc(s.k[ci] || '')}</div>` +
+         `<p class="one">여기에는 따로 표시한 문법이 없어요. 덩어리 뜻을 확인하고, 어려운 낱말은 사전에서 찾아보세요.</p></div>`;
+  } else {
+    const oi = A.list[A.cur], o = s.o[oi], g = G[o[0]];
+    h += `<div class="gc" style="${cvar(g.cat)}"><div class="hd"><span class="ct">${esc(CAT[g.cat])}</span><b class="nm">${esc(g.name)}</b></div>` +
+         `<div class="q">${enWithKeys(s, o[1], o[2], o[3])}</div>` + (o[4] ? `<div class="nt">${esc(o[4])}</div>` : '') +
+         `<div class="kr"><span>직독직해</span>${esc(krFor(s, o[1], o[2]))}</div>` +
+         `<p class="one">${esc(g.one)}</p>` +
+         `<a class="more" href="#g-${hx(g.id)}" data-from="${s.i}">자세히 보기 · 범위 문장 ${nSent(g.id)}개</a></div>`;
+    if (A.list.length > 1) h += `<div class="alt" style="${cvar(g.cat)}">` + A.list.map((x, j) => j === A.cur ? '' :
+         `<button type="button" data-alt="${j}" style="${cvar(G[s.o[x][0]].cat)}">${esc(G[s.o[x][0]].name)}</button>`).join('') + '</div>';
+  }
+  for (const [a, b, lab, ex, wr] of s.g) if (ov(seg.a, seg.b, a, b))
+    h += `<details class="sn"><summary>시험 포인트 · ${esc(lab)}</summary><p>${esc(ex)}</p>${wr ? `<p class="wr">✗ ${esc(wr)}</p>` : ''}</details>`;
+  return h;
+}
+
+function sentHTML(s) {
+  const A = act[s.i], O = open[s.i] || {};
+  const hl = A && A.list.length ? [[s.o[A.list[A.cur]][1], s.o[A.list[A.cur]][2], s.o[A.list[A.cur]][3]]] : null;
+  const hc = A && A.list.length ? cvar(G[s.o[A.list[A.cur]][0]].cat) : '';
+  const pids = [...new Set(s.o.map(x => x[0]))];
+  const tr = O.tr ? `<div class="trbox"><table>${s.c.map((c, i) => `<tr><td class="e">${esc(s.t.slice(c[0], c[1]))}</td><td class="k">${esc(s.k[i] || '')}</td></tr>`).join('')}</table>` +
+    `<p class="full"><span>전체 해석</span>${esc(s.r)}</p></div>` : '';
+  const gl = O.gl ? `<div class="glist">${pids.map(p => `<button type="button" class="chip" data-pick="${p}" style="${cvar(G[p].cat)};border-color:var(--hc)">${esc(G[p].name)}</button>`).join('') || '<span class="empty">표시한 문법이 없는 쉬운 문장이에요.</span>'}</div>` : '';
+  const pon = playing && playing.sid === s.i;
+  return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span><button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
+    `<div class="cards">${cardsHTML(s)}</div>` +
+    `<div class="acts"><button type="button" class="b" data-act="tr" aria-pressed="${!!O.tr}">해석 보기</button>` +
+    (pids.length ? `<button type="button" class="b" data-act="gl" aria-pressed="${!!O.gl}">문법 ${pids.length}개</button>` : '') + `<span class="sp"></span>` +
+    `<button type="button" class="ck ok" data-act="ok" aria-pressed="${!!st.ok[s.i]}">✓ 해석됨</button>` +
+    `<button type="button" class="ck hard" data-act="hard" aria-pressed="${!!st.hard[s.i]}">★ 어려움</button></div>` + tr + gl;
+}
+function paintSent(sid) {
+  const el = document.getElementById('s-' + sid); if (!el) return;
+  el.className = 'sc' + (st.ok[sid] ? ' ok' : '') + (st.hard[sid] ? ' hard' : '') + (playing && playing.sid === sid ? ' playing' : '');
+  el.innerHTML = sentHTML(S[sid]);
+}
+
+function renderChips() {
+  $('#pchips').innerHTML = PS.map(p => {
+    const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
+    return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small></button>`;
+  }).join('');
+  const on = $('#pchips .on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+function renderPassage() {
+  const p = PIDX[st.p]; renderChips();
+  const cnt = {}; p.ss.forEach(s => s.o.forEach(o => cnt[o[0]] = (cnt[o[0]] || 0) + 1));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $('#phead').innerHTML = `<div class="lab">${esc(p.l)}</div><h2>${esc(p.kr)}</h2><div class="en">${esc(p.en)}</div>` +
+    `<div class="gl">${top.map(([pid, n]) => `<a class="chip" href="#g-${hx(pid)}" style="${cvar(G[pid].cat)};border-color:var(--hc)">${esc(G[pid].name)} <i>${n}</i></a>`).join('')}</div>`;
+  $('#slist').innerHTML = p.ss.map(s => `<article class="sc${st.ok[s.i] ? ' ok' : ''}${st.hard[s.i] ? ' hard' : ''}" id="s-${s.i}" data-sid="${s.i}">${sentHTML(s)}</article>`).join('');
+  const i = PS.indexOf(p);
+  $('#prevP').disabled = i === 0; $('#prevP').style.visibility = i === 0 ? 'hidden' : '';
+  $('#nextP').disabled = i === PS.length - 1; $('#nextP').style.visibility = i === PS.length - 1 ? 'hidden' : '';
+  for (const [id, k] of [['oMark', 'mark'], ['oChunk', 'chunk'], ['oBone', 'bone']]) $('#' + id).setAttribute('aria-pressed', !!st.opt[k]);
+  $('#legend').hidden = !st.opt.bone;
+}
+
+function tapWord(sid, pos) {
+  const s = S[sid], seg = SEG[sid].find(g => g.a === pos);
+  const list = s.o.map((o, i) => [i, o]).filter(([i, o]) => ov(seg.a, seg.b, o[1], o[2]))
+    .sort((x, y) => (x[1][2] - x[1][1]) - (y[1][2] - y[1][1])).map(x => x[0]);
+  const A = act[sid];
+  if (A && A.pos === pos) { delete act[sid]; paintSent(sid); return; }
+  act[sid] = {pos, list, cur: 0};
+  if (list.length) { const pid = s.o[list[0]][0]; st.taps[pid] = (st.taps[pid] || 0) + 1; save(); }
+  paintSent(sid);
+}
+
+function gramIndex() {
+  const tapped = Object.entries(st.taps).filter(([p]) => G[p]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  let h = `<p class="intro">시험 범위 25지문에 나온 문법을 ${D.gram.length}가지로 모았어요. 누르면 자세한 설명과 그 문법이 나온 범위 문장이 모두 나옵니다.</p>`;
+  if (tapped.length) h += `<h3 style="${cvar('A')}">내가 자주 막힌 문법</h3><div class="ggrid">` + tapped.map(([p, n]) => tile(p, `${n}번 눌러 봄`)).join('') + '</div>';
+  for (const [c, name] of D.cats) {
+    h += `<h3 style="${cvar(c)}">${esc(name)}</h3><div class="ggrid">` + D.gram.filter(g => g.cat === c).map(g => tile(g.id, nSent(g.id) + '문장')).join('') + '</div>';
+  }
+  $('#gidx').innerHTML = h;
+}
+function tile(pid, right) { const g = G[pid]; return `<a class="gt${st.seen[pid] ? ' seen' : ''}" href="#g-${hx(pid)}" style="${cvar(g.cat)}">${esc(g.name)}<span>${esc(right)}</span></a>`; }
+
+function gramPage(pid, from) {
+  const g = G[pid]; st.seen[pid] = 1; save();
+  const ex = S[g.ex.sid], exO = ex.o.filter(o => o[0] === pid).map(o => [o[1], o[2], o[3]]);
+  const list = OCC[pid] || [];
+  const bySid = {}; list.forEach(([sid, oi]) => (bySid[sid] = bySid[sid] || []).push(oi));
+  let items = '', lastP = '';
+  for (const sid of Object.keys(bySid).sort((a, b) => S[a].ord - S[b].ord)) {
+    const s = S[sid], os = bySid[sid].map(i => s.o[i]);
+    const P = PIDX[sid.split('-')[0]];
+    if (P.k !== lastP) { items += `<div class="grp">${esc(P.s)} · ${esc(P.kr)}</div>`; lastP = P.k; }
+    const notes = os.map(o => o[4]).filter(Boolean);
+    items += `<div class="oi" data-sid="${sid}"><div class="meta"><button type="button" class="pl sm" data-play="${sid}" aria-label="문장 듣기">▶</button><span>${esc(P.s)} ${CIRC[s.n - 1] || s.n}</span>` +
+      `<button type="button" class="tb" data-tr="${sid}">해석 보기</button><a class="go" href="#s-${sid}">연습하러 가기 →</a></div>` +
+      `<div class="en">${renderEn(s, {hl: os.map(o => [o[1], o[2], o[3]])})}</div>` +
+      (notes.length ? `<div class="nt">${esc(notes.join(' / '))}</div>` : '') +
+      `<div class="tr" hidden><div><i>직독직해</i>${esc(os.map(o => krFor(s, o[1], o[2])).join(' / '))}</div><div><i>전체</i>${esc(s.r)}</div></div></div>`;
+  }
+  const fm = g.how.map(x => { const i = x.indexOf(' → '); return i < 0 ? `<span class="l" style="grid-column:1/-1">${esc(x)}</span>` :
+    `<span class="l">${esc(x.slice(0, i))}</span><span class="a">→</span><span class="r">${esc(x.slice(i + 3))}</span>`; }).join('');
+  const pr = g.pair.map(x => { const i = x.indexOf(': '); return i > 0 && i < 40 ? `<li><b>${esc(x.slice(0, i))}</b> — ${esc(x.slice(i + 2))}</li>` : `<li>${esc(x)}</li>`; }).join('');
+  $('#gpage').innerHTML = `<div style="${cvar(g.cat)}">` +
+    `<button type="button" class="back" data-back="${from || ''}">← ${from ? '보던 문장으로' : '문법 목록'}</button>` +
+    `<div class="ctl">${esc(CAT[g.cat])}</div><h2>${esc(g.name)}</h2><p class="lead">${esc(g.one)}</p>` +
+    `<div class="sec"><h4>이렇게 알아봐요</h4><ul>${g.sig.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+    `<div class="sec"><h4>이렇게 해석해요</h4><div class="fm">${fm}</div></div>` +
+    `<div class="sec"><h4>해석 순서</h4><ol>${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` +
+    `<div class="sec pr"><h4>헷갈리는 것</h4><ul>${pr}</ul></div>` +
+    `<div class="sec exs"><div class="exh"><h4>범위 문장으로 해부하기 · ${esc(PIDX[ex.i.split('-')[0]].s)} ${CIRC[ex.n - 1]}</h4><button type="button" class="pl sm" data-play="${ex.i}" aria-label="문장 듣기">▶</button></div><div class="en">${renderEn(ex, {hl: exO})}</div>` +
+    `<ol>${g.ex.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="tr">${esc(ex.r)}</div></div>` +
+    `<div class="sec occ"><h4>시험 범위에서 이 문법이 나온 문장 ${Object.keys(bySid).length}개</h4>` +
+    `<p class="empty">먼저 해석해 보고 「해석 보기」로 맞춰 보세요.</p>${items}</div></div>`;
+}
+
+function stats() {
+  const all = PS.reduce((n, p) => n + p.ss.length, 0), ok = Object.keys(st.ok).length, hard = Object.keys(st.hard).length, seen = Object.keys(st.seen).filter(p => G[p]).length;
+  const tapped = Object.entries(st.taps).filter(([p]) => G[p]).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = tapped.length ? tapped[0][1] : 1;
+  const hardList = PS.flatMap(p => p.ss.filter(s => st.hard[s.i]).map(s => [p, s]));
+  $('#vM').innerHTML = `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
+    `<div class="kpi"><b>${hard}</b><span>어려움 문장</span></div><div class="kpi"><b>${seen}<small style="font-size:15px;color:var(--mute)"> / ${D.gram.length}</small></b><span>열어 본 문법</span></div></div>` +
+    `<div class="sec"><h4 style="color:var(--navy)">지문별 해석 진도</h4><div class="rows">` + PS.map(p => { const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
+      return `<a class="row" href="#p-${p.k}" style="text-decoration:none"><span class="nm">${esc(p.s)}</span><span class="bar"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="v">${d}/${n}</span></a>`; }).join('') + '</div></div>' +
+    `<div class="sec"><h4 style="color:var(--navy)">자주 막힌 문법</h4>` + (tapped.length ? '<div class="rows">' + tapped.map(([p, n]) =>
+      `<a class="row" href="#g-${hx(p)}" style="text-decoration:none"><span class="nm">${esc(G[p].name)}</span><span class="bar"><i style="width:${Math.round(n / mx * 100)}%"></i></span><span class="v">${n}번</span></a>`).join('') + '</div>'
+      : '<p class="empty">문장에서 낱말을 눌러 문법을 열면 여기에 쌓여요.</p>') + '</div>' +
+    `<div class="sec"><h4 style="color:var(--hard)">어려움 표시한 문장</h4>` + (hardList.length ? hardList.map(([p, s]) =>
+      `<a class="hl" href="#s-${s.i}"><b>${esc(p.s)} ${CIRC[s.n - 1]}</b><span>${esc(s.t.length > 90 ? s.t.slice(0, 90) + '…' : s.t)}</span></a>`).join('') : '<p class="empty">아직 없어요.</p>') + '</div>' +
+    `<p class="empty">기록은 이 기기의 브라우저에만 저장됩니다.</p><button type="button" class="reset" id="reset">기록 지우기</button>`;
+}
+
+const audio = new Audio(); audio.preload = 'auto';
+let playing = null;   // {sid, all, q, i}
+const voice = () => st.opt.voice || 'f', rate = () => st.opt.rate || 1;
+function markPlay(sid, on) {
+  document.querySelectorAll(`[data-play="${sid}"]`).forEach(b => { b.classList.toggle('on', on); b.textContent = on ? '■' : '▶'; });
+  const el = document.getElementById('s-' + sid); if (el) el.classList.toggle('playing', on);
+}
+function speakTTS(sid, done) {
+  try { const u = new SpeechSynthesisUtterance(S[sid].t); u.lang = 'en-US'; u.rate = 0.85 * rate(); u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { done(); }
+}
+function playSid(sid) {
+  const tok = playing; markPlay(sid, true);
+  const done = () => { if (playing !== tok) return; markPlay(sid, false); nextSid(); };
+  audio.onended = done;
+  audio.onerror = () => { if (playing !== tok) return; audio.onerror = null; speakTTS(sid, done); };
+  audio.src = `audio/${voice()}/${sid}.mp3`; audio.playbackRate = rate();
+  try { audio.preservesPitch = true; } catch (e) {}
+  const pr = audio.play();
+  if (pr && pr.catch) pr.catch(err => { if (playing !== tok) return; if (err && err.name === 'NotAllowedError') stopAll(); });
+}
+function nextSid() {
+  if (!playing) return;
+  if (playing.all && playing.i + 1 < playing.q.length) {
+    playing.i++; const sid = playing.q[playing.i]; playing.sid = sid;
+    const el = document.getElementById('s-' + sid); if (el) el.scrollIntoView({block: 'nearest'});
+    const tok = playing; setTimeout(() => { if (playing === tok && playing.sid === sid) playSid(sid); }, 450);
+  } else { playing = null; paintAud(); }
+}
+function stopAll() {
+  const p = playing; playing = null; audio.onended = audio.onerror = null;
+  try { audio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {}
+  if (p) markPlay(p.sid, false); paintAud();
+}
+function toggleOne(sid) { const was = playing && playing.sid === sid && !playing.all; stopAll(); if (was) return; playing = {sid, all: false, q: [sid], i: 0}; playSid(sid); }
+function togglePlayAll() {
+  const was = playing && playing.all; stopAll(); if (was) return;
+  const q = PIDX[st.p].ss.map(s => s.i); playing = {sid: q[0], all: true, q, i: 0};
+  const el = document.getElementById('s-' + q[0]); if (el) el.scrollIntoView({block: 'nearest'});
+  playSid(q[0]); paintAud();
+}
+function paintAud() {
+  document.querySelectorAll('[data-voice]').forEach(b => b.setAttribute('aria-pressed', b.dataset.voice === voice()));
+  document.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.rate === rate()));
+  const pa = $('#playAll'); if (pa) { const on = !!(playing && playing.all); pa.classList.toggle('on', on); pa.textContent = on ? '■ 멈추기' : '▶ 지문 전체 듣기'; }
+}
+
+function show(v) {
+  for (const [id, k] of [['vP', 'p'], ['vG', 'g'], ['vM', 'me']]) $('#' + id).hidden = v !== k;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
+}
+let lastPractice = null;
+function route() {
+  stopAll();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('g-')) { const pid = Object.keys(G).find(p => hx(p) === h.slice(2)); if (pid) { show('g'); $('#gidx').hidden = true; $('#gpage').hidden = false; gramPage(pid, route.from); window.scrollTo(0, 0); route.from = null; return; } }
+  if (h === 'g') { show('g'); $('#gpage').hidden = true; $('#gidx').hidden = false; gramIndex(); window.scrollTo(0, 0); return; }
+  if (h === 'me') { show('me'); stats(); window.scrollTo(0, 0); return; }
+  let sid = null;
+  if (h.startsWith('s-') && S[h.slice(2)]) { sid = h.slice(2); st.p = sid.split('-')[0]; }
+  else if (h.startsWith('p-') && PIDX[h.slice(2)]) st.p = h.slice(2);
+  save(); show('p');
+  if (lastPractice !== st.p || sid) { renderPassage(); lastPractice = st.p; }
+  if (sid) { const el = document.getElementById('s-' + sid); if (el) { el.scrollIntoView({block: 'start'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }
+  else if (!h.startsWith('p-') && h !== 'p') {}
+  else window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const pb = t.closest('[data-play]'); if (pb) { toggleOne(pb.dataset.play); return; }
+  if (t.closest('#playAll')) { togglePlayAll(); return; }
+  const vb = t.closest('[data-voice]'); if (vb) { st.opt.voice = vb.dataset.voice; save(); paintAud(); if (playing) { const p = playing; audio.onended = audio.onerror = null; audio.pause(); playSid(p.sid); } return; }
+  const rb = t.closest('[data-rate]'); if (rb) { st.opt.rate = +rb.dataset.rate; save(); paintAud(); audio.playbackRate = rate(); return; }
+  const w = t.closest('#slist .en .w');
+  if (w) { const sid = w.closest('.sc').dataset.sid; tapWord(sid, +w.dataset.p); return; }
+  const pc = t.closest('.pc'); if (pc) { location.hash = 'p-' + pc.dataset.p; return; }
+  const alt = t.closest('[data-alt]'); if (alt) { const sid = alt.closest('.sc').dataset.sid; act[sid].cur = +alt.dataset.alt; const pid = S[sid].o[act[sid].list[act[sid].cur]][0]; st.taps[pid] = (st.taps[pid] || 0) + 1; save(); paintSent(sid); return; }
+  const pick = t.closest('[data-pick]'); if (pick) { const sc = pick.closest('.sc'), sid = sc.dataset.sid, s = S[sid]; const oi = s.o.findIndex(o => o[0] === pick.dataset.pick);
+    act[sid] = {pos: s.o[oi][1], list: [oi], cur: 0}; st.taps[pick.dataset.pick] = (st.taps[pick.dataset.pick] || 0) + 1; save(); paintSent(sid); return; }
+  const a = t.closest('[data-act]');
+  if (a) { const sid = a.closest('.sc').dataset.sid, k = a.dataset.act;
+    if (k === 'tr' || k === 'gl') { open[sid] = open[sid] || {}; open[sid][k] = !open[sid][k]; }
+    else { if (st[k][sid]) delete st[k][sid]; else { st[k][sid] = 1; if (k === 'ok') delete st.hard[sid]; else delete st.ok[sid]; } save(); renderChips(); }
+    paintSent(sid); return; }
+  const more = t.closest('.more'); if (more) { route.from = more.dataset.from; return; }
+  const tb = t.closest('[data-tr]'); if (tb) { const box = tb.closest('.oi').querySelector('.tr'); box.hidden = !box.hidden; tb.textContent = box.hidden ? '해석 보기' : '해석 닫기'; return; }
+  const bk = t.closest('[data-back]'); if (bk) { location.hash = bk.dataset.back ? 's-' + bk.dataset.back : 'g'; return; }
+  if (t.id === 'prevP' || t.id === 'nextP') { const i = PS.indexOf(PIDX[st.p]) + (t.id === 'nextP' ? 1 : -1); if (PS[i]) location.hash = 'p-' + PS[i].k; return; }
+  const op = t.closest('.tg'); if (op) { const k = {oMark: 'mark', oChunk: 'chunk', oBone: 'bone'}[op.id]; st.opt[k] = !st.opt[k]; save(); renderPassage(); return; }
+  if (t.id === 'reset') { if (t.dataset.sure) { st.ok = {}; st.hard = {}; st.taps = {}; st.seen = {}; save(); stats(); renderChips(); } else { t.dataset.sure = 1; t.textContent = '한 번 더 누르면 모든 기록이 지워집니다'; } return; }
+});
+window.addEventListener('hashchange', route);
+
+async function load() {
+  const r = await fetch('data.json'); if (!r.ok) throw new Error(r.status);
+  const rd = r.body && r.body.getReader ? r.body.getReader() : null;
+  if (!rd) return r.json();
+  const parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#load').textContent = `자료를 불러오는 중… ${Math.round(n / 1024)}KB`; }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+load().then(d => {
+  D = d; D.cats.forEach(([c, n]) => CAT[c] = n); D.gram.forEach(g => G[g.id] = g); PS = D.ps; let ord = 0;
+  for (const p of PS) { PIDX[p.k] = p; for (const s of p.ss) { s.ord = ord++; S[s.i] = s; s.o.forEach((o, i) => (OCC[o[0]] = OCC[o[0]] || []).push([s.i, i])); } }
+  if (!PIDX[st.p]) st.p = 'T1';
+  $('#load').hidden = true; paintAud();
+  if (!st.demo && !location.hash) { st.demo = true; save(); const s = S['T1-1']; const w = SEG['T1-1'] || (SEG['T1-1'] = segs(s.t)); const g = w.find(x => x.x === 'when'); if (g) { const list = s.o.map((o, i) => [i, o]).filter(([i, o]) => ov(g.a, g.b, o[1], o[2])).map(x => x[0]); act['T1-1'] = {pos: g.a, list, cur: 0}; } }
+  route();
+}).catch(() => { $('#load').textContent = '자료를 불러오지 못했어요. 새로고침해 주세요.'; });
+}
+</script>
+</body></html>
