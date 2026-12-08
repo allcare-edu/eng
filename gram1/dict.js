@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   let LEX = null, loading = null;
-  const load = () => loading || (loading = fetch('lex.json', {cache: 'force-cache'}).then(r => r.ok ? r.json() : null).then(j => (LEX = j)).catch(() => null));
+  const VER = ((document.currentScript && document.currentScript.src) || '').split('?')[1] || '';   // <script src="dict.js?v=1209"> → lex.json?v=1209 (사전을 고치면 v를 바꿔 새로 받게)
+  const load = () => loading || (loading = fetch('lex.json' + (VER ? '?' + VER : ''), {cache: 'force-cache'}).then(r => r.ok ? r.json() : null).then(j => (LEX = j)).catch(() => null));
   setTimeout(load, 1200);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const css = `.adict{position:fixed;z-index:9999;background:var(--card,#fff);color:var(--ink,#1b1d21);border:2px solid #1F4E79;border-radius:12px;padding:9px 12px 8px;box-shadow:0 6px 18px rgba(0,0,0,.22);width:min(360px,calc(100vw - 16px));font:14.5px/1.5 var(--kr,"Nanum Gothic",sans-serif);max-height:60vh;overflow:auto;text-align:left}
