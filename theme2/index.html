@@ -387,7 +387,7 @@ function markSent(en, sl){
 const KIND = {'빈칸변형': '빈칸변형', '자체제작 실전': '자체', '서술형 조건 영작': '서술형', '서술형 본문 빈칸': '서술형'};
 function bpBlock(P, s, p, ck){
   const sub = b => (b.orig && norm(b.orig) !== norm(p.orig)) ? `<div class="psub">원문 중 「${esc(b.orig)}」</div>` : '';
-  const line = (b, mine) => `<div class="pp">${mine ? '' : sub(b)}<div class="p"><span class="eqm">=</span><b>${esc(b.en)}</b>${b.full ? '' : pb(b.id, b.en)}<span class="tag">${mine ? '다른 표현' : esc(KIND[b.kind] || b.kind)}</span></div>${b.full ? `<div class="fs"><span class="fl">바꾼 문장</span>${sumFill(b.full)}${pb(b.id, b.full.replace(/[\[\]]/g, ''))}</div>` : ''}${b.kr ? `<div class="k2">${esc(b.kr)}</div>` : ''}</div>`;
+  const line = (b, mine) => `<div class="pp">${mine ? '' : sub(b)}<div class="p"><span class="eqm">=</span><b>${esc(b.en)}</b>${b.full ? '' : pb(b.id, b.en)}<span class="tag">${mine ? '정답 가능 표현' : esc(KIND[b.kind] || b.kind)}</span></div>${b.full ? `<div class="fs"><span class="fl">바꾼 문장</span>${sumFill(b.full)}${pb(b.id, b.full.replace(/[\[\]]/g, ''))}</div>` : ''}${b.kr ? `<div class="k2">${esc(b.kr)}</div>` : ''}</div>`;
   return `<div class="bpt"><div class="o"><span class="lb">원문</span>${p.lab ? `<span class="bkl">${p.lab}</span>` : ''}<span class="ot">${esc(p.orig)}</span>${ck ? ckb(ck) : ''}</div>` + p.items.map(b => line(b, false)).join('') + (p.more || []).map(b => line(b, true)).join('') + '</div>';
 }
 function sentCard(P, s, sl){
@@ -413,7 +413,7 @@ function render(k){
   let hd = `<div class="phead"><div class="phr"><span class="lab">${esc(P.label.replace(/^\d+\s*/, ''))}</span>${tg}</div><h2>${esc(P.title || '')}</h2>`;
   hd += `<div class="jump">` + cats.map(([c, n]) => `<a href="#c-${c}">${n}</a>`).join('') + `<a href="#sl-${k}">문장별 정리</a></div></div>`;
   document.getElementById('phd').innerHTML = hd;
-  let h = `<div class="legend">○ 정답이 되는 말 · ✕ 오답: <del>빨간 취소선</del> = 틀린 부분, <ins>파란 글씨</ins> = 이렇게 고치면 답 · 꼬리표 <span class="tag">변형</span><span class="tag">자체</span><span class="tag">세트2</span> = 나온 문제집, <span class="tag">다른 표현</span> = 추가로 알아 둘 말 · 문장 속 <span class="mv">빨간 기울임</span> = 정리한 어휘, <span class="mi">밑줄</span> = 정리한 숙어, <span class="bk">빨간 물결 밑줄</span> = 빈칸이 될 만한 구간(둘 이상이면 ⓐⓑ) · 오른쪽 네모를 누르면 기억할 것으로 체크 → 위 「체크 모아 보기」 · 영어 낱말을 길게 누르면 바로 뜻(네이버·다음 사전 연결)</div>`;
+  let h = `<div class="legend">○ 정답이 되는 말 · ✕ 오답: <del>빨간 취소선</del> = 틀린 부분, <ins>파란 글씨</ins> = 이렇게 고치면 답 · 꼬리표 <span class="tag">변형</span><span class="tag">자체</span><span class="tag">세트2</span> = 나온 문제집, <span class="tag">다른 표현</span> = 추가로 알아 둘 말, <span class="tag">정답 가능 표현</span> = 빈칸에 넣어도 답이 되는 말 · 문장 속 <span class="mv">빨간 기울임</span> = 정리한 어휘, <span class="mi">밑줄</span> = 정리한 숙어, <span class="bk">빨간 물결 밑줄</span> = 빈칸이 될 만한 구간(둘 이상이면 ⓐⓑ) · 오른쪽 네모를 누르면 기억할 것으로 체크 → 위 「체크 모아 보기」 · 영어 낱말을 길게 누르면 바로 뜻(네이버·다음 사전 연결)</div>`;
   h += `<h3 class="sec">대의 한눈에</h3>` + cats.map(([c, n]) => catBlock(P, c, n)).join('');
   h += `<h3 class="sec" id="sl-${k}">문장별 정리</h3>` + P.sents.map((s, i) => sentCard(P, s, P.sl[i])).join('');
   document.getElementById('main').innerHTML = h; setHH();
