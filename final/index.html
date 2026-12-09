@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<title>파이널 원장 대시보드</title>
+<style>
+:root{--ink:#1d2433;--sub:#5b6474;--line:#dfe3ea;--bg:#f4f5f7;--red:#C62828;--cob:#0047AB;--warn:#B45309}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;max-width:1400px;margin:0 auto}
+.top img{height:22px;width:auto;display:block}
+.top h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.2px}
+.top .note{font-size:12px;color:var(--sub)}
+.top .note b{color:var(--red)}
+.top .sp{flex:1}
+.top .sync{font-size:12px;color:var(--sub)}
+.top a.pop{font-size:12.5px;color:var(--cob);text-decoration:none;border:1px solid #c9d3e6;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1400px;margin:8px auto 0}
+.gl{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 3px 2px;letter-spacing:.2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{appearance:none;-webkit-appearance:none;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:1px;min-width:0}
+.card:hover{border-color:#b8c2d6}
+.card:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.card[aria-pressed=true]{border:2px solid var(--cob);padding:5.5px 8.5px}
+.card .nm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card[aria-pressed=true] .nm{color:var(--cob)}
+.card .ln{display:flex;align-items:baseline;gap:2px 7px;flex-wrap:wrap;font-size:12px;color:var(--sub);min-height:18px}
+.card .n{font-size:15px;font-weight:800;color:var(--red)}
+.card .n.z{color:#9aa3b2}
+.card .st.err{color:var(--warn);font-weight:700}
+.card .st.busy{color:var(--cob)}
+.card[disabled]{opacity:.5;cursor:default}
+@media(max-width:620px){.card .w,.card .det,.top .note,.top .sync,.top a.pop{display:none!important}.card{padding:5px 7px}.card[aria-pressed=true]{padding:4.5px 6.5px}.card .nm{font-size:13px}.card .ln{font-size:11.5px}.tabs{gap:8px}.pair{gap:5px}}
+main{flex:1;min-height:0;position:relative;background:#fff}
+main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+main iframe.on{display:block}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sub);padding:24px;font-size:15px;line-height:1.7}
+</style></head><body>
+<header>
+  <div class="top">
+    <img src="../gram1/logo.png" alt="올케어에듀학원">
+    <h1>파이널 원장 대시보드</h1>
+    <span class="note">★로 고른 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요</span>
+    <span class="sp"></span>
+    <span class="sync" id="sync"></span>
+    <a class="pop" id="pop" target="_blank" rel="noopener" hidden>새 창으로 ↗</a>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="main"><div class="msg" id="msg">불러오는 중…</div></main>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var K = { g1: (Q.get('t1') || '').trim(), g2: (Q.get('t2') || '').trim() };
+  var SRV = {
+    g1: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec',
+    g2: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'
+  };
+  var PAGES = [
+    { id: 'theme1', g: 'g1', nm: '주제', kind: 'theme' },
+    { id: 'gram1', g: 'g1', nm: '문법', kind: 'gram' },
+    { id: 'theme2', g: 'g2', nm: '주제', kind: 'theme' },
+    { id: 'gram2', g: 'g2', nm: '문법', kind: 'gram' }
+  ];
+  var GN = { g1: '고1', g2: '고2' };
+  var LS = 'allcare-final-dash-tab';
+  var S = {}, cur = '', lastSync = '';
+  PAGES.forEach(function (p) { S[p.id] = { n: null, ns: 0, nu: 0, at: '', st: '', msg: '', live: false }; });
+  function $(s) { return document.querySelector(s); }
+  function pg(id) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].id === id) return PAGES[i]; return null; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function when(at) {
+    if (!at || at.length < 16) return '';
+    return at.slice(0, 10) === today() ? at.slice(11, 16) : (+at.slice(5, 7)) + '/' + (+at.slice(8, 10)) + ' ' + at.slice(11, 16);
+  }
+
+  function build() {
+    $('#tabs').innerHTML = ['g1', 'g2'].map(function (g) {
+      return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair">' + PAGES.filter(function (p) { return p.g === g; }).map(function (p) {
+        return '<button class="card" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[g] ? '' : ' disabled') + '>' +
+          '<span class="nm">' + p.nm + '<span class="w"> 파이널</span></span>' +
+          '<span class="ln" id="ln-' + p.id + '">' + (K[g] ? '불러오는 중…' : '원장키 없음') + '</span></button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.card') : null;
+      if (b && !b.disabled) select(b.dataset.p);
+    });
+  }
+
+  function paint(id) {
+    var s = S[id], p = pg(id), el = document.getElementById('ln-' + id);
+    if (!el || !K[p.g]) return;
+    if (s.n == null) { el.innerHTML = s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 연결 안 됨') + '</span>' : '불러오는 중…'; return; }
+    var det = p.kind === 'gram' && s.n ? '<span class="det">문장 ' + s.ns + ' · 문법 ' + s.nu + '</span>' : '';
+    var w = when(s.at);
+    var st = s.st === 'busy' ? '<span class="st busy">저장 중…</span>' :
+      s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 저장 안 됨') + '</span>' :
+      '<span class="st">' + (w ? '☁ ' + esc(w) : '아직 없음') + '</span>';
+    el.innerHTML = '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + det + st;
+  }
+
+  function select(id) {
+    var p = pg(id); if (!p || !K[p.g]) return;
+    cur = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === id)); });
+    var f = document.getElementById('f-' + id);
+    var url = '../' + id + '/?t=' + encodeURIComponent(K[p.g]);
+    if (!f) {
+      f = document.createElement('iframe');
+      f.id = 'f-' + id; f.title = GN[p.g] + ' ' + p.nm + ' 파이널 원장 화면';
+      f.addEventListener('load', function () { hook(id, f); });
+      f.src = url;
+      $('#main').appendChild(f);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('main iframe'), function (x) { x.classList.toggle('on', x === f); });
+    $('#msg').hidden = true;
+    var pop = $('#pop'); pop.href = url; pop.hidden = false;
+    document.title = GN[p.g] + ' ' + p.nm + ' 파이널 · 원장 대시보드';
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {}
+    try { localStorage.setItem(LS, id); } catch (e) {}
+  }
+
+  // 원장 화면(iframe) 안 빨간 줄의 「주제/문법 파이널 필수 →」는 대시보드 탭을 바꾸게 함
+  function hook(id, f) {
+    var d; try { d = f.contentDocument; } catch (e) { return; }
+    if (!d || d.__dash) return; d.__dash = 1;
+    d.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('#tbar a[href^="../"]') : null;
+      if (!a) return;
+      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12])\//);
+      if (m) { e.preventDefault(); e.stopPropagation(); select(m[1]); }
+    }, true);
+    read(id);
+  }
+
+  // 열려 있는 원장 화면의 빨간 줄에서 개수·저장 상태를 바로 읽음
+  function read(id) {
+    var f = document.getElementById('f-' + id), s = S[id];
+    if (!f) return;
+    var bar = null; try { bar = f.contentDocument && f.contentDocument.getElementById('tbar'); } catch (e) {}
+    var tst = bar && bar.querySelector('.tst'), tn = bar && bar.querySelector('.tn');
+    if (!tst || !tn) { s.live = false; return; }
+    var t = tst.textContent || '';
+    if (/불러오는 중|연결하지 못/.test(t)) { s.live = false; return; }
+    var prev = s.st, nb = tn.querySelector('b'), n = nb ? parseInt(nb.textContent, 10) : NaN;
+    if (!isNaN(n)) s.n = n;
+    var m = (tn.textContent || '').match(/문장\s*(\d+)\s*·\s*문법\s*(\d+)/);
+    if (m) { s.ns = +m[1]; s.nu = +m[2]; } else if (pg(id).kind === 'gram') { s.ns = 0; s.nu = 0; }
+    if (/저장 중/.test(t)) s.st = 'busy';
+    else if (/⚠/.test(t)) { s.st = 'err'; s.msg = /키/.test(t) ? '⚠ 원장키가 맞지 않아요' : '⚠ 저장 안 됨'; }
+    else {
+      s.st = 'ok';
+      var hm = (t.match(/저장됨\s+(\d\d:\d\d)/) || [])[1];
+      if (hm && (!s.at || s.at.slice(11, 16) !== hm)) s.at = today() + ' ' + hm + ':00';
+    }
+    s.live = true;
+    if (prev === 'busy' && s.st === 'ok') pollOne(id);   // 저장이 끝나면 서버 시각을 다시 받음
+    paint(id);
+  }
+
+  function api(g, fn, args) {
+    return fetch(SRV[g], { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
+  }
+  function pollOne(id) {
+    var p = pg(id); if (!K[p.g]) return Promise.resolve();
+    return api(p.g, 'apiMustGet', [id]).then(function (r) {
+      var o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {}
+      var ck = o && Array.isArray(o.ck) ? o.ck : [], s = S[id];
+      s.at = (r && r.at) || '';
+      if (!s.live) {
+        s.n = ck.length; s.ns = ck.filter(function (x) { return String(x).indexOf('s:') === 0; }).length; s.nu = s.n - s.ns;
+        if (s.st !== 'busy') s.st = 'ok';
+      }
+      paint(id);
+    }).catch(function () {
+      var s = S[id]; if (s.n == null) { s.st = 'err'; s.msg = '⚠ 연결 안 됨'; } paint(id);
+    });
+  }
+  function pollAll() {
+    var jobs = PAGES.filter(function (p) { return K[p.g]; }).map(function (p) { return pollOne(p.id); });
+    return Promise.all(jobs).then(function () {
+      var d = new Date(); lastSync = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      $('#sync').textContent = '서버 확인 ' + lastSync;
+    });
+  }
+
+  build();
+  if (!K.g1 && !K.g2) {
+    $('#msg').innerHTML = '원장 대시보드 주소로 열어 주세요.<br>(주소에 원장키가 들어 있어야 해요)';
+    return;
+  }
+  var want = (location.hash || '').slice(1), saved = '';
+  try { saved = localStorage.getItem(LS) || ''; } catch (e) {}
+  var first = [want, saved, 'theme1', 'gram1', 'theme2', 'gram2'].filter(function (x) { var p = pg(x); return p && K[p.g]; })[0];
+  select(first);
+  pollAll();
+  setInterval(function () { PAGES.forEach(function (p) { if (document.getElementById('f-' + p.id)) read(p.id); }); }, 1000);
+  setInterval(function () { if (document.visibilityState === 'visible') pollAll(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollAll(); });
+})();
+</script>
+</body></html>
