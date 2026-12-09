@@ -451,8 +451,9 @@ function mustBar() {
   const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
   let ns = 0; MUST.forEach(x => { if (x.startsWith('s:')) ns++; });
   const op = MUST_PAGE.replace('gram', 'theme');
-  el.innerHTML = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 Final 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
+  const html = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 Final 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
     `<a href="#t">필수 목록 · 학생 현황</a><a href="../${op}/?t=${encodeURIComponent(TKEY)}">주제 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a>`;
+  if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
 }
 function mustApply() {
   if (PS.length) renderChips();

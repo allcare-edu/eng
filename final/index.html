@@ -107,14 +107,16 @@ main iframe.on{display:block}
   function paint(id) {
     var s = S[id], p = pg(id), el = document.getElementById('ln-' + id);
     if (!el || !K[p.g]) return;
-    if (s.n == null) { el.innerHTML = s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 연결 안 됨') + '</span>' : '불러오는 중…'; return; }
+    if (s.n == null) { put(el, s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 연결 안 됨') + '</span>' : '불러오는 중…'); return; }
     var det = p.kind === 'gram' && s.n ? '<span class="det">문장 ' + s.ns + ' · 문법 ' + s.nu + '</span>' : '';
     var w = when(s.at);
     var st = s.st === 'busy' ? '<span class="st busy">저장 중…</span>' :
       s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 저장 안 됨') + '</span>' :
       '<span class="st">' + (w ? '☁ ' + esc(w) : '아직 없음') + '</span>';
-    el.innerHTML = '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + det + st;
+    put(el, '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + det + st);
   }
+  // 바뀐 것이 있을 때만 다시 그림 — 1초마다 같은 내용을 다시 그리면 누르는 도중 글자가 바뀌어 클릭이 사라짐
+  function put(el, html) { if (el.__h !== html) { el.innerHTML = html; el.__h = html; } }
 
   function select(id) {
     var p = pg(id); if (!p || !K[p.g]) return;

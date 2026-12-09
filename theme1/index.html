@@ -324,7 +324,8 @@ function mustBar(){
   if (!el) { document.getElementById('hdr').insertAdjacentHTML('afterbegin', '<div class="tbar" id="tbar"></div>'); el = document.getElementById('tbar'); }
   const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
   const op = MUST_PAGE.replace('theme', 'gram');
-  el.innerHTML = `<div class="in"><b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">주제 Final 필수 <b>${MUST.size}</b>개</span><span class="sp"></span><button class="tb" type="button" data-agg="1">원장 집계</button><a href="../${op}/?t=${encodeURIComponent(TKEY)}">문법 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
+  const html = `<div class="in"><b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">주제 Final 필수 <b>${MUST.size}</b>개</span><span class="sp"></span><button class="tb" type="button" data-agg="1">원장 집계</button><a href="../${op}/?t=${encodeURIComponent(TKEY)}">문법 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
+  if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
   if (typeof setHH === 'function') setHH();
 }
 function paintCkw(){ document.querySelectorAll('.ckw').forEach(w => { const on = MUST.has(w.dataset.mk); w.classList.toggle('must', on); if (TMODE) { const b = w.querySelector('.cb'); if (b) b.setAttribute('aria-pressed', String(on)); } }); }
