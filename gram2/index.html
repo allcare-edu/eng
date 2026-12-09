@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>html{color-scheme:light}</style></head><body><title>고2 문법 파이널</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>html{color-scheme:light}</style></head><body><title>고2 문법 Final</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -345,7 +345,7 @@ a{color:inherit}
 <header class="top"><div class="in">
   <div class="brand">
     <span class="plate"><img src="logo.png" alt="올케어에듀"></span>
-    <span class="ttl">문법 파이널</span>
+    <span class="ttl">문법 Final</span>
     <span class="sub">고2 2학기 기말 · 26지문 204문장</span>
   </div>
   <nav class="tabs" id="tabs">
@@ -449,8 +449,8 @@ function mustBar() {
   const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
   let ns = 0; MUST.forEach(x => { if (x.startsWith('s:')) ns++; });
   const op = MUST_PAGE.replace('gram', 'theme');
-  el.innerHTML = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 파이널 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
-    `<a href="#t">필수 목록 · 학생 현황</a><a href="../${op}/?t=${encodeURIComponent(TKEY)}">주제 파이널 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a>`;
+  el.innerHTML = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 Final 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
+    `<a href="#t">필수 목록 · 학생 현황</a><a href="../${op}/?t=${encodeURIComponent(TKEY)}">주제 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a>`;
 }
 function mustApply() {
   if (PS.length) renderChips();
@@ -882,7 +882,7 @@ function stats() {
         (v === 1 ? `<button type="button" class="usv" data-usv="${u.s.i}|${u.oi}">이제 알아요</button>` : `<button type="button" class="uck" data-uck="${u.s.i}|${u.oi}">다시 체크</button>`) + '</div>').join('') + '</div>').join('')
     : '<p class="empty">해석하다 막힌 문법은 문장의 「문법 n개」를 열어 ☐에 체크하세요. 여기에 모여요.</p>') + '</div>';
   const note = SYNC ? `<p class="hint">☁ ${esc(sync.name || '내')} 기록은 학습현황 앱에 저장되어 선생님도 볼 수 있어요. 휴대폰·컴퓨터 어디서 열어도 같아요.</p>`
-    : `<p class="hint">이 기록은 이 기기에만 저장돼요. 선생님께 보이려면 학습현황 앱 ▸ 자료 탭의 「문법 파이널」로 열어 주세요.</p>`;
+    : `<p class="hint">이 기록은 이 기기에만 저장돼요. 선생님께 보이려면 학습현황 앱 ▸ 자료 탭의 「문법 Final」로 열어 주세요.</p>`;
   $('#vM').innerHTML = note + mustMine() + `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
     `<div class="kpi"><b>${hard}</b><span>어려움 문장</span></div><div class="kpi"><b style="color:var(--hard)">${n1}</b><span>헷갈린 문법 (해결 ${n2})</span></div></div>` + review +
     `<div class="sec"><h4 style="color:var(--navy)">지문별 해석 진도</h4><div class="rows">` + PS.map(p => { const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;

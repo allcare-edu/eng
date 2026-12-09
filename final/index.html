@@ -6,10 +6,10 @@
 <link rel="apple-touch-icon" href="https://allcare-edu.github.io/icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="파이널 원장">
-<meta name="application-name" content="파이널 원장">
+<meta name="apple-mobile-web-app-title" content="Final 원장">
+<meta name="application-name" content="Final 원장">
 <meta name="theme-color" content="#ffffff">
-<title>파이널 원장 대시보드</title>
+<title>Final 원장 대시보드</title>
 <style>
 :root{--ink:#1d2433;--sub:#5b6474;--line:#dfe3ea;--bg:#f4f5f7;--red:#C62828;--cob:#0047AB;--warn:#B45309}
 *{box-sizing:border-box}
@@ -51,7 +51,7 @@ main iframe.on{display:block}
 <header>
   <div class="top">
     <img src="../gram1/logo.png" alt="올케어에듀학원">
-    <h1>파이널 원장 대시보드</h1>
+    <h1>Final 원장 대시보드</h1>
     <span class="note">★로 고른 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요</span>
     <span class="sp"></span>
     <span class="sync" id="sync"></span>
@@ -94,7 +94,7 @@ main iframe.on{display:block}
     $('#tabs').innerHTML = ['g1', 'g2'].map(function (g) {
       return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair">' + PAGES.filter(function (p) { return p.g === g; }).map(function (p) {
         return '<button class="card" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[g] ? '' : ' disabled') + '>' +
-          '<span class="nm">' + p.nm + '<span class="w"> 파이널</span></span>' +
+          '<span class="nm">' + p.nm + '<span class="w"> Final</span></span>' +
           '<span class="ln" id="ln-' + p.id + '">' + (K[g] ? '불러오는 중…' : '원장키 없음') + '</span></button>';
       }).join('') + '</div></div>';
     }).join('');
@@ -124,7 +124,7 @@ main iframe.on{display:block}
     var url = '../' + id + '/?t=' + encodeURIComponent(K[p.g]);
     if (!f) {
       f = document.createElement('iframe');
-      f.id = 'f-' + id; f.title = GN[p.g] + ' ' + p.nm + ' 파이널 원장 화면';
+      f.id = 'f-' + id; f.title = GN[p.g] + ' ' + p.nm + ' Final 원장 화면';
       f.addEventListener('load', function () { hook(id, f); });
       f.src = url;
       $('#main').appendChild(f);
@@ -132,12 +132,12 @@ main iframe.on{display:block}
     Array.prototype.forEach.call(document.querySelectorAll('main iframe'), function (x) { x.classList.toggle('on', x === f); });
     $('#msg').hidden = true;
     var pop = $('#pop'); pop.href = url; pop.hidden = false;
-    document.title = GN[p.g] + ' ' + p.nm + ' 파이널 · 원장 대시보드';
+    document.title = GN[p.g] + ' ' + p.nm + ' Final · 원장 대시보드';
     try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {}
     try { localStorage.setItem(LS, id); } catch (e) {}
   }
 
-  // 원장 화면(iframe) 안 빨간 줄의 「주제/문법 파이널 필수 →」는 대시보드 탭을 바꾸게 함
+  // 원장 화면(iframe) 안 빨간 줄의 「주제/문법 Final 필수 →」는 대시보드 탭을 바꾸게 함
   function hook(id, f) {
     var d; try { d = f.contentDocument; } catch (e) { return; }
     if (!d || d.__dash) return; d.__dash = 1;
