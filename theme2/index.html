@@ -166,6 +166,25 @@ body.nox .xl{display:none}
 .cb{flex:0 0 auto;width:24px;height:24px;border:1.8px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font:800 15px/1 var(--kr);color:transparent;align-self:flex-start;margin-top:2px}
 .cb::after{content:'✓'}
 .cb[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+/* 선생님 필수 */
+.ckw{flex:0 0 auto;display:inline-flex;align-items:flex-start;gap:4px;align-self:flex-start}
+.ckw .mbg{display:none;font:800 11px/1 var(--kr);font-style:normal;color:#C62828;border:1.5px solid #C62828;border-radius:6px;padding:4px 5px 3px;margin-top:3px;white-space:nowrap}
+.ckw.must .mbg{display:inline-block}
+.tmode .ckw .mbg{display:none}
+.tmode .cb::after{content:'★'}
+.tmode .cb[aria-pressed=true]{border-color:#C62828;background:#C62828;color:#fff}
+.mkn{margin-left:7px;padding-left:7px;border-left:1.5px solid var(--line);color:#C62828;font-weight:800}
+.pc{position:relative}
+.pc .pmn{position:absolute;top:-7px;right:-4px;font:800 10px/1 var(--kr);font-style:normal;color:#fff;background:#C62828;border-radius:999px;padding:2px 5px;box-shadow:0 0 0 2px var(--bg)}
+.tbar{border-bottom:2px solid #C62828;background:var(--bg)}
+.tbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:980px;margin:0 auto;padding:6px 14px;font-size:13px}
+.tbar .tt{color:#C62828;font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800;color:var(--ink2)}
+.tbar .tst.ok{color:#1B7F3B}
+.tbar .tst.err{color:#C62828}
+.tbar .tn b{color:#C62828}
+.tbar .sp{flex:1}
+.tbar a{color:var(--ink);font-weight:800;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
 .vw{display:flex;gap:6px;align-items:flex-start}
 .vw .vwi{flex:1}
 .cit{border:2px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 12px;background:var(--card)}
@@ -211,7 +230,7 @@ body.nokr .ch{grid-template-columns:1fr}
   <span class="ttl"><i>✦</i>주제 파이널</span>
   <span class="sub">고2 2학기 기말 · 26지문</span>
   <div class="ctl">
-    <button class="tg" id="colb" aria-pressed="false">✓ 체크 모아 보기 <b id="ckn">0</b></button>
+    <button class="tg" id="colb" aria-pressed="false"><span id="colbl">✓ 체크 모아 보기</span> <b id="ckn">0</b><span class="mkn" id="mkn" hidden>필수 <b id="mknb">0</b></span></button>
     <div class="seg" id="vc"><button data-v="f" aria-pressed="true">여</button><button data-v="m" aria-pressed="false">남</button></div>
     <div class="seg" id="rt"><button data-r="0.85" aria-pressed="false">더 천천히</button><button data-r="1" aria-pressed="true">천천히</button><button data-r="1.2" aria-pressed="false">보통</button></div>
   </div>
@@ -230,9 +249,58 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let LS = {}; try { LS = JSON.parse(localStorage.getItem('allcare-g2-theme-final') || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem('allcare-g2-theme-final', JSON.stringify(LS)); } catch (e) {} };
 LS.v = LS.v || 'f'; LS.r = LS.r || 1;
+// ── 선생님 필수 — 원장이 고른 「모두 꼭 볼 것」(학년 서버 apiMustGet · apiMustSet). 학생 화면은 열 때 · 1분마다 받아 옴. 원장 화면 = 주소?t=원장키 ──
+const MUST_PAGE = /theme2/.test(location.pathname) ? 'theme2' : 'theme1';
+const MUST_API = {theme1: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec', theme2: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'}[MUST_PAGE];
+const TKEY = (new URLSearchParams(location.search).get('t') || '').trim(), TMODE = !!TKEY;
+let MUST = new Set(), MUST_AT = '', MUST_OTHER = null;
+const MS = {state: TMODE ? 'load' : 'idle', t: null, busy: false, again: false, dirty: false, err: ''};
+if (TMODE) document.documentElement.classList.add('tmode');
+function mustApi(fn, args){ return fetch(MUST_API, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; }); }
+function mustSet(r){ let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); MUST_AT = (r && r.at) || ''; }
+async function mustFetch(){
+  if (MS.busy || MS.t || MS.dirty) return;                      // 원장이 고르는 중이면 덮어쓰지 않음
+  try {
+    const r = await mustApi('apiMustGet', [MUST_PAGE]);
+    if (MS.busy || MS.t || MS.dirty) return;
+    const first = MS.state === 'load'; if (TMODE) { MS.state = 'ok'; MS.err = ''; }
+    if ((r && r.at || '') !== MUST_AT || first) { mustSet(r); mustApply(); } else if (TMODE) mustBar();
+  } catch (e) { if (TMODE) { MS.err = String((e && e.message) || e); if (MS.state === 'load') setTimeout(mustFetch, 15000); mustBar(); } }
+}
+function mustDirty(){ MS.dirty = true; clearTimeout(MS.t); MS.t = setTimeout(mustPush, 700); mustBar(); }
+async function mustPush(){
+  clearTimeout(MS.t); MS.t = null;
+  if (MS.busy) { MS.again = true; return; }
+  MS.busy = true; MS.dirty = false; mustBar();
+  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
+  catch (e) { const m = String((e && e.message) || e); MS.err = m; if (/키가 맞지/.test(m)) MS.state = 'key'; else { MS.state = 'err'; MS.dirty = true; MS.t = setTimeout(mustPush, 15000); } }
+  MS.busy = false; mustBar();
+  if (MS.again) { MS.again = false; mustPush(); }
+}
+function mustBar(){
+  if (!TMODE) return; let el = document.getElementById('tbar');
+  if (!el) { document.getElementById('hdr').insertAdjacentHTML('afterbegin', '<div class="tbar" id="tbar"></div>'); el = document.getElementById('tbar'); }
+  const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
+  const op = MUST_PAGE.replace('theme', 'gram');
+  el.innerHTML = `<div class="in"><b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">주제 파이널 필수 <b>${MUST.size}</b>개</span><span class="sp"></span><a href="../${op}/?t=${encodeURIComponent(TKEY)}">문법 파이널 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
+  if (typeof setHH === 'function') setHH();
+}
+function mustApply(){
+  document.querySelectorAll('.ckw').forEach(w => { const on = MUST.has(w.dataset.mk); w.classList.toggle('must', on); if (TMODE) { const b = w.querySelector('.cb'); if (b) b.setAttribute('aria-pressed', String(on)); } });
+  const per = {}; MUST.forEach(x => { const k = x.split('|')[0]; per[k] = (per[k] || 0) + 1; });
+  document.querySelectorAll('.pc').forEach(b => { const n = per[b.dataset.k] || 0; let i = b.querySelector('.pmn'); if (n) { if (!i) { i = document.createElement('i'); i.className = 'pmn'; b.appendChild(i); } i.textContent = n; } else if (i) i.remove(); });
+  updCount(); if (VIEW === 'col') renderCol(); mustBar();
+}
+function mustInit(){
+  if (TMODE) { const l = document.getElementById('colbl'); if (l) l.textContent = '★ 필수 모아 보기'; mustBar();
+    mustApi('apiMustGet', [MUST_PAGE.replace('theme', 'gram')]).then(r => { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST_OTHER = o && Array.isArray(o.ck) ? o.ck.length : 0; mustBar(); }).catch(() => {}); }
+  mustFetch();
+  setInterval(() => { if (document.visibilityState === 'visible') mustFetch(); }, TMODE ? 30000 : 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mustFetch(); });
+}
 // 기억할 것 체크(이 기기에 저장) — id = 지문|요소|항목
 const CK = new Set(Array.isArray(LS.ck) ? LS.ck : []);
-const ckb = id => `<button class="cb" data-ck="${esc(id)}" aria-pressed="${CK.has(id)}" aria-label="기억할 것 체크"></button>`;
+const ckb = id => `<span class="ckw${MUST.has(id) ? ' must' : ''}" data-mk="${esc(id)}"><i class="mbg">필수</i><button class="cb" data-ck="${esc(id)}" aria-pressed="${TMODE ? MUST.has(id) : CK.has(id)}" aria-label="${TMODE ? '필수로 고르기' : '기억할 것 체크'}"></button></span>`;
 let VIEW = 'pass';
 
 // ── 소리 ──
@@ -457,15 +525,21 @@ function itemsOf(P){       // 체크할 수 있는 모든 항목 [{c, ck, html}]
 }
 function setHH(){ const e = document.getElementById('hdr'); if (e) document.documentElement.style.setProperty('--hh', e.offsetHeight + 'px'); }
 addEventListener('resize', setHH);
-function updCount(){ document.getElementById('ckn').textContent = CK.size; }
+function updCount(){
+  document.getElementById('ckn').textContent = TMODE ? MUST.size : CK.size;
+  const m = document.getElementById('mkn'); if (m) { m.hidden = TMODE || !MUST.size; const b = document.getElementById('mknb'); if (b) b.textContent = MUST.size; }
+}
 function renderCol(){
   VIEW = 'col'; document.getElementById('colb').setAttribute('aria-pressed', 'true');
   document.querySelectorAll('.pc').forEach(b => b.classList.remove('on'));
-  const mode = LS.cm === 'c' ? 'c' : 'k';
-  document.getElementById('phd').innerHTML = `<div class="colhd"><h2>✓ 체크 모아 보기 · ${CK.size}개</h2><div class="row"><div class="seg" id="cm"><button data-m="k" aria-pressed="${mode === 'k'}">지문별</button><button data-m="c" aria-pressed="${mode === 'c'}">요소별</button></div><button class="tg" id="back">← 지문으로 돌아가기</button></div></div>`;
+  const mode = LS.cm === 'c' ? 'c' : 'k', f = TMODE ? 'm' : (['a', 'm', 'c'].includes(LS.cf) ? LS.cf : 'a');
+  const want = x => f === 'm' ? MUST.has(x.ck) : f === 'c' ? CK.has(x.ck) : (CK.has(x.ck) || MUST.has(x.ck));
+  const head = TMODE ? `★ 필수 모아 보기 · ${MUST.size}개` : `✓ 체크 모아 보기 · 선생님 필수 ${MUST.size} · 내 체크 ${CK.size}`;
+  const fseg = TMODE ? '' : `<div class="seg" id="cf"><button data-f="a" aria-pressed="${f === 'a'}">모두</button><button data-f="m" aria-pressed="${f === 'm'}">선생님 필수</button><button data-f="c" aria-pressed="${f === 'c'}">내 체크</button></div>`;
+  document.getElementById('phd').innerHTML = `<div class="colhd"><h2>${head}</h2><div class="row"><div class="seg" id="cm"><button data-m="k" aria-pressed="${mode === 'k'}">지문별</button><button data-m="c" aria-pressed="${mode === 'c'}">요소별</button></div>${fseg}<button class="tg" id="back">← 지문으로 돌아가기</button></div></div>`;
   let h = '';
-  const all = KEYS.map(k => [k, itemsOf(DATA[k]).filter(x => CK.has(x.ck))]);
-  if (!CK.size) h += `<div class="empty">아직 체크한 것이 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.</div>`;
+  const all = KEYS.map(k => [k, itemsOf(DATA[k]).filter(want)]), n = all.reduce((s, [k, its]) => s + its.length, 0);
+  if (!n) h += `<div class="empty">${TMODE ? '아직 고른 필수가 없습니다. 지문 화면에서 줄 오른쪽 네모(★)를 누르면 학생 모두의 화면에 「필수」로 보입니다.' : f === 'm' ? '선생님이 고른 필수가 아직 없습니다.' : f === 'c' ? '아직 체크한 것이 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.' : '아직 체크한 것도, 선생님 필수도 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.'}</div>`;
   else if (mode === 'k') {
     for (const [k, its] of all) {
       if (!its.length) continue;
@@ -481,12 +555,18 @@ function renderCol(){
   }
   document.getElementById('main').innerHTML = h; setHH();
   document.getElementById('cm').onclick = e => { const b = e.target.closest('button'); if (!b) return; LS.cm = b.dataset.m; save(); renderCol(); };
+  const cf = document.getElementById('cf'); if (cf) cf.onclick = e => { const b = e.target.closest('button'); if (!b) return; LS.cf = b.dataset.f; save(); renderCol(); };
   document.getElementById('back').onclick = () => { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); window.scrollTo(0, 0); };
 }
 document.getElementById('colb').onclick = () => { if (VIEW === 'col') { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); } else renderCol(); window.scrollTo(0, 0); };
 document.getElementById('main').onclick = e => {
   const c = e.target.closest('.cb');
   if (c) {
+    if (TMODE) {                     // 원장: 필수 고르기 → 바로 저장
+      if (MS.state === 'load' || MS.state === 'key') { mustBar(); return; }
+      const id = c.dataset.ck; if (MUST.has(id)) MUST.delete(id); else MUST.add(id);
+      mustApply(); mustDirty(); return;
+    }
     const id = c.dataset.ck; if (CK.has(id)) CK.delete(id); else CK.add(id);
     LS.ck = [...CK]; save(); updCount();
     document.querySelectorAll('.cb').forEach(x => { if (x.dataset.ck === id) x.setAttribute('aria-pressed', String(CK.has(id))); });
@@ -495,7 +575,7 @@ document.getElementById('main').onclick = e => {
   }
   const b = e.target.closest('.pl'); if (b) play(b);
 };
-updCount();
+updCount(); mustInit();
 // ── 영어 낱말 길게 누르기 → 바로 뜻(화면 사전 LEX) + 숙어 · 더 보려면 네이버·다음 ──
 function wordAt(x, y){
   let node, off;

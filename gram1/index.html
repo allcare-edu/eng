@@ -304,6 +304,42 @@ a{color:inherit}
 .tdet .ln .q{font-family:var(--en);font-size:15px}
 .tdet .ln .w{color:var(--ink2);font-size:12.5px;margin-left:4px}
 .tdet .ln .w b{color:var(--hard)}
+/* 선생님 필수 */
+.sc.must{border-color:#C62828}
+.msb{font-size:10.5px;font-weight:800;color:#C62828;border:1.5px solid #C62828;border-radius:5px;padding:2px 3px 1px;line-height:1.2}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 14px 6px}
+.mrow .ml{font-size:12px;font-weight:800;color:#C62828}
+.mrow .mu{border:1.5px solid #C62828;border-left:5px solid var(--hc);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;color:var(--ink);text-align:left}
+.mrow .mu .uq{font-family:var(--en);font-weight:400;font-size:14px;color:var(--ink2);margin-left:5px}
+.mbg{display:inline-block;font-size:11px;font-weight:800;color:#C62828;border:1.5px solid #C62828;border-radius:6px;padding:2px 6px;font-style:normal;white-space:nowrap;line-height:1.3}
+.ui{grid-template-columns:auto minmax(0,1fr) auto}
+.ui>.mbg,.ui>.mtg{align-self:center;margin:0 8px}
+.mtg{border:2px dashed #C62828;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;color:#C62828;min-height:34px;white-space:nowrap}
+.mtg[aria-pressed=true]{border-style:solid;background:#C62828;color:#fff}
+.pc{position:relative}
+.pc .pmn{position:absolute;top:-8px;right:-4px;font-size:10px;font-weight:800;font-style:normal;line-height:1;color:#fff;background:#C62828;border-radius:999px;padding:2px 5px;box-shadow:0 0 0 2px var(--bg)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-top:2px solid #C62828;margin-top:6px;padding:6px 0 8px;font-size:13px}
+.tbar .tt{color:#C62828;font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800;color:var(--ink2)}
+.tbar .tst.ok{color:var(--ok)}
+.tbar .tst.err{color:#C62828}
+.tbar .tn b{color:#C62828}
+.tbar .sp{flex:1}
+.tbar a{color:var(--ink);font-weight:800;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
+.msec{border-color:#C62828}
+.msec h4{color:#C62828!important}
+.msec h5{margin:10px 0 4px;font-size:13px;color:var(--mute)}
+.mrv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 0;border-top:1px dashed var(--line2);text-decoration:none;color:var(--ink)}
+.mrv .s{color:var(--mute);font-weight:800;font-size:12.5px}
+.mrv .nm{font-weight:800;font-size:14px;color:var(--hc,var(--ink))}
+.mrv .q{font-family:var(--en);font-size:15px;flex:1 1 200px}
+.mrv .me{font-size:12.5px;font-weight:800;color:var(--mute);margin-left:auto}
+.mrv .me .ok{color:var(--ok)}
+.mrv .me .hd{color:var(--hard)}
+.mth{margin:14px 0 4px;font-size:13.5px;color:var(--navy)}
+.mt .trow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left}
+.mt .ma{display:flex;gap:6px;margin-left:auto}
+.mt .ma a{font-size:12.5px;font-weight:800;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none;color:var(--ink)}
 </style>
 
 <header class="top"><div class="in">
@@ -371,6 +407,108 @@ let st = {ok:{}, hard:{}, taps:{}, seen:{}, chk:{}, tm:{}, rst:0, upd:0, opt:{ma
 try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) { st = Object.assign(st, j); st.opt = Object.assign({mark:true, chunk:false, bone:false}, j.opt || {}); } } catch (e) {}
 for (const k of ['ok', 'hard', 'taps', 'seen', 'chk', 'tm']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+// ── 선생님 필수 — 원장이 고른 「모두 꼭 볼 문장 · 문법」(학년 서버 apiMustGet · apiMustSet). 학생 화면은 열 때 · 1분마다 받아 옴. 원장 = 주소?t=원장키 ──
+const MUST_PAGE = /gram2/.test(location.pathname) ? 'gram2' : 'gram1';
+const MUST_API = {gram1: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec', gram2: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'}[MUST_PAGE];
+const TMODE = !!TKEY;
+let MUST = new Set(), MUST_AT = '', MUST_OTHER = null;
+const MS = {state: TMODE ? 'load' : 'idle', t: null, busy: false, again: false, dirty: false, err: ''};
+function mustApi(fn, args) { return fetch(MUST_API, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; }); }
+function mustSet(r) { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); MUST_AT = (r && r.at) || ''; }
+async function mustFetch() {
+  if (MS.busy || MS.t || MS.dirty) return;                      // 원장이 고르는 중이면 덮어쓰지 않음
+  try {
+    const r = await mustApi('apiMustGet', [MUST_PAGE]);
+    if (MS.busy || MS.t || MS.dirty) return;
+    const first = MS.state === 'load'; if (TMODE) { MS.state = 'ok'; MS.err = ''; }
+    if ((r && r.at || '') !== MUST_AT || first) { mustSet(r); mustApply(); } else mustBar();
+  } catch (e) { if (TMODE) { MS.err = String((e && e.message) || e); if (MS.state === 'load') setTimeout(mustFetch, 15000); mustBar(); } }
+}
+function mustDirty() { MS.dirty = true; clearTimeout(MS.t); MS.t = setTimeout(mustPush, 700); mustBar(); }
+async function mustPush() {
+  clearTimeout(MS.t); MS.t = null;
+  if (MS.busy) { MS.again = true; return; }
+  MS.busy = true; MS.dirty = false; mustBar();
+  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
+  catch (e) { const m = String((e && e.message) || e); MS.err = m; if (/키가 맞지/.test(m)) MS.state = 'key'; else { MS.state = 'err'; MS.dirty = true; MS.t = setTimeout(mustPush, 15000); } }
+  MS.busy = false; mustBar();
+  if (MS.again) { MS.again = false; mustPush(); }
+}
+const mustSid = x => x.slice(2).split('|')[0];
+function mustN(k) { let n = 0; MUST.forEach(x => { if (mustSid(x).split('-')[0] === k) n++; }); return n; }
+function mustCtl(id, label) {
+  const on = MUST.has(id);
+  return TMODE ? `<button type="button" class="mtg" data-must="${esc(id)}" aria-pressed="${on}">${label || '★ 필수'}${on ? ' ✓' : ''}</button>` : on ? '<span class="mbg">필수</span>' : '';
+}
+function mustRow(s) {
+  const mu = s.o.map((o, oi) => [o, oi]).filter(([o]) => MUST.has('u:' + ukey(s.i, o)));
+  if (!mu.length) return '';
+  return `<div class="mrow"><span class="ml">필수 문법</span>` + mu.map(([o, oi]) => `<button type="button" class="mu" data-unit="${oi}" style="${cvar(G[o[0]].cat)}">${esc(G[o[0]].name)}<span class="uq">${keyText(s, o)}</span></button>`).join('') + '</div>';
+}
+function mustBar() {
+  if (!TMODE) return; let el = $('#tbar');
+  if (!el) { $('header.top .in').insertAdjacentHTML('beforeend', '<div class="tbar" id="tbar"></div>'); el = $('#tbar'); }
+  const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
+  let ns = 0; MUST.forEach(x => { if (x.startsWith('s:')) ns++; });
+  const op = MUST_PAGE.replace('gram', 'theme');
+  el.innerHTML = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 파이널 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
+    `<a href="#t">필수 목록 · 학생 현황</a><a href="../${op}/?t=${encodeURIComponent(TKEY)}">주제 파이널 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a>`;
+}
+function mustApply() {
+  if (PS.length) renderChips();
+  if (!$('#vP').hidden) document.querySelectorAll('#slist .sc').forEach(el => paintSent(el.dataset.sid));
+  if (!$('#vM').hidden) stats();
+  if (!$('#vT').hidden && TV.d) tRender();
+  mustBar();
+}
+function mustToggle(id) {
+  if (!TMODE) return;
+  if (MS.state === 'load' || MS.state === 'key') { mustBar(); return; }
+  if (MUST.has(id)) MUST.delete(id); else MUST.add(id);
+  mustApply(); mustDirty();
+}
+function mustInit() {
+  if (TMODE) { mustBar(); mustApi('apiMustGet', [MUST_PAGE.replace('gram', 'theme')]).then(r => { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST_OTHER = o && Array.isArray(o.ck) ? o.ck.length : 0; mustBar(); }).catch(() => {}); }
+  mustFetch();
+  setInterval(() => { if (document.visibilityState === 'visible') mustFetch(); }, TMODE ? 30000 : 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mustFetch(); });
+}
+function mustItems() {
+  return [...MUST].map(id => { if (id.startsWith('s:')) { const s = S[id.slice(2)]; return s ? {id, k: 's', s} : null; } const u = unitOf(id.slice(2)); return u ? {id, k: 'u', u, s: u.s} : null; }).filter(Boolean)
+    .sort((a, b) => a.s.ord - b.s.ord || (a.k === 's' ? -1 : b.k === 's' ? 1 : a.u.o[1] - b.u.o[1]));
+}
+function mustMine() {        // 학생 「내 기록」 맨 위 — 선생님 필수 + 내 체크 상태
+  const it = mustItems(); if (!it.length) return '';
+  const ns = it.filter(x => x.k === 's'), nu = it.filter(x => x.k === 'u');
+  const s1 = s => st.ok[s.i] ? '<b class="ok">✓ 해석됨</b>' : st.hard[s.i] ? '<b class="hd">★ 어려움</b>' : '아직';
+  const s2 = u => { const c = st.chk[ukey(u.s.i, u.o)] || 0; return c === 1 ? '<b class="hd">☑ 헷갈림</b>' : c === 2 ? '<b class="ok">✓ 해결</b>' : '체크 없음'; };
+  return `<div class="sec msec"><h4>선생님 필수 — 문장 ${ns.length} · 문법 ${nu.length}</h4><p class="hint" style="margin-top:0">선생님이 「모두 꼭 볼 것」으로 고른 것이에요. 오른쪽은 내 체크 상태예요.</p>` +
+    (ns.length ? '<h5>꼭 해석해 볼 문장</h5>' + ns.map(x => `<a class="mrv" href="#s-${x.s.i}"><span class="s">${sLab(x.s.i)}</span><span class="q">${esc(x.s.t.length > 90 ? x.s.t.slice(0, 90) + '…' : x.s.t)}</span><span class="me">${s1(x.s)}</span></a>`).join('') : '') +
+    (nu.length ? '<h5>꼭 알아 둘 문법</h5>' + nu.map(x => `<a class="mrv" href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}" style="${cvar(G[x.u.pid].cat)}"><span class="s">${sLab(x.s.i)}</span><span class="nm">${esc(G[x.u.pid].name)}</span><span class="q">${keyText(x.s, x.u.o)}</span><span class="me">${s2(x.u)}</span></a>`).join('') : '') + '</div>';
+}
+function mustT(A, act, all) {   // 원장 집계 「필수」 탭
+  const it = mustItems();
+  if (!it.length) return '<p class="empty">아직 고른 필수가 없어요. 「해석 연습」에서 문장 아래 「★ 필수 문장」, 문법 카드나 「문법 n개」 목록의 「★ 필수」를 누르면 학생 모두의 화면에 「필수」로 보여요.</p>';
+  const n = act.length, ns = it.filter(x => x.k === 's').length;
+  let h = `<p class="hint">필수 ${it.length}개 — 문장 ${ns} · 문법 ${it.length - ns}. 학생 현황은 기록이 있는 ${n}명 기준이에요(굵은 이름 = 아직 헷갈림).</p>`, last = '';
+  for (const x of it) {
+    const pk = x.s.i.split('-')[0];
+    if (pk !== last) { h += `<h5 class="mth">${esc(PIDX[pk] ? PIDX[pk].s : pk)} · ${esc(PIDX[pk] ? PIDX[pk].kr : '')}</h5>`; last = pk; }
+    if (x.k === 's') {
+      const ok = act.filter(p => (p.D.ok || {})[x.s.i]).length, hd = act.filter(p => (p.D.hard || {})[x.s.i]);
+      h += `<div class="tgrp mt"><div class="trow"><span class="nm"><span class="mbg">문장</span> ${sLab(x.s.i)}<span class="q"> ${esc(x.s.t.length > 90 ? x.s.t.slice(0, 90) + '…' : x.s.t)}</span></span>` +
+        `<span class="v">해석됨 ${ok}/${n}명${hd.length ? ` · ★ 어려움 <b>${hd.length}</b> — ${hd.map(p => tWho(p, all)).join(', ')}` : ''}</span>` +
+        `<span class="ma"><a href="#s-${x.s.i}">열기</a><button type="button" class="mtg" data-must="${esc(x.id)}" aria-pressed="true">빼기</button></span></div></div>`;
+    } else {
+      const un = A.unit[ukey(x.s.i, x.u.o)], g = G[x.u.pid];
+      const who = un ? un.who.map(([p, v]) => (v === 1 ? '<b>' : '') + esc(p.name) + (v === 1 ? '</b>' : '')).join(', ') : '';
+      h += `<div class="tgrp mt" style="${cvar(g.cat)}"><div class="trow"><span class="nm"><span class="mbg">문법</span> ${esc(g.name)} <small>${sLab(x.s.i)}</small><span class="q"> ${keyText(x.s, x.u.o)}</span></span>` +
+        `<span class="v">${un ? `헷갈림 체크 ${un.n}명 · 아직 <b>${un.open}</b>명 — ${who}` : '헷갈림 체크한 학생 없음'}</span>` +
+        `<span class="ma"><a href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}">열기</a><button type="button" class="mtg" data-must="${esc(x.id)}" aria-pressed="true">빼기</button></span></div></div>`;
+    }
+  }
+  return h;
+}
 
 let D, G = {}, CAT = {}, PS = [], S = {}, PIDX = {}, OCC = {}, SEG = {};
 const act = {};          // sid -> {pos, list:[oi...], cur}
@@ -459,26 +597,26 @@ function sentHTML(s) {
   const nck = s.o.filter(o => st.chk[ukey(s.i, o)] === 1).length;
   const gl = O.gl ? `<div class="ulist">` + (s.o.length ? `<p class="uh">해석하다 막힌 문법에 ☐ 체크 → 「내 기록」에서 다시 봐요. 이름을 누르면 설명이 열려요.</p>` + s.o.map((o, oi) => { const g = G[o[0]], c = st.chk[ukey(s.i, o)] || 0;
       return `<div class="ui${c ? ' c' + c : ''}" style="${cvar(g.cat)}"><button type="button" class="ub" data-uck="${s.i}|${oi}" aria-pressed="${c === 1}" aria-label="${esc(g.name)} 헷갈림 체크">${c === 1 ? '☑' : c === 2 ? '✓' : '☐'}</button>` +
-        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(g.name)}</b><span class="uq">${keyText(s, o)}</span></button></div>`; }).join('')
+        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(g.name)}</b><span class="uq">${keyText(s, o)}</span></button>${mustCtl('u:' + ukey(s.i, o))}</div>`; }).join('')
     : '<span class="empty">표시한 문법이 없는 쉬운 문장이에요.</span>') + '</div>' : '';
   const pon = playing && playing.sid === s.i;
-  return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span><button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
-    `<div class="cards">${cardsHTML(s)}</div>` +
+  return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span>${MUST.has('s:' + s.i) ? '<span class="msb">필수</span>' : ''}<button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
+    mustRow(s) + `<div class="cards">${cardsHTML(s)}</div>` +
     `<div class="acts"><button type="button" class="b" data-act="tr" aria-pressed="${!!O.tr}">해석 보기</button>` +
     (s.o.length ? `<button type="button" class="b" data-act="gl" aria-pressed="${!!O.gl}">문법 ${s.o.length}개${nck ? `<i class="ucnt">☑${nck}</i>` : ''}</button>` : '') + `<span class="sp"></span>` +
     `<button type="button" class="ck ok" data-act="ok" aria-pressed="${!!st.ok[s.i]}">✓ 해석됨</button>` +
-    `<button type="button" class="ck hard" data-act="hard" aria-pressed="${!!st.hard[s.i]}">★ 어려움</button></div>` + tr + gl;
+    `<button type="button" class="ck hard" data-act="hard" aria-pressed="${!!st.hard[s.i]}">★ 어려움</button>${TMODE ? mustCtl('s:' + s.i, '★ 필수 문장') : ''}</div>` + tr + gl;
 }
 function paintSent(sid) {
   const el = document.getElementById('s-' + sid); if (!el) return;
-  el.className = 'sc' + (st.ok[sid] ? ' ok' : '') + (st.hard[sid] ? ' hard' : '') + (playing && playing.sid === sid ? ' playing' : '');
+  el.className = 'sc' + (st.ok[sid] ? ' ok' : '') + (st.hard[sid] ? ' hard' : '') + (playing && playing.sid === sid ? ' playing' : '') + (MUST.has('s:' + sid) ? ' must' : '');
   el.innerHTML = sentHTML(S[sid]);
 }
 
 function renderChips() {
   $('#pchips').innerHTML = PS.map(p => {
     const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
-    return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small></button>`;
+    return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small>${mustN(p.k) ? `<i class="pmn">${mustN(p.k)}</i>` : ''}</button>`;
   }).join('');
   const on = $('#pchips .on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
@@ -488,7 +626,7 @@ function renderPassage() {
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
   $('#phead').innerHTML = `<div class="lab">${esc(p.l)}</div><h2>${esc(p.kr)}</h2><div class="en">${esc(p.en)}</div>` +
     `<div class="gl">${top.map(([pid, n]) => `<a class="chip" href="#g-${hx(pid)}" style="${cvar(G[pid].cat)};border-color:var(--hc)">${esc(G[pid].name)} <i>${n}</i></a>`).join('')}</div>`;
-  $('#slist').innerHTML = p.ss.map(s => `<article class="sc${st.ok[s.i] ? ' ok' : ''}${st.hard[s.i] ? ' hard' : ''}" id="s-${s.i}" data-sid="${s.i}">${sentHTML(s)}</article>`).join('');
+  $('#slist').innerHTML = p.ss.map(s => `<article class="sc${st.ok[s.i] ? ' ok' : ''}${st.hard[s.i] ? ' hard' : ''}${MUST.has('s:' + s.i) ? ' must' : ''}" id="s-${s.i}" data-sid="${s.i}">${sentHTML(s)}</article>`).join('');
   const i = PS.indexOf(p);
   $('#prevP').disabled = i === 0; $('#prevP').style.visibility = i === 0 ? 'hidden' : '';
   $('#nextP').disabled = i === PS.length - 1; $('#nextP').style.visibility = i === PS.length - 1 ? 'hidden' : '';
@@ -590,7 +728,7 @@ function setFlag(kind, key, val) { if (val) st[kind][key] = val; else delete st[
 function ckRow(s, oi) {
   const c = st.chk[ukey(s.i, s.o[oi])] || 0, id = s.i + '|' + oi;
   return `<div class="ckrow"><button type="button" class="uck${c === 1 ? ' on' : ''}" data-uck="${id}" aria-pressed="${c === 1}">${c === 1 ? '☑ 헷갈림 체크함' : '☐ 헷갈려요 · 체크'}</button>` +
-    (c === 1 ? `<button type="button" class="usv" data-usv="${id}">이제 알아요</button>` : c === 2 ? `<span class="udone">✓ 해결한 문법</span>` : '') + '</div>';
+    (c === 1 ? `<button type="button" class="usv" data-usv="${id}">이제 알아요</button>` : c === 2 ? `<span class="udone">✓ 해결한 문법</span>` : '') + mustCtl('u:' + ukey(s.i, s.o[oi])) + '</div>';
 }
 const sync = {state: SYNC ? 'load' : 'off', at: '', name: '', err: '', t: null, busy: false, again: false};
 function api(u, fn, args, keep) {
@@ -659,7 +797,7 @@ function repaintAll() { const h = location.hash.slice(1); if (h === 'me') stats(
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sync.t) push(true); });
 
 // ── 원장 집계 (?t=원장키) ──
-const TV = {d: null, err: {}, cls: 'all', sub: 'g', open: null, busy: false, at: null};
+const TV = {d: null, err: {}, cls: 'all', sub: 'm', open: null, busy: false, at: null};
 const pj = x => { try { const o = JSON.parse(x || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
 async function tLoad() {
   TV.busy = true; tRender();
@@ -695,10 +833,11 @@ function tRender() {
   const kpis = `<div class="kpis"><div class="kpi"><b>${act.length}<small style="font-size:15px;color:var(--mute)"> / ${L.length}명</small></b><span>기록이 있는 학생</span></div>` +
     `<div class="kpi"><b style="color:var(--hard)">${sum(d => cnt(d.chk, 1))}</b><span>아직 헷갈림 (해결 ${sum(d => cnt(d.chk, 2))})</span></div>` +
     `<div class="kpi"><b>${okAvg}<small style="font-size:15px;color:var(--mute)"> / ${nAll}</small></b><span>해석됨 평균 · ★ ${sum(d => cnt(d.hard))}</span></div></div>`;
-  const sub = `<div class="tsub">${[['g', '문법별'], ['s', '문장별'], ['p', '학생별']].map(([k, n]) => `<button type="button" data-tsub="${k}" aria-pressed="${TV.sub === k}">${n}</button>`).join('')}</div>`;
+  const sub = `<div class="tsub">${[['m', `필수 ${MUST.size}`], ['g', '문법별'], ['s', '문장별'], ['p', '학생별']].map(([k, n]) => `<button type="button" data-tsub="${k}" aria-pressed="${TV.sub === k}">${n}</button>`).join('')}</div>`;
   const bar = (n, d) => `<span class="bar"><i style="width:${d ? Math.round(n / d * 100) : 0}%"></i></span>`;
   let body = '';
-  if (TV.sub === 'g') {
+  if (TV.sub === 'm') body = mustT(A, act, all);
+  else if (TV.sub === 'g') {
     const its = Object.entries(A.item).map(([pid, it]) => ({pid, it, n: it.who.size, open: [...it.who.values()].filter(w => w.open).length})).sort((a, b) => b.n - a.n || b.open - a.open || b.it.k - a.it.k);
     body = its.length ? its.map(({pid, it, n, open}) => { const g = G[pid], o = TV.open === 'g:' + pid;
       const units = Object.values(A.unit).filter(u => u.u.pid === pid).sort((a, b) => b.n - a.n || a.u.s.ord - b.u.s.ord);
@@ -746,7 +885,7 @@ function stats() {
     : '<p class="empty">해석하다 막힌 문법은 문장의 「문법 n개」를 열어 ☐에 체크하세요. 여기에 모여요.</p>') + '</div>';
   const note = SYNC ? `<p class="hint">☁ ${esc(sync.name || '내')} 기록은 학습현황 앱에 저장되어 선생님도 볼 수 있어요. 휴대폰·컴퓨터 어디서 열어도 같아요.</p>`
     : `<p class="hint">이 기록은 이 기기에만 저장돼요. 선생님께 보이려면 학습현황 앱 ▸ 자료 탭의 「문법 파이널」로 열어 주세요.</p>`;
-  $('#vM').innerHTML = note + `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
+  $('#vM').innerHTML = note + mustMine() + `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
     `<div class="kpi"><b>${hard}</b><span>어려움 문장</span></div><div class="kpi"><b style="color:var(--hard)">${n1}</b><span>헷갈린 문법 (해결 ${n2})</span></div></div>` + review +
     `<div class="sec"><h4 style="color:var(--navy)">지문별 해석 진도</h4><div class="rows">` + PS.map(p => { const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
       return `<a class="row" href="#p-${p.k}" style="text-decoration:none"><span class="nm">${esc(p.s)}</span><span class="bar"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="v">${d}/${n}</span></a>`; }).join('') + '</div></div>' +
@@ -829,6 +968,7 @@ function route() {
 
 document.addEventListener('click', e => {
   const t = e.target;
+  const mg = t.closest('[data-must]'); if (mg) { mustToggle(mg.dataset.must); return; }
   const pb = t.closest('[data-play]'); if (pb) { toggleOne(pb.dataset.play); return; }
   if (t.closest('#playAll')) { togglePlayAll(); return; }
   const vb = t.closest('[data-voice]'); if (vb) { st.opt.voice = vb.dataset.voice; save(); paintAud(); if (playing) { const p = playing; audio.onended = audio.onerror = null; audio.pause(); playSid(p.sid); } return; }
@@ -878,7 +1018,7 @@ load().then(d => {
   $('#load').hidden = true; paintAud();
   if (!st.demo && !location.hash) { st.demo = true; save(); const s = S['T1-1']; const w = SEG['T1-1'] || (SEG['T1-1'] = segs(s.t)); const g = w.find(x => x.x === 'when'); if (g) { const list = s.o.map((o, i) => [i, o]).filter(([i, o]) => ov(g.a, g.b, o[1], o[2])).map(x => x[0]); act['T1-1'] = {pos: g.a, list, cur: 0}; } }
   if (TKEY) $('#tabT').hidden = false;
-  route(); syncLoad();
+  route(); syncLoad(); mustInit();
 }).catch(() => { $('#load').textContent = '자료를 불러오지 못했어요. 새로고침해 주세요.'; });
 }
 </script>
