@@ -3,6 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<link rel="apple-touch-icon" href="https://allcare-edu.github.io/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="파이널 원장">
+<meta name="application-name" content="파이널 원장">
+<meta name="theme-color" content="#ffffff">
 <title>파이널 원장 대시보드</title>
 <style>
 :root{--ink:#1d2433;--sub:#5b6474;--line:#dfe3ea;--bg:#f4f5f7;--red:#C62828;--cob:#0047AB;--warn:#B45309}
@@ -18,6 +24,8 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .top .note b{color:var(--red)}
 .top .sp{flex:1}
 .top .sync{font-size:12px;color:var(--sub)}
+.top .rl{appearance:none;-webkit-appearance:none;border:1px solid #c9d3e6;background:#fff;color:var(--cob);border-radius:8px;padding:2px 10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer}
+.top .rl:disabled{opacity:.5;cursor:default}
 .top a.pop{font-size:12.5px;color:var(--cob);text-decoration:none;border:1px solid #c9d3e6;border-radius:8px;padding:3px 9px;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1400px;margin:8px auto 0}
 .gl{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 3px 2px;letter-spacing:.2px}
@@ -47,6 +55,7 @@ main iframe.on{display:block}
     <span class="note">★로 고른 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요</span>
     <span class="sp"></span>
     <span class="sync" id="sync"></span>
+    <button class="rl" id="rl" type="button" title="새로 고침" aria-label="새로 고침">↻</button>
     <a class="pop" id="pop" target="_blank" rel="noopener" hidden>새 창으로 ↗</a>
   </div>
   <div class="tabs" id="tabs"></div>
@@ -201,9 +210,20 @@ main iframe.on{display:block}
   }
   var want = (location.hash || '').slice(1), saved = '';
   try { saved = localStorage.getItem(LS) || ''; } catch (e) {}
-  var first = [want, saved, 'theme1', 'gram1', 'theme2', 'gram2'].filter(function (x) { var p = pg(x); return p && K[p.g]; })[0];
+  var first = [saved, want, 'theme1', 'gram1', 'theme2', 'gram2'].filter(function (x) { var p = pg(x); return p && K[p.g]; })[0];
   select(first);
   pollAll();
+  // 새로 고침(앱으로 저장하면 브라우저 새로 고침 단추가 없어서): 저장 중이면 끝날 때까지 기다렸다가 지금 화면을 다시 불러옴
+  $('#rl').addEventListener('click', function () {
+    var b = this, f = cur ? document.getElementById('f-' + cur) : null, waited = 0;
+    b.disabled = true;
+    (function go() {
+      if (cur) read(cur);   // 방금 고른 것이 아직 저장 전이면(빨간 줄 「저장 중…」) 끝날 때까지 기다림
+      if (cur && S[cur].st === 'busy' && waited < 8000) { waited += 300; setTimeout(go, 300); return; }
+      if (f) { try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } }
+      pollAll().then(function () { b.disabled = false; }, function () { b.disabled = false; });
+    })();
+  });
   setInterval(function () { PAGES.forEach(function (p) { if (document.getElementById('f-' + p.id)) read(p.id); }); }, 1000);
   setInterval(function () { if (document.visibilityState === 'visible') pollAll(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollAll(); });
