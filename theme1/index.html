@@ -104,6 +104,16 @@ ins small{font-family:var(--kr);font-weight:700;font-size:12px;margin-left:2px}
 .sc.now{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 22%,transparent)}
 .pa{flex:0 0 auto;border:1.8px solid var(--red);color:var(--red);border-radius:999px;padding:3px 11px;font:800 13px/1.5 var(--kr);white-space:nowrap}
 .pa.on{background:var(--red);color:#fff}
+/* 원문 전체 듣기 — 끊어읽기·해석만 보이는 듣기 화면 */
+.pa.px{border-color:var(--line);color:var(--ink2)}
+.lpg{align-self:center;font-size:12.5px;font-weight:800;color:var(--mute);margin-left:2px}
+body.lsn #phd #tx{display:none}
+.lsc .sh{padding:10px 12px;align-items:flex-start}
+.lsc .chs{margin:0;flex:1 1 auto;min-width:0}
+.lsc .lsen{flex:1 1 auto;min-width:0}
+.lsc .lsen .sen{font-size:17px}
+.lsc .skr{padding:3px 0 0;margin:0}
+.lend{text-align:center;margin:18px 0 6px}
 /* 학생 저장 상태 */
 .syn{font-size:12px;font-weight:800;color:var(--mute);white-space:nowrap}
 .syn.ok{color:#1B7F3B}
@@ -430,39 +440,92 @@ const OA_BASE = MUST_PAGE === 'theme2' ? '../gram2/audio' : '../gram1/audio';
 let OA = null; fetch('oa.json?v=1209').then(r => r.json()).then(o => { OA = o; }).catch(() => {});
 function oaSrc(o){ const [k, i] = String(o).split('|'), id = OA && OA[k] && OA[k][+i]; return id ? `${OA_BASE}/${LS.v === 'm' ? 'm' : 'f'}/${id}.mp3` : ''; }
 const po = (k, i, t) => `<button class="pl po" data-o="${k}|${i}" data-t="${esc(t)}" aria-label="원문 듣기">▶</button>`;
-// 원문 전체 듣기: 문장 순서대로, 지금 읽는 문장 카드에 빨간 테두리
-let SEQ = null;
-function seqPaint(){ document.querySelectorAll('.pa[data-all]').forEach(b => { b.classList.toggle('on', !!SEQ); b.textContent = SEQ ? '■ 멈추기' : '▶ 원문 전체 듣기'; }); }
+// 원문 전체 듣기 (12/10 원장 지시): 누르면 끊어읽기·해석만 보이는 듣기 화면 → 문장 순서대로 읽고, 지금 문장에 빨간 테두리
+//   ❚❚ 일시 정지 = 그 자리에서 멈춤(화면 그대로) · ▶ 이어 듣기 = 멈춘 곳부터 · 문장 ▶ = 그 문장부터 · ✕ 닫기 = 문장별 정리로
+let SEQ = null, LSN = null, PLAY_N = 0;      // SEQ {list, i, paused, tts} · LSN {k, i}
+function seqPaint(){
+  const t = !SEQ ? (LSN ? '▶ 처음부터 듣기' : '▶ 원문 전체 듣기') : SEQ.paused ? '▶ 이어 듣기' : '❚❚ 일시 정지';
+  document.querySelectorAll('.pa[data-all]').forEach(b => { b.classList.toggle('on', !!SEQ && !SEQ.paused); b.textContent = t; });
+  const g = document.getElementById('lpg'); if (g) g.textContent = SEQ ? `${SEQ.i + 1} / ${SEQ.list.length} 문장` : '';
+}
+function sndOff(){ if (!cur) return; PLAY_N++; try { audio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} stop(); }
 function seqStop(){ if (!SEQ) return; SEQ = null; document.querySelectorAll('.sc.now').forEach(x => x.classList.remove('now')); seqPaint(); }
+function seqHalt(){ sndOff(); seqStop(); }
+function seqScroll(card){ try { card.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (e) {} }
 function seqGo(){
   if (!SEQ) return;
   const b = SEQ.list[SEQ.i];
   if (!b || !b.isConnected) { seqStop(); return; }
+  sndOff(); SEQ.paused = false; SEQ.tts = false; if (LSN) LSN.i = SEQ.i;
   document.querySelectorAll('.sc.now').forEach(x => x.classList.remove('now'));
-  const card = b.closest('.sc'); if (card) { card.classList.add('now'); try { card.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) {} }
+  const card = b.closest('.sc'); if (card) { card.classList.add('now'); seqScroll(card); }
+  seqPaint();
   play(b, true);
 }
-function seqNext(){ if (!SEQ) return; SEQ.i++; if (SEQ.i >= SEQ.list.length) { seqStop(); return; } setTimeout(seqGo, 350); }
-function seqToggle(){
-  if (SEQ) { audio.pause(); try { speechSynthesis.cancel(); } catch (e) {} stop(); seqStop(); return; }
-  if (VIEW !== 'pass') render(KEYS.includes(LS.k) ? LS.k : KEYS[0]);
+function seqNext(){ if (!SEQ) return; SEQ.i++; if (SEQ.i >= SEQ.list.length) { if (LSN) LSN.i = 0; seqStop(); return; } setTimeout(seqGo, 350); }
+function seqFrom(i){
   const list = [...document.querySelectorAll('#main .sc .po')]; if (!list.length) return;
-  SEQ = {list, i: 0}; seqPaint(); seqGo();
+  SEQ = {list, i: Math.max(0, Math.min(i, list.length - 1)), paused: false}; seqGo();
+}
+function seqPause(){
+  if (!SEQ || SEQ.paused) return;
+  SEQ.paused = true;
+  if (SEQ.tts) { try { speechSynthesis.cancel(); } catch (e) {} }     // 기계 음성은 이어 듣기 때 그 문장 처음부터
+  else { try { audio.pause(); } catch (e) {} }
+  seqPaint();
+}
+function seqResume(){
+  if (!SEQ || !SEQ.paused) return;
+  const b = SEQ.list[SEQ.i];
+  if (!b || !b.isConnected) { seqStop(); return; }
+  const ov = b.dataset.o ? oaSrc(b.dataset.o) : '';
+  if (cur === b && !SEQ.tts && ov && audio.dataset.src === ov && !audio.ended && audio.currentTime > 0) {
+    SEQ.paused = false; seqPaint();                                   // 멈춘 그 자리부터
+    const card = b.closest('.sc'); if (card) seqScroll(card);
+    audio.playbackRate = LS.r; audio.play().catch(() => seqGo());
+  } else seqGo();                                                     // 목소리를 바꿨거나 기계 음성이면 그 문장 처음부터
+}
+function seqToggle(){
+  if (SEQ) { if (SEQ.paused) seqResume(); else seqPause(); return; }
+  lsnOpen(KEYS.includes(LS.k) ? LS.k : KEYS[0]);
+  seqFrom(0);
+}
+function lsnCard(P, s, i){
+  const body = s.ch && s.ch.length
+    ? `<div class="chs">` + s.ch.map(c => `<div class="ch"><span class="ce">${esc(c[0])}</span><span class="ck">${esc(c[1])}</span></div>`).join('') + `</div>`
+    : `<div class="lsen"><div class="sen">${esc(s.en)}</div><div class="skr">${esc(s.kr || '')}</div></div>`;
+  return `<article class="sc lsc" id="l-${P.key}-${s.n}"><div class="sh"><span class="nob"><span class="no">${s.n}</span>${po(P.key, i, s.en)}</span>${body}${ckb(`${P.key}|문장|${s.n}`)}</div></article>`;
+}
+function lsnOpen(k){
+  render(k);
+  const P = DATA[k]; LSN = {k, i: 0};
+  document.body.classList.add('lsn');
+  const j = document.querySelector('#phd .jump');
+  if (j) j.innerHTML = '<button class="pa" data-all="1" type="button"></button><button class="pa px" data-lx="1" type="button" aria-label="듣기 화면 닫기">✕ 닫기</button><span class="lpg" id="lpg"></span>';
+  document.getElementById('main').innerHTML = `<h3 class="sec">원문 끊어읽기 · 해석</h3>` + P.sents.map((s, i) => lsnCard(P, s, i)).join('')
+    + `<div class="lend"><button class="pa px" data-lx="1" type="button">✕ 닫기 — 문장별 정리로</button></div>`;
+  setHH(); seqPaint(); window.scrollTo(0, 0);
+}
+function lsnClose(){
+  const k = LSN ? LSN.k : (KEYS.includes(LS.k) ? LS.k : KEYS[0]), i = SEQ ? SEQ.i : (LSN ? LSN.i : 0);
+  seqHalt(); render(k);
+  const P = DATA[k], s = P.sents[i], el = s && document.getElementById(`s-${k}-${s.n}`);
+  if (el) { try { el.scrollIntoView({block: 'start'}); } catch (e) {} }
 }
 function play(btn, inSeq){
   const id = btn.dataset.a, t = btn.dataset.t;
   if (!inSeq) seqStop();
   if (cur === btn) { audio.pause(); try { speechSynthesis.cancel(); } catch (e) {} stop(); return; }
   audio.pause(); try { speechSynthesis.cancel(); } catch (e) {} stop();
-  cur = btn; btn.classList.add('on');
+  cur = btn; btn.classList.add('on'); const my = ++PLAY_N;
   const pk = (btn.closest('[data-pk]') || {dataset: {}}).dataset.pk || LS.k;
   const vv = SEG && !SEG[LS.v] ? Object.keys(SEG)[0] : LS.v;     // 클래스카드 음성(고1)은 목소리가 하나
   const ov = btn.dataset.o ? oaSrc(btn.dataset.o) : '';
   const sg = !btn.dataset.o && SEG && SEG[vv] && SEG[vv][pk] && SEG[vv][pk][id];
   const src = ov || (sg ? `audio/${vv}/p${pk}.mp3` : `audio/${vv}/${id}.mp3`);
-  const after = () => { const go = inSeq && SEQ && SEQ.list[SEQ.i] === btn; stop(); if (go) seqNext(); };
+  const after = () => { if (my !== PLAY_N) return; if (inSeq && SEQ && SEQ.paused) return; const go = inSeq && SEQ && SEQ.list[SEQ.i] === btn; stop(); if (go) seqNext(); };
   audio.onended = after;
-  const fail = () => { if (cur === btn) speakTTS(t, btn, after); };
+  const fail = () => { if (cur === btn && my === PLAY_N) { if (inSeq && SEQ) SEQ.tts = true; speakTTS(t, btn, after); } };
   if (btn.dataset.o && !ov) { fail(); return; }
   const seek = () => { if (cur !== btn) return; audio.currentTime = sg[0]; endAt = sg[1]; };
   audio.onerror = fail;
@@ -617,7 +680,8 @@ function sentCard(P, s, sl, i){
   return h + '</div></article>';
 }
 function render(k){
-  if (SEQ) { audio.pause(); stop(); seqStop(); }
+  if (SEQ) seqHalt();
+  LSN = null; document.body.classList.remove('lsn');
   const P = DATA[k]; LS.k = k; save(); VIEW = 'pass'; document.getElementById('colb').setAttribute('aria-pressed', 'false');
   document.querySelectorAll('.pc').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const cats = CAT.filter(([c]) => P.dae[c] && (c === '함의' ? P.imp.length : c === '요약' ? P.summ.length : P.dae[c].ok.length + P.dae[c].wr.length + P.dae[c].extra.length));
@@ -633,7 +697,7 @@ function render(k){
   document.getElementById('tx').onclick = e => { document.body.classList.toggle('nox'); e.target.setAttribute('aria-pressed', !document.body.classList.contains('nox')); };
 }
 document.getElementById('pchips').innerHTML = KEYS.map(k => `<button class="pc" data-k="${k}">${k}<small>${(m => m ? esc(m[1]) + '번' : esc(DATA[k].orig || ''))(DATA[k].label.match(/자료집 (\d+)번/))}</small></button>`).join('');
-document.getElementById('pchips').onclick = e => { const b = e.target.closest('.pc'); if (b) { render(b.dataset.k); window.scrollTo(0, 0); } };
+document.getElementById('pchips').onclick = e => { const b = e.target.closest('.pc'); if (!b) return; if (LSN) { lsnOpen(b.dataset.k); seqFrom(0); } else { render(b.dataset.k); window.scrollTo(0, 0); } };
 // ── 체크 모아 보기: 지문별 / 요소별 ──
 const ELS = [['주제','주제'],['제목','제목'],['요지','요지·주장'],['함의','함축'],['요약','요약'],['문장','문장'],['빈칸','빈칸'],['어휘','어휘'],['숙어','숙어']];
 function itemsOf(P){       // 체크할 수 있는 모든 항목 [{c, ck, html}]
@@ -674,6 +738,7 @@ function updCount(){
   const m = document.getElementById('mkn'); if (m) { m.hidden = TMODE || !MUST.size; const b = document.getElementById('mknb'); if (b) b.textContent = MUST.size; }
 }
 function renderCol(){
+  if (SEQ) seqHalt(); LSN = null; document.body.classList.remove('lsn');
   VIEW = 'col'; document.getElementById('colb').setAttribute('aria-pressed', 'true');
   document.querySelectorAll('.pc').forEach(b => b.classList.remove('on'));
   const mode = LS.cm === 'c' ? 'c' : 'k', f = TMODE ? 'm' : (['a', 'm', 'c'].includes(LS.cf) ? LS.cf : 'a');
@@ -738,6 +803,7 @@ function aggItem(id, who, n){
   return `<div class="agr" data-pk="${esc(k)}"><div class="ah"><span class="cnt${n ? '' : ' z'}">${n}명</span><span class="pk">${esc(k)}</span><span class="cg">${esc(it ? (ELN[it.c] || it.c) : id.split('|')[1] || '')}</span><span class="nm">${esc(who.join(', '))}</span></div>${it ? it.html : `<div class="none">${esc(id)} — 지금 화면에 없는 항목</div>`}</div>`;
 }
 function renderAgg(load){
+  if (SEQ) seqHalt(); LSN = null; document.body.classList.remove('lsn');
   if (load && !AG.busy) aggLoad();
   else if (!AG.d && !AG.busy) aggLoad();
   VIEW = 'agg'; document.getElementById('colb').setAttribute('aria-pressed', 'false');
@@ -795,6 +861,7 @@ function renderAgg(load){
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
   if (t.closest('.pa[data-all]')) { e.preventDefault(); seqToggle(); return; }
+  if (t.closest('[data-lx]')) { e.preventDefault(); lsnClose(); return; }
   if (t.closest('[data-agg]')) { e.preventDefault(); renderAgg(true); window.scrollTo(0, 0); }
 });
 document.getElementById('colb').onclick = () => { if (VIEW === 'col') { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); } else renderCol(); window.scrollTo(0, 0); };
@@ -811,7 +878,13 @@ document.getElementById('main').onclick = e => {
     if (VIEW === 'col') renderCol();
     return;
   }
-  const b = e.target.closest('.pl'); if (b) play(b);
+  const b = e.target.closest('.pl');
+  if (b && LSN && b.classList.contains('po')) {          // 듣기 화면: 누른 문장부터 차례로 (지금 문장이면 일시 정지 · 이어 듣기)
+    const i = [...document.querySelectorAll('#main .sc .po')].indexOf(b);
+    if (SEQ && SEQ.i === i) seqToggle(); else seqFrom(i);
+    return;
+  }
+  if (b) play(b);
 };
 updCount(); mustInit(); ckLoad();
 // ── 영어 낱말 길게 누르기 → 바로 뜻(화면 사전 LEX) + 숙어 · 더 보려면 네이버·다음 ──
