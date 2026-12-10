@@ -44,6 +44,9 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .card[disabled]{opacity:.5;cursor:default}
 @media(max-width:620px){.card .w,.card .det,.top .note,.top .sync,.top a.pop{display:none!important}.card{padding:5px 7px}.card[aria-pressed=true]{padding:4.5px 6.5px}.card .nm{font-size:13px}.card .ln{font-size:11.5px}.tabs{gap:8px}.pair{gap:5px}}
 main{flex:1;min-height:0;position:relative;background:#fff}
+/* 휴대폰: 위 칸 한 줄 · 안쪽 화면을 내리면 카드 줄 접기 (12/10) */
+.curnm{display:none;align-items:center;gap:4px;appearance:none;-webkit-appearance:none;border:1.5px solid var(--cob);color:var(--cob);border-radius:8px;padding:3px 10px;font:inherit;font-weight:800;font-size:13.5px;background:#fff;cursor:pointer;white-space:nowrap}
+@media(max-width:620px){.top{flex-wrap:nowrap}.top h1{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}body.mini header{padding-bottom:7px}body.mini .tabs{display:none}body.mini .top h1{display:none}body.mini .curnm{display:inline-flex}}
 main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
 main iframe.on{display:block}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sub);padding:24px;font-size:15px;line-height:1.7}
@@ -52,6 +55,7 @@ main iframe.on{display:block}
   <div class="top">
     <img src="../gram1/logo.png" alt="올케어에듀학원">
     <h1>Final 원장 대시보드</h1>
+    <button class="curnm" id="curnm" type="button" aria-label="카드 줄 펼치기"></button>
     <span class="note">★로 고른 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요</span>
     <span class="sp"></span>
     <span class="sync" id="sync"></span>
@@ -135,6 +139,9 @@ main iframe.on{display:block}
     $('#msg').hidden = true;
     var pop = $('#pop'); pop.href = url; pop.hidden = false;
     document.title = GN[p.g] + ' ' + p.nm + ' Final · 원장 대시보드';
+    $('#curnm').textContent = GN[p.g] + ' ' + p.nm + ' ▾';
+    var y0 = 0; try { y0 = f.contentWindow.scrollY || 0; } catch (e) {}
+    setMini(y0 > 60);
     try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {}
     try { localStorage.setItem(LS, id); } catch (e) {}
   }
@@ -143,6 +150,18 @@ main iframe.on{display:block}
   function hook(id, f) {
     var d; try { d = f.contentDocument; } catch (e) { return; }
     if (!d || d.__dash) return; d.__dash = 1;
+    var w = f.contentWindow, lastY = 0;
+    try {
+      w.addEventListener('scroll', function () {
+        if (cur !== id) return;
+        var y = w.scrollY || 0;
+        if (y < 8) setMini(false); else if (y > 60 && y > lastY) setMini(true);
+        lastY = y;
+      }, { passive: true });
+      w.addEventListener('resize', function () { fitInner(f); });
+      if (w.ResizeObserver) { var hb = d.getElementById('hdr') || d.querySelector('header.top'); if (hb) new w.ResizeObserver(function () { fitInner(f); }).observe(hb); }
+    } catch (e) {}
+    fitInner(f); setTimeout(function () { fitInner(f); }, 1500);
     d.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('#tbar a[href^="../"]') : null;
       if (!a) return;
@@ -150,6 +169,34 @@ main iframe.on{display:block}
       if (m) { e.preventDefault(); e.stopPropagation(); select(m[1]); }
     }, true);
     read(id);
+  }
+
+  // 휴대폰: 대시보드 위 칸 접기/펼치기
+  function phone() { try { return matchMedia('(max-width:620px)').matches; } catch (e) { return false; } }
+  function setMini(on) { document.body.classList.toggle('mini', !!on && phone()); }
+
+  // 휴대폰(또는 낮은 화면): 안쪽 원장 화면의 「원장 · 필수 체크」 줄·맨 위 줄은 내리면 같이 올라가게 — 지문 칩·지문 상자(주제) / 제목·탭(문법)만 고정
+  function fitInner(f) {
+    var d, w; try { d = f.contentDocument; w = f.contentWindow; } catch (e) { return; }
+    if (!d || !d.body) return;
+    var on = phone() || (w.innerHeight || 0) < 560;
+    var hd = d.getElementById('hdr');                          // 주제 Final
+    if (hd) {
+      var hide = 0;
+      if (on) Array.prototype.forEach.call(hd.children, function (c) { if (!c.classList.contains('hin')) hide += c.offsetHeight; });
+      var top = hide ? (-hide) + 'px' : '';
+      if (hd.style.top !== top) hd.style.top = top;
+      d.documentElement.style.setProperty('--dhh', (hd.offsetHeight - hide) + 'px');
+      d.documentElement.classList.toggle('dfit', !!hide);
+      if (!d.getElementById('dfit-css')) { var st = d.createElement('style'); st.id = 'dfit-css'; st.textContent = 'html.dfit .sc,html.dfit h3.sec{scroll-margin-top:calc(var(--dhh,300px) + 10px)!important}'; d.head.appendChild(st); }
+      return;
+    }
+    var gh = d.querySelector('header.top'), tb = d.getElementById('tbar');   // 문법 Final
+    if (gh && tb) {
+      var inHdr = gh.contains(tb);
+      if (on && inHdr) { gh.parentNode.insertBefore(tb, gh.nextSibling); tb.style.cssText = 'max-width:780px;margin:8px auto 0;padding:6px var(--gutR,16px) 8px var(--gut,16px)'; }
+      else if (!on && !inHdr) { var inn = gh.querySelector('.in'); if (inn) { inn.appendChild(tb); tb.style.cssText = ''; } }
+    }
   }
 
   // 열려 있는 원장 화면의 빨간 줄에서 개수·저장 상태를 바로 읽음
@@ -229,6 +276,8 @@ main iframe.on{display:block}
   setInterval(function () { PAGES.forEach(function (p) { if (document.getElementById('f-' + p.id)) read(p.id); }); }, 1000);
   setInterval(function () { if (document.visibilityState === 'visible') pollAll(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollAll(); });
+  $('#curnm').addEventListener('click', function () { setMini(false); });
+  addEventListener('resize', function () { if (!phone()) setMini(false); Array.prototype.forEach.call(document.querySelectorAll('main iframe'), function (x) { fitInner(x); }); });
 })();
 </script>
 </body></html>
