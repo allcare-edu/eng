@@ -119,8 +119,8 @@ body.lsn #phd #tx{display:none}
 body.lsn #phd .jump{flex-wrap:wrap;overflow:visible}
 body.lsn #main{padding-bottom:45vh}
 .gsl{display:flex;align-items:center;gap:8px;flex-basis:100%;min-width:0}
-.gsn{font-size:12.5px;font-weight:800;color:var(--ink2);white-space:nowrap}
-#gsg button{padding:4px 10px;font-size:12.5px;white-space:nowrap}
+.gsn{font-size:12.5px;font-weight:800;color:var(--ink2);white-space:nowrap;min-width:56px}
+#gsg button,#rpg button{padding:4px 10px;font-size:12.5px;white-space:nowrap}
 #gsg button b{font-size:14px;margin-right:4px}
 .gleg{font-size:12.5px;color:var(--mute);margin:-2px 0 8px;line-height:1.6}
 .gleg b{color:var(--red)}
@@ -475,7 +475,19 @@ function seqGo(){
   play(b, true);
   gwBegin(b);
 }
-function seqNext(){ if (!SEQ) return; SEQ.i++; if (SEQ.i >= SEQ.list.length) { if (LSN) LSN.i = 0; seqStop(); return; } setTimeout(seqGo, (GAP[LS.g] || GAP[3])[1] * 1000); }
+function seqNext(){
+  if (!SEQ) return;
+  const s = SEQ;
+  if (LS.rp !== 1) {                                   // 한 문장 반복이면 그 문장 그대로
+    s.i++;
+    if (s.i >= s.list.length) {
+      if (LS.rp === 2) s.i = 0;                        // 지문 전체 반복: 1번 문장부터 다시
+      else { if (LSN) LSN.i = 0; seqStop(); return; }
+    }
+  }
+  seqPaint();
+  setTimeout(() => { if (SEQ === s && !s.paused) seqGo(); }, (GAP[LS.g] || GAP[3])[1] * 1000);
+}
 function seqFrom(i){
   const list = [...document.querySelectorAll('#main .sc .po')]; if (!list.length) return;
   SEQ = {list, i: Math.max(0, Math.min(i, list.length - 1)), paused: false}; seqGo();
@@ -515,10 +527,11 @@ function lsnOpen(k){
   document.body.classList.add('lsn');
   const j = document.querySelector('#phd .jump');
   if (j) j.innerHTML = '<button class="pa" data-all="1" type="button"></button><button class="pa px" data-lx="1" type="button" aria-label="듣기 화면 닫기">✕ 닫기</button><span class="lpg" id="lpg"></span>'
-    + '<span class="gsl"><span class="gsn">읽기 단계</span><span class="seg" id="gsg"><button type="button" data-g="1"><b>1</b>길게 쉼</button><button type="button" data-g="2"><b>2</b>조금 쉼</button><button type="button" data-g="3"><b>3</b>이어서</button></span></span>';
-  document.getElementById('main').innerHTML = `<h3 class="sec">원문 끊어읽기 · 해석</h3><div class="gleg">읽기 단계는 끊어읽기 사이에 쉬는 시간만 바꿉니다 — 목소리 빠르기는 그대로</div>` + P.sents.map((s, i) => lsnCard(P, s, i)).join('')
+    + '<span class="gsl"><span class="gsn">읽기 단계</span><span class="seg" id="gsg"><button type="button" data-g="1"><b>1</b>길게 쉼</button><button type="button" data-g="2"><b>2</b>조금 쉼</button><button type="button" data-g="3"><b>3</b>이어서</button></span></span>'
+    + '<span class="gsl"><span class="gsn">반복</span><span class="seg" id="rpg"><button type="button" data-rp="0">안 함</button><button type="button" data-rp="1">한 문장</button><button type="button" data-rp="2">지문 전체</button></span></span>';
+  document.getElementById('main').innerHTML = `<h3 class="sec">원문 끊어읽기 · 해석</h3><div class="gleg">읽기 단계는 끊어읽기 사이에 쉬는 시간만 바꿉니다 — 목소리 빠르기는 그대로<br>반복: 한 문장 = 지금 문장을 계속 · 지문 전체 = 끝나면 1번부터 다시 (❚❚ 일시 정지로 멈춤)</div>` + P.sents.map((s, i) => lsnCard(P, s, i)).join('')
     + `<div class="lend"><button class="pa px" data-lx="1" type="button">✕ 닫기 — 문장별 정리로</button></div>`;
-  setHH(); seqPaint(); paintGap(); window.scrollTo(0, 0);
+  setHH(); seqPaint(); paintGap(); paintRp(); window.scrollTo(0, 0);
 }
 function lsnClose(){
   const k = LSN ? LSN.k : (KEYS.includes(LS.k) ? LS.k : KEYS[0]), i = SEQ ? SEQ.i : (LSN ? LSN.i : 0);
@@ -529,8 +542,10 @@ function lsnClose(){
 // 읽기 단계 (12/10 원장): 3 이어서 · 2 끊어읽기 덩어리마다 조금 쉼 · 1 길게 쉼 — 목소리 빠르기는 그대로, 덩어리 사이(cut.json)에만 공백
 const GAP = {1: [1.6, 2.0], 2: [0.7, 1.0], 3: [0, 0.35]};    // [덩어리 사이, 문장 사이] 초
 LS.g = [1, 2, 3].includes(+LS.g) ? +LS.g : 3;
+LS.rp = [0, 1, 2].includes(+LS.rp) ? +LS.rp : 0;      // 반복: 0 안 함 · 1 한 문장 · 2 지문 전체
 let CUT = null; fetch('cut.json?v=1210').then(r => r.json()).then(o => { CUT = o; }).catch(() => {});
 function cutsOf(b){ const o = b && b.dataset.o; if (!o || !CUT || !OA) return []; const [k, i] = o.split('|'), id = OA[k] && OA[k][+i], v = LS.v === 'm' ? 'm' : 'f'; return (id && CUT[v] && CUT[v][id]) || []; }
+function paintRp(){ document.querySelectorAll('#rpg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.rp === LS.rp))); }
 function paintGap(){ document.querySelectorAll('#gsg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.g === LS.g))); }
 let GW = null;      // 덩어리 따라가기 {b, cuts, k: 다음 쉴 자리, tm: 쉼 타이머, my}
 function gwStop(){ if (!GW) return; if (GW.tm) clearTimeout(GW.tm); GW = null; }
@@ -928,6 +943,7 @@ document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
   if (t.closest('.pa[data-all]')) { e.preventDefault(); seqToggle(); return; }
   if (t.closest('[data-lx]')) { e.preventDefault(); lsnClose(); return; }
+  const rb = t.closest('#rpg button'); if (rb) { e.preventDefault(); LS.rp = +rb.dataset.rp; save(); paintRp(); return; }
   const gb = t.closest('#gsg button'); if (gb) { e.preventDefault(); LS.g = +gb.dataset.g; save(); paintGap(); if (GW && GW.tm && !(GAP[LS.g] || GAP[3])[0]) gwGo(GW.my); return; }
   if (t.closest('[data-agg]')) { e.preventDefault(); renderAgg(true); window.scrollTo(0, 0); }
 });
