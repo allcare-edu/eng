@@ -117,6 +117,7 @@ body.lsn #phd #tx{display:none}
 /* 읽기 단계 · 지금 읽는 덩어리 */
 .lpg{white-space:nowrap}
 body.lsn #phd .jump{flex-wrap:wrap;overflow:visible}
+body.lsn #main{padding-bottom:45vh}
 .gsl{display:flex;align-items:center;gap:8px;flex-basis:100%;min-width:0}
 .gsn{font-size:12.5px;font-weight:800;color:var(--ink2);white-space:nowrap}
 #gsg button{padding:4px 10px;font-size:12.5px;white-space:nowrap}
@@ -463,16 +464,16 @@ function seqPaint(){
 function sndOff(){ gwStop(); if (!cur) return; PLAY_N++; try { audio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} stop(); }
 function seqStop(){ gwStop(); if (!SEQ) return; SEQ = null; document.querySelectorAll('.sc.now, .ch.cur').forEach(x => x.classList.remove('now', 'cur')); seqPaint(); }
 function seqHalt(){ sndOff(); seqStop(); }
-function seqScroll(card){ try { card.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (e) {} }
+function seqScroll(card){ gwCenter(card.querySelector('.chs .ch.cur') || card.querySelector('.chs .ch') || card); }   // 지금 덩어리(없으면 첫 덩어리)를 화면 가운데로
 function seqGo(){
   if (!SEQ) return;
   const b = SEQ.list[SEQ.i];
   if (!b || !b.isConnected) { seqStop(); return; }
   sndOff(); SEQ.paused = false; SEQ.tts = false; if (LSN) LSN.i = SEQ.i;
   document.querySelectorAll('.sc.now').forEach(x => x.classList.remove('now'));
+  document.querySelectorAll('.ch.cur').forEach(x => x.classList.remove('cur'));
   const card = b.closest('.sc'); if (card) { card.classList.add('now'); seqScroll(card); }
   seqPaint();
-  document.querySelectorAll('.ch.cur').forEach(x => x.classList.remove('cur'));
   play(b, true);
   gwBegin(b);
 }
@@ -537,10 +538,25 @@ let GW = null;      // 덩어리 따라가기 {b, cuts, k: 다음 쉴 자리, tm
 function gwStop(){ if (!GW) return; if (GW.tm) clearTimeout(GW.tm); GW = null; }
 function gwBegin(b){ gwStop(); GW = {b, cuts: cutsOf(b), k: 0, tm: 0, my: PLAY_N}; gwSync(); requestAnimationFrame(gwTick); }
 function gwSync(){ if (!GW) return; const t = audio.currentTime; let k = 0; while (k < GW.cuts.length && t >= GW.cuts[k] - 0.05) k++; GW.k = k; }
+// 지금 읽는 덩어리를 화면 가운데에 (12/10 10:13 원장): 고정 머리 아래 보이는 칸의 한가운데로 부드럽게 옮김
+function gwCenter(el){
+  if (!el || !el.isConnected) return;
+  try {
+    const h = document.getElementById('hdr'), top = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0;
+    const vis = window.innerHeight - top, r = el.getBoundingClientRect();
+    const want = r.height >= vis - 24 ? top + 12 : top + (vis - r.height) / 2;
+    const d = r.top - want;
+    if (Math.abs(d) < 8) return;
+    window.scrollTo({top: Math.max(0, window.scrollY + d), behavior: 'smooth'});
+  } catch (e) {}
+}
 function gwMark(){
   if (!GW) return; const card = GW.b.closest('.sc'); if (!card) return;
+  const chs = card.querySelectorAll('.chs .ch');
+  if (!GW.cuts.length && chs.length > 1) { if (GW.ci !== -1) { GW.ci = -1; gwCenter(card); } return; }   // 쉴 자리를 모르면 덩어리 표시 없이
   const t = audio.currentTime; let k = 0; while (k < GW.cuts.length && t > GW.cuts[k] + 0.06) k++;
-  card.querySelectorAll('.chs .ch').forEach((x, j) => x.classList.toggle('cur', j === k));
+  chs.forEach((x, j) => x.classList.toggle('cur', j === k));
+  if (GW.ci !== k) { GW.ci = k; gwCenter(chs[k] || card); }
 }
 function gwGo(my){      // 쉼 끝 → 이어 읽기
   if (!GW || GW.my !== my || !SEQ || SEQ.paused) return;
