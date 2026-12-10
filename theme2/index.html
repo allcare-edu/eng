@@ -236,6 +236,17 @@ body.nox .xl{display:none}
 .ckw .mbg{display:none;font:800 11px/1 var(--kr);font-style:normal;color:#C62828;border:1.5px solid #C62828;border-radius:6px;padding:4px 5px 3px;margin-top:3px;white-space:nowrap}
 .ckw.must .mbg{display:inline-block}
 .tmode .ckw .mbg{display:none}
+/* 원장 「변형 가능성 높음」 표시 (12-10) — 원장만 고르고 학생은 보기만 */
+:root{--vr:light-dark(#6A1B9A,#d4a5ef)}
+.ckw .vbg{display:none;font:800 10.5px/1.15 var(--kr);font-style:normal;color:var(--vr);border:1.5px solid var(--vr);border-radius:6px;padding:3px 4px 2px;margin-top:2px;white-space:nowrap;text-align:center}
+.ckw.var .vbg{display:inline-block}
+.tmode .ckw .vbg{display:none}
+.vb{flex:0 0 auto;height:24px;margin-top:2px;border:1.8px dashed var(--vr);border-radius:6px;background:transparent;color:var(--vr);font:800 11px/1 var(--kr);padding:0 5px;cursor:pointer;white-space:nowrap}
+.vb[aria-pressed=true]{border-style:solid;background:var(--vr);color:#fff}
+.pc .pvn{position:absolute;top:-7px;left:-4px;font:800 10px/1 var(--kr);font-style:normal;color:#fff;background:var(--vr);border-radius:999px;padding:2px 5px;box-shadow:0 0 0 2px var(--bg)}
+.mkv{color:var(--vr)}
+.tbar .tv b{color:var(--vr)}
+@media (max-width:520px){#colb{position:relative}#colb .mkn{position:absolute;top:-8px;right:-6px;margin:0;padding:2px 5px 1px;border:0;border-radius:999px;font-size:10px;line-height:1.1;color:#fff;background:#C62828;box-shadow:0 0 0 2px var(--bg)}#colb .mkn b{color:#fff}#colb .mkl{display:none}#colb .mkv{right:auto;left:-6px;background:var(--vr)}}
 .tmode .cb::after{content:'★'}
 .tmode .cb[aria-pressed=true]{border-color:#C62828;background:#C62828;color:#fff}
 .mkn{margin-left:7px;padding-left:7px;border-left:1.5px solid var(--line);color:#C62828;font-weight:800}
@@ -296,7 +307,7 @@ body.nokr .ch{grid-template-columns:1fr}
   <span class="sub">고2 2학기 기말 · 26지문</span>
   <span class="syn" id="syn" hidden></span>
   <div class="ctl">
-    <button class="tg" id="colb" aria-pressed="false"><span id="colbl">✓ 체크 모아 보기</span> <b id="ckn">0</b><span class="mkn" id="mkn" hidden>필수 <b id="mknb">0</b></span></button>
+    <button class="tg" id="colb" aria-pressed="false"><span id="colbl">✓ 체크 모아 보기</span> <b id="ckn">0</b><span class="mkn" id="mkn" hidden><span class="mkl">필수 </span><b id="mknb">0</b></span><span class="mkn mkv" id="mkv" hidden><span class="mkl">변형 </span><b id="mkvb">0</b></span></button>
     <div class="seg" id="vc"><button data-v="f" aria-pressed="true">여</button><button data-v="m" aria-pressed="false">남</button></div>
     <div class="seg" id="rt"><button data-r="0.85" aria-pressed="false">더 천천히</button><button data-r="1" aria-pressed="true">천천히</button><button data-r="1.2" aria-pressed="false">보통</button></div>
   </div>
@@ -319,11 +330,11 @@ LS.v = LS.v || 'f'; LS.r = LS.r || 1;
 const MUST_PAGE = /theme2/.test(location.pathname) ? 'theme2' : 'theme1';
 const MUST_API = {theme1: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec', theme2: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'}[MUST_PAGE];
 const TKEY = (new URLSearchParams(location.search).get('t') || '').trim(), TMODE = !!TKEY;
-let MUST = new Set(), MUST_AT = '', MUST_OTHER = null;
+let MUST = new Set(), MUST_AT = '', MUST_OTHER = null, VAR = new Set();   // VAR = 원장 「변형 가능성 높음」 표시(12-10) — 원장만 고르고 학생은 보기만
 const MS = {state: TMODE ? 'load' : 'idle', t: null, busy: false, again: false, dirty: false, err: ''};
 if (TMODE) document.documentElement.classList.add('tmode');
 function mustApi(fn, args){ return fetch(MUST_API, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; }); }
-function mustSet(r){ let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); MUST_AT = (r && r.at) || ''; }
+function mustSet(r){ let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); VAR = new Set(o && Array.isArray(o.vk) ? o.vk : []); MUST_AT = (r && r.at) || ''; }
 async function mustFetch(){
   if (MS.busy || MS.t || MS.dirty) return;                      // 원장이 고르는 중이면 덮어쓰지 않음
   try {
@@ -338,7 +349,7 @@ async function mustPush(){
   clearTimeout(MS.t); MS.t = null;
   if (MS.busy) { MS.again = true; return; }
   MS.busy = true; MS.dirty = false; mustBar();
-  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
+  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST], vk: [...VAR]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
   catch (e) { const m = String((e && e.message) || e); MS.err = m; if (/키가 맞지/.test(m)) MS.state = 'key'; else { MS.state = 'err'; MS.dirty = true; MS.t = setTimeout(mustPush, 15000); } }
   MS.busy = false; mustBar();
   if (MS.again) { MS.again = false; mustPush(); }
@@ -348,14 +359,16 @@ function mustBar(){
   if (!el) { document.getElementById('hdr').insertAdjacentHTML('afterbegin', '<div class="tbar" id="tbar"></div>'); el = document.getElementById('tbar'); }
   const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
   const op = MUST_PAGE.replace('theme', 'gram');
-  const html = `<div class="in"><b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">주제 Final 필수 <b>${MUST.size}</b>개</span><span class="sp"></span><button class="tb" type="button" data-agg="1">원장 집계</button><a href="../${op}/?t=${encodeURIComponent(TKEY)}">문법 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
+  const html = `<div class="in"><b class="tt">원장 · 필수 · 변형 표시</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">주제 Final 필수 <b>${MUST.size}</b>개</span><span class="tv">변형 <b>${VAR.size}</b>개</span><span class="sp"></span><button class="tb" type="button" data-agg="1">원장 집계</button><a href="../${op}/?t=${encodeURIComponent(TKEY)}">문법 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
   if (typeof setHH === 'function') setHH();
 }
-function paintCkw(){ document.querySelectorAll('.ckw').forEach(w => { const on = MUST.has(w.dataset.mk); w.classList.toggle('must', on); if (TMODE) { const b = w.querySelector('.cb'); if (b) b.setAttribute('aria-pressed', String(on)); } }); }
+function paintCkw(){ document.querySelectorAll('.ckw').forEach(w => { const on = MUST.has(w.dataset.mk), vo = VAR.has(w.dataset.mk); w.classList.toggle('must', on); w.classList.toggle('var', vo); if (TMODE) { const v = w.querySelector('.vb'); if (v) v.setAttribute('aria-pressed', String(vo)); } if (TMODE) { const b = w.querySelector('.cb'); if (b) b.setAttribute('aria-pressed', String(on)); } }); }
 function mustApply(){
   paintCkw();
   const per = {}; MUST.forEach(x => { const k = x.split('|')[0]; per[k] = (per[k] || 0) + 1; });
+  const pv = {}; VAR.forEach(x => { const k = x.split('|')[0]; pv[k] = (pv[k] || 0) + 1; });
+  document.querySelectorAll('.pc').forEach(b => { const v = pv[b.dataset.k] || 0; let j = b.querySelector('.pvn'); if (v) { if (!j) { j = document.createElement('i'); j.className = 'pvn'; b.appendChild(j); } j.textContent = v; } else if (j) j.remove(); });
   document.querySelectorAll('.pc').forEach(b => { const n = per[b.dataset.k] || 0; let i = b.querySelector('.pmn'); if (n) { if (!i) { i = document.createElement('i'); i.className = 'pmn'; b.appendChild(i); } i.textContent = n; } else if (i) i.remove(); });
   updCount(); if (VIEW === 'col') renderCol(); else if (VIEW === 'agg' && AG.sub === 'must') renderAgg(); mustBar();
 }
@@ -434,7 +447,7 @@ async function ckPush(keep){
   if (sync.again) { sync.again = false; ckPush(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sync.t) ckPush(true); });
-const ckb = id => `<span class="ckw${MUST.has(id) ? ' must' : ''}" data-mk="${esc(id)}"><i class="mbg">필수</i><button class="cb" data-ck="${esc(id)}" aria-pressed="${TMODE ? MUST.has(id) : CK.has(id)}" aria-label="${TMODE ? '필수로 고르기' : '기억할 것 체크'}"></button></span>`;
+const ckb = id => `<span class="ckw${MUST.has(id) ? ' must' : ''}${VAR.has(id) ? ' var' : ''}" data-mk="${esc(id)}"><i class="mbg">필수</i><i class="vbg">변형<br>주의</i>${TMODE ? `<button class="vb" data-vk="${esc(id)}" aria-pressed="${VAR.has(id)}" aria-label="변형 가능성 높음 표시">◆변형</button>` : ''}<button class="cb" data-ck="${esc(id)}" aria-pressed="${TMODE ? MUST.has(id) : CK.has(id)}" aria-label="${TMODE ? '필수로 고르기' : '기억할 것 체크'}"></button></span>`;
 let VIEW = 'pass';
 
 // ── 소리 ──
@@ -817,19 +830,20 @@ addEventListener('resize', setHH);
 function updCount(){
   document.getElementById('ckn').textContent = TMODE ? MUST.size : CK.size;
   const m = document.getElementById('mkn'); if (m) { m.hidden = TMODE || !MUST.size; const b = document.getElementById('mknb'); if (b) b.textContent = MUST.size; }
+  const mv = document.getElementById('mkv'); if (mv) { mv.hidden = !VAR.size; const b2 = document.getElementById('mkvb'); if (b2) b2.textContent = VAR.size; }
 }
 function renderCol(){
   if (SEQ) seqHalt(); LSN = null; document.body.classList.remove('lsn');
   VIEW = 'col'; document.getElementById('colb').setAttribute('aria-pressed', 'true');
   document.querySelectorAll('.pc').forEach(b => b.classList.remove('on'));
-  const mode = LS.cm === 'c' ? 'c' : 'k', f = TMODE ? 'm' : (['a', 'm', 'c'].includes(LS.cf) ? LS.cf : 'a');
-  const want = x => f === 'm' ? MUST.has(x.ck) : f === 'c' ? CK.has(x.ck) : (CK.has(x.ck) || MUST.has(x.ck));
-  const head = TMODE ? `★ 필수 모아 보기 · ${MUST.size}개` : `✓ 체크 모아 보기 · 선생님 필수 ${MUST.size} · 내 체크 ${CK.size}`;
-  const fseg = TMODE ? '' : `<div class="seg" id="cf"><button data-f="a" aria-pressed="${f === 'a'}">모두</button><button data-f="m" aria-pressed="${f === 'm'}">선생님 필수</button><button data-f="c" aria-pressed="${f === 'c'}">내 체크</button></div>`;
+  const mode = LS.cm === 'c' ? 'c' : 'k', f = TMODE ? (LS.tf === 'v' ? 'v' : 'm') : (['a', 'm', 'v', 'c'].includes(LS.cf) ? LS.cf : 'a');
+  const want = x => f === 'm' ? MUST.has(x.ck) : f === 'v' ? VAR.has(x.ck) : f === 'c' ? CK.has(x.ck) : (CK.has(x.ck) || MUST.has(x.ck) || VAR.has(x.ck));
+  const head = TMODE ? (f === 'v' ? `◆ 변형 표시 모아 보기 · ${VAR.size}개` : `★ 필수 모아 보기 · ${MUST.size}개`) : `✓ 체크 모아 보기 · 선생님 필수 ${MUST.size} · 변형 ${VAR.size} · 내 체크 ${CK.size}`;
+  const fseg = TMODE ? `<div class="seg" id="cf"><button data-f="m" aria-pressed="${f === 'm'}">★ 필수</button><button data-f="v" aria-pressed="${f === 'v'}">◆ 변형</button></div>` : `<div class="seg" id="cf"><button data-f="a" aria-pressed="${f === 'a'}">모두</button><button data-f="m" aria-pressed="${f === 'm'}">선생님 필수</button><button data-f="v" aria-pressed="${f === 'v'}">변형 주의</button><button data-f="c" aria-pressed="${f === 'c'}">내 체크</button></div>`;
   document.getElementById('phd').innerHTML = `<div class="colhd"><h2>${head}</h2><div class="row"><div class="seg" id="cm"><button data-m="k" aria-pressed="${mode === 'k'}">지문별</button><button data-m="c" aria-pressed="${mode === 'c'}">요소별</button></div>${fseg}<button class="tg" id="back">← 지문으로 돌아가기</button></div></div>`;
   let h = '';
   const all = KEYS.map(k => [k, itemsOf(DATA[k]).filter(want)]), n = all.reduce((s, [k, its]) => s + its.length, 0);
-  if (!n) h += `<div class="empty">${TMODE ? '아직 고른 필수가 없습니다. 지문 화면에서 줄 오른쪽 네모(★)를 누르면 학생 모두의 화면에 「필수」로 보입니다.' : f === 'm' ? '선생님이 고른 필수가 아직 없습니다.' : f === 'c' ? '아직 체크한 것이 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.' : '아직 체크한 것도, 선생님 필수도 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.'}</div>`;
+  if (!n) h += `<div class="empty">${TMODE && f === 'v' ? '아직 「변형」 표시가 없습니다. 지문 화면에서 줄 오른쪽 「변형」 단추를 누르면 학생 모두의 화면에 「변형」으로 보입니다(학생은 고를 수 없음).' : f === 'v' ? '선생님이 「변형 주의」로 표시한 것이 아직 없습니다.' : TMODE ? '아직 고른 필수가 없습니다. 지문 화면에서 줄 오른쪽 네모(★)를 누르면 학생 모두의 화면에 「필수」로 보입니다.' : f === 'm' ? '선생님이 고른 필수가 아직 없습니다.' : f === 'c' ? '아직 체크한 것이 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.' : '아직 체크한 것도, 선생님 필수도 없습니다. 기억하고 싶은 줄 오른쪽 네모를 눌러 체크하세요.'}</div>`;
   else if (mode === 'k') {
     for (const [k, its] of all) {
       if (!its.length) continue;
@@ -845,7 +859,7 @@ function renderCol(){
   }
   document.getElementById('main').innerHTML = h; setHH();
   document.getElementById('cm').onclick = e => { const b = e.target.closest('button'); if (!b) return; LS.cm = b.dataset.m; save(); renderCol(); };
-  const cf = document.getElementById('cf'); if (cf) cf.onclick = e => { const b = e.target.closest('button'); if (!b) return; LS.cf = b.dataset.f; save(); renderCol(); };
+  const cf = document.getElementById('cf'); if (cf) cf.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (TMODE) LS.tf = b.dataset.f; else LS.cf = b.dataset.f; save(); renderCol(); };
   document.getElementById('back').onclick = () => { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); window.scrollTo(0, 0); };
 }
 // ── 원장 집계: 학생 체크(반 서버 apiThemeAll) — 항목별 · 학생별 · 필수 ──
@@ -949,6 +963,8 @@ document.addEventListener('click', e => {
 });
 document.getElementById('colb').onclick = () => { if (VIEW === 'col') { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); } else renderCol(); window.scrollTo(0, 0); };
 document.getElementById('main').onclick = e => {
+  const vb = e.target.closest('.vb');   // 원장: 「변형 가능성 높음」 표시 → 바로 저장(학생 화면에는 단추가 없음)
+  if (vb) { if (!TMODE) return; if (MS.state === 'load' || MS.state === 'key') { mustBar(); return; } const id = vb.dataset.vk; if (VAR.has(id)) VAR.delete(id); else VAR.add(id); mustApply(); mustDirty(); return; }
   const c = e.target.closest('.cb');
   if (c) {
     if (TMODE) {                     // 원장: 필수 고르기 → 바로 저장

@@ -39,6 +39,7 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .card .ln{display:flex;align-items:baseline;gap:2px 7px;flex-wrap:wrap;font-size:12px;color:var(--sub);min-height:18px}
 .card .n{font-size:15px;font-weight:800;color:var(--red)}
 .card .n.z{color:#9aa3b2}
+.card .vn{font-size:12.5px;font-weight:800;color:#6A1B9A}
 .card .st.err{color:var(--warn);font-weight:700}
 .card .st.busy{color:var(--cob)}
 .card[disabled]{opacity:.5;cursor:default}
@@ -56,7 +57,7 @@ main iframe.on{display:block}
     <img src="../gram1/logo.png" alt="올케어에듀학원">
     <h1>Final 원장 대시보드</h1>
     <button class="curnm" id="curnm" type="button" aria-label="카드 줄 펼치기"></button>
-    <span class="note">★로 고른 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요</span>
+    <span class="note">★ <b>필수</b> · ◆ <b>변형</b> 표시는 바로 저장되고 학생 화면에 1분 안에 보여요(학생은 고를 수 없어요)</span>
     <span class="sp"></span>
     <span class="sync" id="sync"></span>
     <button class="rl" id="rl" type="button" title="새로 고침" aria-label="새로 고침">↻</button>
@@ -117,7 +118,7 @@ main iframe.on{display:block}
     var st = s.st === 'busy' ? '<span class="st busy">저장 중…</span>' :
       s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 저장 안 됨') + '</span>' :
       '<span class="st">' + (w ? '☁ ' + esc(w) : '아직 없음') + '</span>';
-    put(el, '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + det + st);
+    put(el, '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + (s.nv ? '<span class="vn">변형 ' + s.nv + '</span>' : '') + det + st);
   }
   // 바뀐 것이 있을 때만 다시 그림 — 1초마다 같은 내용을 다시 그리면 누르는 도중 글자가 바뀌어 클릭이 사라짐
   function put(el, html) { if (el.__h !== html) { el.innerHTML = html; el.__h = html; } }
@@ -210,6 +211,8 @@ main iframe.on{display:block}
     if (/불러오는 중|연결하지 못/.test(t)) { s.live = false; return; }
     var prev = s.st, nb = tn.querySelector('b'), n = nb ? parseInt(nb.textContent, 10) : NaN;
     if (!isNaN(n)) s.n = n;
+    var tv = bar.querySelector('.tv b'), nv = tv ? parseInt(tv.textContent, 10) : NaN;   // 변형 표시 개수(12-10)
+    if (!isNaN(nv)) s.nv = nv;
     var m = (tn.textContent || '').match(/문장\s*(\d+)\s*·\s*문법\s*(\d+)/);
     if (m) { s.ns = +m[1]; s.nu = +m[2]; } else if (pg(id).kind === 'gram') { s.ns = 0; s.nu = 0; }
     if (/저장 중/.test(t)) s.st = 'busy';
@@ -237,6 +240,7 @@ main iframe.on{display:block}
       s.at = (r && r.at) || '';
       if (!s.live) {
         s.n = ck.length; s.ns = ck.filter(function (x) { return String(x).indexOf('s:') === 0; }).length; s.nu = s.n - s.ns;
+        s.nv = o && Array.isArray(o.vk) ? o.vk.length : 0;
         if (s.st !== 'busy') s.st = 'ok';
       }
       paint(id);
