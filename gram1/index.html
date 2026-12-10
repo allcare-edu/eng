@@ -315,22 +315,13 @@ a{color:inherit}
 .mbg{display:inline-block;font-size:11px;font-weight:800;color:#C62828;border:1.5px solid #C62828;border-radius:6px;padding:2px 6px;font-style:normal;white-space:nowrap;line-height:1.3}
 .ui{grid-template-columns:auto minmax(0,1fr) auto}
 .ui>.mbg,.ui>.mtg{align-self:center;margin:0 8px}
-/* 원장 「변형 가능성 높음」 표시 (12-10) — 원장만 고르고 학생은 보기만 */
+/* 변형 예상 유형 (12-10) — 주제 Final 원장 화면에서 고른 것을 보기만 */
 :root{--vr:light-dark(#6A1B9A,#d4a5ef)}
-.vbg{display:inline-block;font-size:11px;font-weight:800;color:var(--vr);border:1.5px solid var(--vr);border-radius:6px;padding:2px 6px;font-style:normal;white-space:nowrap;line-height:1.3}
-.vtg{border:2px dashed var(--vr);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;color:var(--vr);background:transparent;min-height:34px;white-space:nowrap;cursor:pointer}
-.vtg[aria-pressed=true]{border-style:solid;background:var(--vr);color:#fff}
-.ui>.vbg,.ui>.vtg{align-self:center;margin:0 8px}
-.ui>.tgs{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:4px 8px}
-.vrow .ml{color:var(--vr)}
-.vrow .mu{border-color:var(--vr)}
-.pc .pvn{position:absolute;top:-8px;left:-4px;font-size:10px;font-weight:800;font-style:normal;line-height:1;color:#fff;background:var(--vr);border-radius:999px;padding:2px 5px;box-shadow:0 0 0 2px var(--bg)}
-.tbar .tv b{color:var(--vr)}
-.sec.vsec{border-color:var(--vr)}
-.vsec h4,.vth{color:var(--vr)!important}
-.vth small{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
-.sc.var:not(.must){border-color:var(--vr)}
-.vsb{color:var(--vr);border-color:var(--vr);text-align:center}
+.vtr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:9px 0 2px}
+.vtl{font-size:12.5px;font-weight:800;color:var(--vr);margin-right:2px;white-space:nowrap}
+.vtc{display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;border:1.5px solid var(--vr);border-radius:999px;padding:2px 9px;min-height:26px;white-space:nowrap;line-height:1.2;background:var(--vr);color:#fff}
+.vtn{font-size:12px;color:var(--mute)}
+.pc.vtp{box-shadow:inset 0 -3px 0 var(--vr)}
 .mtg{border:2px dashed #C62828;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;color:#C62828;min-height:34px;white-space:nowrap}
 .mtg[aria-pressed=true]{border-style:solid;background:#C62828;color:#fff}
 .pc{position:relative}
@@ -428,10 +419,11 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const MUST_PAGE = /gram2/.test(location.pathname) ? 'gram2' : 'gram1';
 const MUST_API = {gram1: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec', gram2: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'}[MUST_PAGE];
 const TMODE = !!TKEY;
-let MUST = new Set(), MUST_AT = '', MUST_OTHER = null, VAR = new Set();   // VAR = 원장 「변형 가능성 높음」 표시(12-10) — 원장만 고르고 학생은 보기만
+let MUST = new Set(), MUST_AT = '', MUST_OTHER = null, VT = new Set(), VT_AT = null;   // VT = 주제 Final 원장이 지문마다 고른 변형 예상 유형(읽기만)
+const VTYPES = ['주제', '제목', '요지', '주장', '함의', '요약', '빈칸', '어휘', '어법', '순서', '삽입', '무관한 문장', '내용일치', '서술형'];   // 변형 예상 유형(12-10)
 const MS = {state: TMODE ? 'load' : 'idle', t: null, busy: false, again: false, dirty: false, err: ''};
 function mustApi(fn, args) { return fetch(MUST_API, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; }); }
-function mustSet(r) { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); VAR = new Set(o && Array.isArray(o.vk) ? o.vk : []); MUST_AT = (r && r.at) || ''; }
+function mustSet(r) { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []); MUST_AT = (r && r.at) || ''; }
 async function mustFetch() {
   if (MS.busy || MS.t || MS.dirty) return;                      // 원장이 고르는 중이면 덮어쓰지 않음
   try {
@@ -446,7 +438,7 @@ async function mustPush() {
   clearTimeout(MS.t); MS.t = null;
   if (MS.busy) { MS.again = true; return; }
   MS.busy = true; MS.dirty = false; mustBar();
-  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST], vk: [...VAR]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
+  try { const r = await mustApi('apiMustSet', [TKEY, MUST_PAGE, JSON.stringify({v: 1, ck: [...MUST]})]); MUST_AT = (r && r.at) || MUST_AT; MS.state = 'ok'; MS.err = ''; }
   catch (e) { const m = String((e && e.message) || e); MS.err = m; if (/키가 맞지/.test(m)) MS.state = 'key'; else { MS.state = 'err'; MS.dirty = true; MS.t = setTimeout(mustPush, 15000); } }
   MS.busy = false; mustBar();
   if (MS.again) { MS.again = false; mustPush(); }
@@ -456,57 +448,6 @@ function mustN(k) { let n = 0; MUST.forEach(x => { if (mustSid(x).split('-')[0] 
 function mustCtl(id, label) {
   const on = MUST.has(id);
   return TMODE ? `<button type="button" class="mtg" data-must="${esc(id)}" aria-pressed="${on}">${label || '★ 필수'}${on ? ' ✓' : ''}</button>` : on ? '<span class="mbg">필수</span>' : '';
-}
-// ── 원장 「변형 가능성 높음」 표시 (12-10) — 원장 화면에서만 고르고 학생은 보기만. 저장은 필수 목록과 같은 칸(vk) ──
-function varCtl(id, label) {
-  const on = VAR.has(id);
-  return TMODE ? `<button type="button" class="vtg" data-var="${esc(id)}" aria-pressed="${on}">${label || '◆ 변형'}${on ? ' ✓' : ''}</button>` : on ? '<span class="vbg">변형 주의</span>' : '';
-}
-function tagCtl(id) { const a = mustCtl(id), b = varCtl(id); return a && b ? `<span class="tgs">${a}${b}</span>` : a + b; }
-function varRow(s) {
-  const vu = s.o.map((o, oi) => [o, oi]).filter(([o]) => VAR.has('u:' + ukey(s.i, o)));
-  if (!vu.length) return '';
-  return `<div class="mrow vrow"><span class="ml">변형 주의 문법</span>` + vu.map(([o, oi]) => `<button type="button" class="mu" data-unit="${oi}" style="${cvar(G[o[0]].cat)}">${esc(G[o[0]].name)}<span class="uq">${keyText(s, o)}</span></button>`).join('') + '</div>';
-}
-function varN(k) { let n = 0; VAR.forEach(x => { if (mustSid(x).split('-')[0] === k) n++; }); return n; }
-function varToggle(id) {
-  if (!TMODE) return;
-  if (MS.state === 'load' || MS.state === 'key') { mustBar(); return; }
-  if (VAR.has(id)) VAR.delete(id); else VAR.add(id);
-  mustApply(); mustDirty();
-}
-function varItems() {
-  return [...VAR].map(id => { if (id.startsWith('s:')) { const s = S[id.slice(2)]; return s ? {id, k: 's', s} : null; } const u = unitOf(id.slice(2)); return u ? {id, k: 'u', u, s: u.s} : null; }).filter(Boolean)
-    .sort((a, b) => a.s.ord - b.s.ord || (a.k === 's' ? -1 : b.k === 's' ? 1 : a.u.o[1] - b.u.o[1]));
-}
-function varMine() {        // 학생 「내 기록」 — 선생님이 「변형 가능성 높음」으로 표시한 문장·문법 + 내 체크 상태
-  const it = varItems(); if (!it.length) return '';
-  const ns = it.filter(x => x.k === 's'), nu = it.filter(x => x.k === 'u');
-  const s1 = s => st.ok[s.i] ? '<b class="ok">✓ 해석됨</b>' : st.hard[s.i] ? '<b class="hd">★ 어려움</b>' : '아직';
-  const s2 = u => { const c = st.chk[ukey(u.s.i, u.o)] || 0; return c === 1 ? '<b class="hd">☑ 헷갈림</b>' : c === 2 ? '<b class="ok">✓ 해결</b>' : '체크 없음'; };
-  return `<div class="sec msec vsec"><h4>변형 주의 — 문장 ${ns.length} · 문법 ${nu.length}</h4><p class="hint" style="margin-top:0">선생님이 「시험에서 변형되어 나올 가능성이 높은 것」으로 표시한 것이에요. 오른쪽은 내 체크 상태예요.</p>` +
-    (ns.length ? '<h5>변형 주의 문장</h5>' + ns.map(x => `<a class="mrv" href="#s-${x.s.i}"><span class="s">${sLab(x.s.i)}</span><span class="q">${esc(x.s.t.length > 90 ? x.s.t.slice(0, 90) + '…' : x.s.t)}</span><span class="me">${s1(x.s)}</span></a>`).join('') : '') +
-    (nu.length ? '<h5>변형 주의 문법</h5>' + nu.map(x => `<a class="mrv" href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}" style="${cvar(G[x.u.pid].cat)}"><span class="s">${sLab(x.s.i)}</span><span class="nm">${esc(G[x.u.pid].name)}</span><span class="q">${keyText(x.s, x.u.o)}</span><span class="me">${s2(x.u)}</span></a>`).join('') : '') + '</div>';
-}
-function varT(A, act, all) {   // 원장 집계 「필수」 탭 아래 — 변형 표시 목록
-  const it = varItems(), n = act.length;
-  let h = `<h4 class="mth vth">◆ 변형 가능성 높음 ${it.length}개 <small>학생은 고를 수 없고 보기만 해요</small></h4>`;
-  if (!it.length) return h + '<p class="empty">아직 「변형」 표시가 없어요. 「해석 연습」에서 문장 아래 「◆ 변형 문장」, 문법 카드나 「문법 n개」 목록의 「◆ 변형」을 누르면 학생 모두의 화면에 「변형 주의」로 보여요.</p>';
-  for (const x of it) {
-    if (x.k === 's') {
-      const ok = act.filter(p => (p.D.ok || {})[x.s.i]).length, hd = act.filter(p => (p.D.hard || {})[x.s.i]);
-      h += `<div class="tgrp mt"><div class="trow"><span class="nm"><span class="vbg">문장</span> ${sLab(x.s.i)}<span class="q"> ${esc(x.s.t.length > 90 ? x.s.t.slice(0, 90) + '…' : x.s.t)}</span></span>` +
-        `<span class="v">해석됨 ${ok}/${n}명${hd.length ? ` · ★ 어려움 <b>${hd.length}</b> — ${hd.map(p => tWho(p, all)).join(', ')}` : ''}</span>` +
-        `<span class="ma"><a href="#s-${x.s.i}">열기</a><button type="button" class="vtg" data-var="${esc(x.id)}" aria-pressed="true">빼기</button></span></div></div>`;
-    } else {
-      const un = A.unit[ukey(x.s.i, x.u.o)], g = G[x.u.pid];
-      const who = un ? un.who.map(([p, v]) => (v === 1 ? '<b>' : '') + esc(p.name) + (v === 1 ? '</b>' : '')).join(', ') : '';
-      h += `<div class="tgrp mt" style="${cvar(g.cat)}"><div class="trow"><span class="nm"><span class="vbg">문법</span> ${esc(g.name)} <small>${sLab(x.s.i)}</small><span class="q"> ${keyText(x.s, x.u.o)}</span></span>` +
-        `<span class="v">${un ? `헷갈림 체크 ${un.n}명 · 아직 <b>${un.open}</b>명 — ${who}` : '헷갈림 체크한 학생 없음'}</span>` +
-        `<span class="ma"><a href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}">열기</a><button type="button" class="vtg" data-var="${esc(x.id)}" aria-pressed="true">빼기</button></span></div></div>`;
-    }
-  }
-  return h;
 }
 function mustRow(s) {
   const mu = s.o.map((o, oi) => [o, oi]).filter(([o]) => MUST.has('u:' + ukey(s.i, o)));
@@ -519,7 +460,7 @@ function mustBar() {
   const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] : MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] : ['ok', '☁ 저장됨' + (MUST_AT ? ' ' + MUST_AT.slice(11, 16) : '') + ' · 학생 화면에 1분 안에 보여요'];
   let ns = 0; MUST.forEach(x => { if (x.startsWith('s:')) ns++; });
   const op = MUST_PAGE.replace('gram', 'theme');
-  const html = `<b class="tt">원장 · 필수 · 변형 표시</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 Final 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="tv">변형 <b>${VAR.size}</b>개</span><span class="sp"></span>` +
+  const html = `<b class="tt">원장 · 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">문법 Final 필수 <b>${MUST.size}</b>개 (문장 ${ns} · 문법 ${MUST.size - ns})</span><span class="sp"></span>` +
     `<a href="#t">필수 목록 · 학생 현황</a><a href="../${op}/?t=${encodeURIComponent(TKEY)}">주제 Final 필수${MUST_OTHER == null ? '' : ' ' + MUST_OTHER + '개'} →</a><a href="./" target="_blank" rel="noopener">학생 화면 보기</a>`;
   if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
 }
@@ -536,11 +477,33 @@ function mustToggle(id) {
   if (MUST.has(id)) MUST.delete(id); else MUST.add(id);
   mustApply(); mustDirty();
 }
+// ── 변형 예상 유형 (12-10) — 주제 Final 원장 화면(지문 주제문 밑)에서 고른 것을 그 서버 칸(theme)에서 읽어 보기만 ──
+function vtOf(k) { return VTYPES.filter(t => VT.has(k + '|' + t)); }
+function vtRowG(k) {
+  const on = vtOf(k);
+  if (!on.length) return TMODE ? '<div class="vtr"><span class="vtl">◆ 변형 예상 유형</span><span class="vtn">아직 없음 — 고르기는 주제 Final 원장 화면(지문 주제문 밑)에서</span></div>' : '';
+  return `<div class="vtr"><span class="vtl">◆ 변형 예상 유형</span>${on.map(t => `<span class="vtc">${esc(t)}</span>`).join('')}${TMODE ? '<span class="vtn">고르기는 주제 Final 원장 화면에서</span>' : ''}</div>`;
+}
+function vtPaint() {
+  if (PS.length) renderChips();
+  const h = $('#phead'); if (!h || !st.p || !h.querySelector('h2')) return;
+  const r = h.querySelector('.vtr'), html = vtRowG(st.p), en = h.querySelector('.en');
+  if (r) { if (html) r.outerHTML = html; else r.remove(); } else if (html && en) en.insertAdjacentHTML('afterend', html);
+}
+function vtFetch() {
+  return mustApi('apiMustGet', [MUST_PAGE.replace('gram', 'theme')]).then(r => {
+    let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {}
+    if (TMODE) { MUST_OTHER = o && Array.isArray(o.ck) ? o.ck.length : 0; mustBar(); }
+    const at = (r && r.at) || ''; if (at === VT_AT) return; VT_AT = at;
+    VT = new Set(o && Array.isArray(o.vt) ? o.vt : []); vtPaint();
+  }).catch(() => {});
+}
 function mustInit() {
-  if (TMODE) { mustBar(); mustApi('apiMustGet', [MUST_PAGE.replace('gram', 'theme')]).then(r => { let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {} MUST_OTHER = o && Array.isArray(o.ck) ? o.ck.length : 0; mustBar(); }).catch(() => {}); }
+  if (TMODE) mustBar();
+  vtFetch();
   mustFetch();
-  setInterval(() => { if (document.visibilityState === 'visible') mustFetch(); }, TMODE ? 30000 : 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mustFetch(); });
+  setInterval(() => { if (document.visibilityState === 'visible') { mustFetch(); vtFetch(); } }, TMODE ? 30000 : 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { mustFetch(); vtFetch(); } });
 }
 function mustItems() {
   return [...MUST].map(id => { if (id.startsWith('s:')) { const s = S[id.slice(2)]; return s ? {id, k: 's', s} : null; } const u = unitOf(id.slice(2)); return u ? {id, k: 'u', u, s: u.s} : null; }).filter(Boolean)
@@ -666,26 +629,26 @@ function sentHTML(s) {
   const nck = s.o.filter(o => st.chk[ukey(s.i, o)] === 1).length;
   const gl = O.gl ? `<div class="ulist">` + (s.o.length ? `<p class="uh">해석하다 막힌 문법에 ☐ 체크 → 「내 기록」에서 다시 봐요. 이름을 누르면 설명이 열려요.</p>` + s.o.map((o, oi) => { const g = G[o[0]], c = st.chk[ukey(s.i, o)] || 0;
       return `<div class="ui${c ? ' c' + c : ''}" style="${cvar(g.cat)}"><button type="button" class="ub" data-uck="${s.i}|${oi}" aria-pressed="${c === 1}" aria-label="${esc(g.name)} 헷갈림 체크">${c === 1 ? '☑' : c === 2 ? '✓' : '☐'}</button>` +
-        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(g.name)}</b><span class="uq">${keyText(s, o)}</span></button>${tagCtl('u:' + ukey(s.i, o))}</div>`; }).join('')
+        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(g.name)}</b><span class="uq">${keyText(s, o)}</span></button>${mustCtl('u:' + ukey(s.i, o))}</div>`; }).join('')
     : '<span class="empty">표시한 문법이 없는 쉬운 문장이에요.</span>') + '</div>' : '';
   const pon = playing && playing.sid === s.i;
-  return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span>${MUST.has('s:' + s.i) ? '<span class="msb">필수</span>' : ''}${VAR.has('s:' + s.i) ? '<span class="msb vsb">변형<br>주의</span>' : ''}<button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
-    mustRow(s) + varRow(s) + `<div class="cards">${cardsHTML(s)}</div>` +
+  return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span>${MUST.has('s:' + s.i) ? '<span class="msb">필수</span>' : ''}<button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
+    mustRow(s) + `<div class="cards">${cardsHTML(s)}</div>` +
     `<div class="acts"><button type="button" class="b" data-act="tr" aria-pressed="${!!O.tr}">해석 보기</button>` +
     (s.o.length ? `<button type="button" class="b" data-act="gl" aria-pressed="${!!O.gl}">문법 ${s.o.length}개${nck ? `<i class="ucnt">☑${nck}</i>` : ''}</button>` : '') + `<span class="sp"></span>` +
     `<button type="button" class="ck ok" data-act="ok" aria-pressed="${!!st.ok[s.i]}">✓ 해석됨</button>` +
-    `<button type="button" class="ck hard" data-act="hard" aria-pressed="${!!st.hard[s.i]}">★ 어려움</button>${TMODE ? mustCtl('s:' + s.i, '★ 필수 문장') + varCtl('s:' + s.i, '◆ 변형 문장') : ''}</div>` + tr + gl;
+    `<button type="button" class="ck hard" data-act="hard" aria-pressed="${!!st.hard[s.i]}">★ 어려움</button>${TMODE ? mustCtl('s:' + s.i, '★ 필수 문장') : ''}</div>` + tr + gl;
 }
 function paintSent(sid) {
   const el = document.getElementById('s-' + sid); if (!el) return;
-  el.className = 'sc' + (st.ok[sid] ? ' ok' : '') + (st.hard[sid] ? ' hard' : '') + (playing && playing.sid === sid ? ' playing' : '') + (MUST.has('s:' + sid) ? ' must' : '') + (VAR.has('s:' + sid) ? ' var' : '');
+  el.className = 'sc' + (st.ok[sid] ? ' ok' : '') + (st.hard[sid] ? ' hard' : '') + (playing && playing.sid === sid ? ' playing' : '') + (MUST.has('s:' + sid) ? ' must' : '');
   el.innerHTML = sentHTML(S[sid]);
 }
 
 function renderChips() {
   $('#pchips').innerHTML = PS.map(p => {
     const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
-    return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small>${mustN(p.k) ? `<i class="pmn">${mustN(p.k)}</i>` : ''}${varN(p.k) ? `<i class="pvn">${varN(p.k)}</i>` : ''}</button>`;
+    return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}${vtOf(p.k).length ? ' vtp' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small>${mustN(p.k) ? `<i class="pmn">${mustN(p.k)}</i>` : ''}</button>`;
   }).join('');
   const on = $('#pchips .on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
@@ -693,9 +656,9 @@ function renderPassage() {
   const p = PIDX[st.p]; renderChips();
   const cnt = {}; p.ss.forEach(s => s.o.forEach(o => cnt[o[0]] = (cnt[o[0]] || 0) + 1));
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  $('#phead').innerHTML = `<div class="lab">${esc(p.l)}</div><h2>${esc(p.kr)}</h2><div class="en">${esc(p.en)}</div>` +
+  $('#phead').innerHTML = `<div class="lab">${esc(p.l)}</div><h2>${esc(p.kr)}</h2><div class="en">${esc(p.en)}</div>` + vtRowG(st.p) +
     `<div class="gl">${top.map(([pid, n]) => `<a class="chip" href="#g-${hx(pid)}" style="${cvar(G[pid].cat)};border-color:var(--hc)">${esc(G[pid].name)} <i>${n}</i></a>`).join('')}</div>`;
-  $('#slist').innerHTML = p.ss.map(s => `<article class="sc${st.ok[s.i] ? ' ok' : ''}${st.hard[s.i] ? ' hard' : ''}${MUST.has('s:' + s.i) ? ' must' : ''}${VAR.has('s:' + s.i) ? ' var' : ''}" id="s-${s.i}" data-sid="${s.i}">${sentHTML(s)}</article>`).join('');
+  $('#slist').innerHTML = p.ss.map(s => `<article class="sc${st.ok[s.i] ? ' ok' : ''}${st.hard[s.i] ? ' hard' : ''}${MUST.has('s:' + s.i) ? ' must' : ''}" id="s-${s.i}" data-sid="${s.i}">${sentHTML(s)}</article>`).join('');
   const i = PS.indexOf(p);
   $('#prevP').disabled = i === 0; $('#prevP').style.visibility = i === 0 ? 'hidden' : '';
   $('#nextP').disabled = i === PS.length - 1; $('#nextP').style.visibility = i === PS.length - 1 ? 'hidden' : '';
@@ -797,7 +760,7 @@ function setFlag(kind, key, val) { if (val) st[kind][key] = val; else delete st[
 function ckRow(s, oi) {
   const c = st.chk[ukey(s.i, s.o[oi])] || 0, id = s.i + '|' + oi;
   return `<div class="ckrow"><button type="button" class="uck${c === 1 ? ' on' : ''}" data-uck="${id}" aria-pressed="${c === 1}">${c === 1 ? '☑ 헷갈림 체크함' : '☐ 헷갈려요 · 체크'}</button>` +
-    (c === 1 ? `<button type="button" class="usv" data-usv="${id}">이제 알아요</button>` : c === 2 ? `<span class="udone">✓ 해결한 문법</span>` : '') + mustCtl('u:' + ukey(s.i, s.o[oi])) + varCtl('u:' + ukey(s.i, s.o[oi])) + '</div>';
+    (c === 1 ? `<button type="button" class="usv" data-usv="${id}">이제 알아요</button>` : c === 2 ? `<span class="udone">✓ 해결한 문법</span>` : '') + mustCtl('u:' + ukey(s.i, s.o[oi])) + '</div>';
 }
 const sync = {state: SYNC ? 'load' : 'off', at: '', name: '', err: '', t: null, busy: false, again: false};
 function api(u, fn, args, keep) {
@@ -902,10 +865,10 @@ function tRender() {
   const kpis = `<div class="kpis"><div class="kpi"><b>${act.length}<small style="font-size:15px;color:var(--mute)"> / ${L.length}명</small></b><span>기록이 있는 학생</span></div>` +
     `<div class="kpi"><b style="color:var(--hard)">${sum(d => cnt(d.chk, 1))}</b><span>아직 헷갈림 (해결 ${sum(d => cnt(d.chk, 2))})</span></div>` +
     `<div class="kpi"><b>${okAvg}<small style="font-size:15px;color:var(--mute)"> / ${nAll}</small></b><span>해석됨 평균 · ★ ${sum(d => cnt(d.hard))}</span></div></div>`;
-  const sub = `<div class="tsub">${[['m', `필수 ${MUST.size}${VAR.size ? ` · 변형 ${VAR.size}` : ''}`], ['g', '문법별'], ['s', '문장별'], ['p', '학생별']].map(([k, n]) => `<button type="button" data-tsub="${k}" aria-pressed="${TV.sub === k}">${n}</button>`).join('')}</div>`;
+  const sub = `<div class="tsub">${[['m', `필수 ${MUST.size}`], ['g', '문법별'], ['s', '문장별'], ['p', '학생별']].map(([k, n]) => `<button type="button" data-tsub="${k}" aria-pressed="${TV.sub === k}">${n}</button>`).join('')}</div>`;
   const bar = (n, d) => `<span class="bar"><i style="width:${d ? Math.round(n / d * 100) : 0}%"></i></span>`;
   let body = '';
-  if (TV.sub === 'm') body = mustT(A, act, all) + varT(A, act, all);
+  if (TV.sub === 'm') body = mustT(A, act, all);
   else if (TV.sub === 'g') {
     const its = Object.entries(A.item).map(([pid, it]) => ({pid, it, n: it.who.size, open: [...it.who.values()].filter(w => w.open).length})).sort((a, b) => b.n - a.n || b.open - a.open || b.it.k - a.it.k);
     body = its.length ? its.map(({pid, it, n, open}) => { const g = G[pid], o = TV.open === 'g:' + pid;
@@ -954,7 +917,7 @@ function stats() {
     : '<p class="empty">해석하다 막힌 문법은 문장의 「문법 n개」를 열어 ☐에 체크하세요. 여기에 모여요.</p>') + '</div>';
   const note = SYNC ? `<p class="hint">☁ ${esc(sync.name || '내')} 기록은 학습현황 앱에 저장되어 선생님도 볼 수 있어요. 휴대폰·컴퓨터 어디서 열어도 같아요.</p>`
     : `<p class="hint">이 기록은 이 기기에만 저장돼요. 선생님께 보이려면 학습현황 앱 ▸ 자료 탭의 「문법 Final」로 열어 주세요.</p>`;
-  $('#vM').innerHTML = note + mustMine() + varMine() + `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
+  $('#vM').innerHTML = note + mustMine() + `<div class="kpis"><div class="kpi"><b>${ok}<small style="font-size:15px;color:var(--mute)"> / ${all}</small></b><span>해석됨 문장</span></div>` +
     `<div class="kpi"><b>${hard}</b><span>어려움 문장</span></div><div class="kpi"><b style="color:var(--hard)">${n1}</b><span>헷갈린 문법 (해결 ${n2})</span></div></div>` + review +
     `<div class="sec"><h4 style="color:var(--navy)">지문별 해석 진도</h4><div class="rows">` + PS.map(p => { const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
       return `<a class="row" href="#p-${p.k}" style="text-decoration:none"><span class="nm">${esc(p.s)}</span><span class="bar"><i style="width:${Math.round(d / n * 100)}%"></i></span><span class="v">${d}/${n}</span></a>`; }).join('') + '</div></div>' +
@@ -1037,7 +1000,7 @@ function route() {
 
 document.addEventListener('click', e => {
   const t = e.target;
-  const vg = t.closest('[data-var]'); if (vg) { varToggle(vg.dataset.var); return; } const mg = t.closest('[data-must]'); if (mg) { mustToggle(mg.dataset.must); return; }
+  const mg = t.closest('[data-must]'); if (mg) { mustToggle(mg.dataset.must); return; }
   const pb = t.closest('[data-play]'); if (pb) { toggleOne(pb.dataset.play); return; }
   if (t.closest('#playAll')) { togglePlayAll(); return; }
   const vb = t.closest('[data-voice]'); if (vb) { st.opt.voice = vb.dataset.voice; save(); paintAud(); if (playing) { const p = playing; audio.onended = audio.onerror = null; audio.pause(); playSid(p.sid); } return; }
