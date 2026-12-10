@@ -134,6 +134,7 @@ a{color:inherit}
 .cv .cl.x i{color:var(--sig)}
 .cv .cl.x .e{color:var(--ink2)}
 .cv .cl.x .e b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.cv .cl.o i,.cv .cl.o .e b{color:var(--ok)}
 .oi .st{font-size:13px}.oi .cv .cl .e{font-size:15px}
 .gc .one{font-size:13.5px;color:var(--ink2);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line2)}
 .gc .fx{font-size:13.5px;margin-top:4px}
@@ -551,8 +552,8 @@ function renderEn(s, o) {
 
 function mk(x) { let h = '', i = 0, m; const re = /\[([^\]]+)\]/g; while ((m = re.exec(x))) { h += esc(x.slice(i, m.index)) + '<b>' + esc(m[1]) + '</b>'; i = re.lastIndex; } return h + esc(x.slice(i)); }
 function stHTML(o) { const t = o[6]; if (!t || !t[0]) return ''; return `<div class="st"><span class="stb${t[0].startsWith('불') ? ' inc' : ''}">뒤: ${esc(t[0])}</span>${mk(t[1] || '')}</div>`; }
-function cvHTML(o) { const L = o[5]; if (!L || !L.length) return ''; return '<div class="cv"><span class="cvh">문장전환</span>' + L.map(x => { const w = x.startsWith('✗'), t = w ? x.replace(/^✗\s*/, '') : x, i = t.indexOf(' | ');
-  return `<div class="cl${w ? ' x' : ''}"><i>${w ? '✗' : '='}</i><span class="e">${mk(i < 0 ? t : t.slice(0, i))}</span>${i < 0 ? '' : `<span class="n">${esc(t.slice(i + 3))}</span>`}</div>`; }).join('') + '</div>'; }
+function cvHTML(o) { const L = o[5]; if (!L || !L.length) return ''; return '<div class="cv"><span class="cvh">문장전환</span>' + L.map(x => { const w = x.startsWith('✗'), ok = x.startsWith('✓'), t = (w || ok) ? x.replace(/^[✗✓]\s*/, '') : x, i = t.indexOf(' | ');
+  return `<div class="cl${w ? ' x' : ok ? ' o' : ''}"><i>${w ? '✗' : ok ? '✓' : '='}</i><span class="e">${mk(i < 0 ? t : t.slice(0, i))}</span>${i < 0 ? '' : `<span class="n">${esc(t.slice(i + 3))}</span>`}</div>`; }).join('') + '</div>'; }
 function krFor(s, a, b) { const out = []; s.c.forEach((c, i) => { if (ov(c[0], c[1], a, b)) out.push(s.k[i]); }); return out.join(' / '); }
 function enWithKeys(s, a, b, k) {
   let h = '', p = a;
