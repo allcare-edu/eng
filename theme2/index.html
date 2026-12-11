@@ -118,6 +118,15 @@ h3.sec::after{content:"";flex:1;border-bottom:1.5px solid var(--line)}
 .elm{font-size:13px;color:var(--ink2);line-height:1.6}
 .elm>b{color:var(--mute);margin-right:6px;font-size:12px}
 .elm .elb{height:18px;min-width:18px;line-height:14px;font-size:11px;border-width:1.5px;border-radius:5px;margin:0 1px;padding:0 2px}
+/* 주제 요소 퀴즈(원장 12/12): 처음엔 표시를 숨김 — 줄 끝 [요소]를 누르면 그 줄만, 맨 위 「요소 보기」를 켜면 전부 */
+body:not(.elon) .elq:not(.elshow) .el{border:0;padding:0;border-image:none}
+body:not(.elon) .elq:not(.elshow) .elk,body:not(.elon) .elq:not(.elshow) .elm{display:none}
+body:not(.elon) .elx:not(.elshow) .elr{display:none}
+.elt{display:inline-flex;align-items:center;height:24px;padding:0 9px;margin-left:6px;border:1.6px solid var(--ec);border-radius:999px;color:var(--ec);font:800 11.5px/1 var(--kr);vertical-align:middle;white-space:nowrap}
+.elt[aria-pressed="true"]{border-width:2.4px;padding:0 8px}
+body.elon .elt{display:none}
+.elg{font-size:13px;color:var(--ink2);line-height:1.6;margin:4px 0 2px}
+body.elon .elg{display:none}
 .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--gold);border:1.3px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:2px;font-family:var(--kr);line-height:1.6}
 del{text-decoration:line-through;text-decoration-color:var(--del);text-decoration-thickness:2px;color:var(--del)}
 del.all{color:var(--ink2)}
@@ -723,6 +732,11 @@ function srcTag(src){ const s = [...new Set((src||[]).map(u => u.startsWith('top
 let ELP = null;                                   // 지금 그리는 지문(catBlock·itemsOf가 정함)
 const ELC = {A: 'a', B: 'b', C: 'c'};
 const ELSUB = {Ca: 'C-ⓐ', Cb: 'C-ⓑ'};                 // 대조 C가 A 쪽·B 쪽으로 나뉠 때(원장 12/11)
+// 퀴즈(원장 12/12): 표시는 처음엔 숨김 — 줄 끝 [요소](.elt)를 누르면 그 줄(.elq)만 .elshow, 맨 위 「요소 보기」는 body.elon
+const ELT = '<button type="button" class="elt" aria-pressed="false" aria-label="주제 요소 보기">요소</button>';
+function elHas(id){ const t = ELP && ELP.el && ELP.el.tags && ELP.el.tags[id]; return !!(t && t.length); }
+function elBpHas(id){ const T = ELP && ELP.el && ELP.el.tags; if (!T) return false; const p = 'bp:' + id + ':'; return Object.keys(T).some(k => k.startsWith(p) && T[k].length); }
+function elT(b){ const r = b.closest('.elq,.elx'); if (!r) return; const on = r.classList.toggle('elshow'); b.setAttribute('aria-pressed', String(on)); if (b.dataset.t) b.textContent = on ? '숨기기' : b.dataset.t; }
 function elLets(l){ return [...new Set(l.split('+').map(x => x[0]))]; }                  // 'B+Cb' → ['B','C']
 function elSpan(l, inner){                         // 소재 A·B는 색 상자(A·B 통칭은 두 색), 속성 C(C-ⓐ·C-ⓑ)는 보라 밑줄 — 기호는 상자 밖 오른쪽 위
   const K = [...new Set(l.split('+'))], F = elLets(l), S = F.filter(x => x === 'A' || x === 'B');
@@ -793,7 +807,8 @@ function elBox(P){
     }
   }
   const lst = (arr, head) => arr && arr.length ? `<div class="elv">${head ? `<small>${esc(head)}</small>` : ''}${arr.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
-  let h = `<section class="elx" id="el-${P.key}"><div class="elh">주제 요소<small>정답이 되는 말에는 이 요소가 모두 들어 있고, 요소마다 여러 말로 바뀌어 나옵니다.</small></div>`;
+  let h = `<section class="elx" id="el-${P.key}"><div class="elh">주제 요소<small>정답이 되는 말에는 이 요소가 모두 들어 있고, 요소마다 여러 말로 바뀌어 나옵니다.</small></div>`
+    + `<div class="elg">먼저 아래 정답 줄에서 소재(A·B)와 속성(C)을 스스로 찾아 보고, 줄 끝 <b>요소</b>를 눌러 확인하세요.<button type="button" class="elt" data-t="정답 보기" aria-pressed="false">정답 보기</button></div>`;
   for (const [k, role, name, sub] of E.defs) {
     const cls = ELC[k[0]] || 'c', subs = Object.entries(sub || {});
     const list = subs.length ? subs.map(([sk, head]) => lst(by[sk], head)).join('') : lst(by[k]);
@@ -803,12 +818,12 @@ function elBox(P){
   return h + '</section>';
 }
 function okLine(o, extra, ck){
-  const en = isEn(o.en);
-  return `<div class="ln ok"><span class="mk">○</span><div class="bd"><div class="e${en?'':' k'}">${elText(o.id, o.en, false)}${extra ? '<span class="tag">다른 표현</span>' : srcTag(o.src)}${en ? pb(o.id, o.en) : ''}</div>${o.kr ? `<div class="k2">${esc(o.kr)}</div>` : ''}</div>${ck ? ckb(ck) : ''}</div>`;
+  const en = isEn(o.en), q = elHas(o.id);
+  return `<div class="ln ok${q ? ' elq' : ''}"><span class="mk">○</span><div class="bd"><div class="e${en?'':' k'}">${elText(o.id, o.en, false)}${extra ? '<span class="tag">다른 표현</span>' : srcTag(o.src)}${en ? pb(o.id, o.en) : ''}${q ? ELT : ''}</div>${o.kr ? `<div class="k2">${esc(o.kr)}</div>` : ''}</div>${ck ? ckb(ck) : ''}</div>`;
 }
 function xLine(o, ck){
-  const en = isEn(o.en);
-  return `<div class="ln x"><span class="mk">✕</span><div class="bd"><div class="e${en?'':' k'}">${strike(o.en, o.fx)}${srcTag(o.src)}</div>${o.kr ? `<div class="k2">${esc(o.kr)}</div>` : ''}<div class="why"><b>왜?</b>${esc(o.why || '')}</div>${elChk(o.id)}</div>${ck ? ckb(ck) : ''}</div>`;
+  const en = isEn(o.en), q = !!(ELP && ELP.el && ELP.el.chk && ELP.el.chk[o.id]);
+  return `<div class="ln x${q ? ' elq' : ''}"><span class="mk">✕</span><div class="bd"><div class="e${en?'':' k'}">${strike(o.en, o.fx)}${srcTag(o.src)}</div>${o.kr ? `<div class="k2">${esc(o.kr)}</div>` : ''}<div class="why"><b>왜?</b>${esc(o.why || '')}${q ? ELT : ''}</div>${elChk(o.id)}</div>${ck ? ckb(ck) : ''}</div>`;
 }
 function catBlock(P, c, name){
   ELP = P;
@@ -836,11 +851,11 @@ function impBlock(P){
   }).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">');
 }
 function essLine(a, ck){ return `<div class="ln ok"><span class="mk">○</span><div class="bd"><div class="e">${esc(a.en)}<span class="tag">서술형</span>${pb(a.id, a.en)}</div>${a.kr ? `<div class="k2">${esc(a.kr)}</div>` : ''}</div>${ck ? ckb(ck) : ''}</div>`; }
-function sumLine(s, ck){ return `<div class="ln ok"><span class="mk">○</span><div class="bd"><div class="e">${elText(s.id, s.filled, true)}<span class="tag">${s.kind}</span>${pb(s.id, s.filled)}</div>${s.kr ? `<div class="k2">${sumFill(s.kr)}</div>` : ''}${s.base ? `<div class="essq">본문 낱말 → 바꾼 꼴: ${esc(s.base)}</div>` : ''}</div>${ck ? ckb(ck) : ''}</div>`; }
-function sumXLine(o, ck){ return `<div class="ln ok"><span class="mk">○</span><div class="bd"><div class="e">${elText(o.id, o.en, true)}<span class="tag">다른 표현</span>${pb(o.id, o.en)}</div><div class="k2">${sumFill(o.kr)}</div></div>${ck ? ckb(ck) : ''}</div>`; }
+function sumLine(s, ck){ const q = elHas(s.id); return `<div class="ln ok${q ? ' elq' : ''}"><span class="mk">○</span><div class="bd"><div class="e">${elText(s.id, s.filled, true)}<span class="tag">${s.kind}</span>${pb(s.id, s.filled)}${q ? ELT : ''}</div>${s.kr ? `<div class="k2">${sumFill(s.kr)}</div>` : ''}${s.base ? `<div class="essq">본문 낱말 → 바꾼 꼴: ${esc(s.base)}</div>` : ''}</div>${ck ? ckb(ck) : ''}</div>`; }
+function sumXLine(o, ck){ const q = elHas(o.id); return `<div class="ln ok${q ? ' elq' : ''}"><span class="mk">○</span><div class="bd"><div class="e">${elText(o.id, o.en, true)}<span class="tag">다른 표현</span>${pb(o.id, o.en)}${q ? ELT : ''}</div><div class="k2">${sumFill(o.kr)}</div></div>${ck ? ckb(ck) : ''}</div>`; }
 function sumFill(t){ return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ab">$1</span>'); }
 function vwLine(v, ck, ex){
-  return `<div class="vw"><div class="vwi"><span class="w">${esc(v.w)}</span>${ex || ''}<span class="m">${esc(v.m)}</span>${v.dn ? '<span class="tag">단권화</span>' : ''}${v.syn && v.syn.length ? `<span class="eq">=</span>` + v.syn.map(x => `<span class="x">${esc(x[0])}<small>(${esc(x[1])})</small></span>`).join(', ') : ''}${v.ant && v.ant.length ? `<span class="op">↔</span>` + v.ant.map(x => `<span class="x">${esc(x[0])}<small>(${esc(x[1])})</small></span>`).join(', ') : ''}</div>${ck ? ckb(ck) : ''}</div>`;
+  return `<div class="vw${ex ? ' elq' : ''}"><div class="vwi"><span class="w">${esc(v.w)}</span>${ex || ''}<span class="m">${esc(v.m)}</span>${v.dn ? '<span class="tag">단권화</span>' : ''}${v.syn && v.syn.length ? `<span class="eq">=</span>` + v.syn.map(x => `<span class="x">${esc(x[0])}<small>(${esc(x[1])})</small></span>`).join(', ') : ''}${v.ant && v.ant.length ? `<span class="op">↔</span>` + v.ant.map(x => `<span class="x">${esc(x[0])}<small>(${esc(x[1])})</small></span>`).join(', ') : ''}</div>${ck ? ckb(ck) : ''}</div>`;
 }
 function idLine(v, ck){
   return `<div class="vw"><div class="vwi"><span class="w">${esc(v.w)}</span><span class="m">${esc(v.m)}</span>${v.eq.length ? `<span class="eq">=</span>` + v.eq.map(x => `<span class="x">${esc(x[0])}<small>(${esc(x[1])})</small></span>`).join(', ') : ''}</div>${ck ? ckb(ck) : ''}</div>`;
@@ -905,7 +920,8 @@ function bpBlock(P, s, p, ck){
   ELP = P;                                         // 주제 요소 표시(bp:<구간 id>:o · :i<k> · :i<k>f · :m<k>)
   const sub = b => (b.orig && norm(b.orig) !== norm(p.orig)) ? `<div class="psub">원문 중 「${esc(b.orig)}」</div>` : '';
   const line = (b, mine, kk) => `<div class="pp">${mine ? '' : sub(b)}<div class="p"><span class="eqm">=</span><b>${elText(kk, b.en, false)}</b>${b.full ? '' : pb(b.id, b.en)}<span class="tag">${mine ? '정답 가능 표현' : esc(KIND[b.kind] || b.kind)}</span></div>${b.full ? `<div class="fs"><span class="fl">바꾼 문장</span>${elText(kk + 'f', b.full, true)}${pb(b.id, b.full.replace(/[\[\]]/g, ''))}</div>` : ''}${b.kr ? `<div class="k2">${esc(b.kr)}</div>` : ''}</div>`;
-  return `<div class="bpt"><div class="o"><span class="lb">원문</span>${p.lab ? `<span class="bkl">${p.lab}</span>` : ''}<span class="ot">${elText(`bp:${p.id}:o`, p.orig, false)}</span>${ck ? ckb(ck) : ''}</div>` + (p.note ? `<div class="psub">${esc(p.note)}</div>` : '') + p.items.map((b, j) => line(b, false, `bp:${p.id}:i${j}`)).join('') + (p.more || []).map((b, j) => line(b, true, `bp:${p.id}:m${j}`)).join('') + '</div>';
+  const q = elBpHas(p.id);
+  return `<div class="bpt${q ? ' elq' : ''}"><div class="o"><span class="lb">원문</span>${p.lab ? `<span class="bkl">${p.lab}</span>` : ''}<span class="ot">${elText(`bp:${p.id}:o`, p.orig, false)}${q ? ELT : ''}</span>${ck ? ckb(ck) : ''}</div>` + (p.note ? `<div class="psub">${esc(p.note)}</div>` : '') + p.items.map((b, j) => line(b, false, `bp:${p.id}:i${j}`)).join('') + (p.more || []).map((b, j) => line(b, true, `bp:${p.id}:m${j}`)).join('') + '</div>';
 }
 function sentCard(P, s, sl, i){
   const id = `s-${P.key}-${s.n}`;
@@ -928,7 +944,7 @@ function render(k){
   const P = DATA[k]; LS.k = k; save(); VIEW = 'pass'; document.getElementById('colb').setAttribute('aria-pressed', 'false');
   document.querySelectorAll('.pc').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const cats = CAT.filter(([c]) => P.dae[c] && (c === '함의' ? P.imp.length : c === '요약' ? P.summ.length + (P.sumd || []).length : P.dae[c].ok.length + P.dae[c].wr.length + P.dae[c].extra.length + (P.dae[c].dan || []).length));
-  const tg = `<span class="togs"><button class="tg" id="tkr" aria-pressed="${!document.body.classList.contains('nokr')}">해석 보기</button><button class="tg" id="tx" aria-pressed="${!document.body.classList.contains('nox')}">오답 보기</button></span>`;
+  const tg = `<span class="togs"><button class="tg" id="tkr" aria-pressed="${!document.body.classList.contains('nokr')}">해석 보기</button><button class="tg" id="tx" aria-pressed="${!document.body.classList.contains('nox')}">오답 보기</button>${P.el && P.el.defs && P.el.defs.length ? `<button class="tg" id="tel" aria-pressed="${document.body.classList.contains('elon')}">요소 보기</button>` : ''}</span>`;
   let hd = `<div class="phead"><div class="phr"><span class="lab">${esc(P.label.replace(/^\d+\s*/, ''))}</span>${tg}</div><h2>${esc(P.title || '')}</h2>` + vtRow(k);
   hd += `<div class="jump"><button class="pa" data-all="1" type="button">▶ 원문 전체 듣기</button>` + cats.map(([c, n]) => `<a href="#c-${c}">${n}</a>`).join('') + `<a href="#sl-${k}">문장별 정리</a></div></div>`;
   document.getElementById('phd').innerHTML = hd;
@@ -938,6 +954,7 @@ function render(k){
   document.getElementById('main').innerHTML = h; setHH();
   document.getElementById('tkr').onclick = e => { document.body.classList.toggle('nokr'); e.target.setAttribute('aria-pressed', !document.body.classList.contains('nokr')); };
   document.getElementById('tx').onclick = e => { document.body.classList.toggle('nox'); e.target.setAttribute('aria-pressed', !document.body.classList.contains('nox')); };
+  const tel = document.getElementById('tel'); if (tel) tel.onclick = e => { document.body.classList.toggle('elon'); e.target.setAttribute('aria-pressed', document.body.classList.contains('elon')); };
 }
 document.getElementById('pchips').innerHTML = KEYS.map(k => `<button class="pc" data-k="${k}">${k}<small>${esc((DATA[k].label.match(/자료집 (\d+)번/) || [,''])[1])}번</small></button>`).join('');
 document.getElementById('pchips').onclick = e => { const b = e.target.closest('.pc'); if (!b) return; if (LSN) { lsnOpen(b.dataset.k); seqFrom(0); } else { render(b.dataset.k); window.scrollTo(0, 0); } };
@@ -1118,6 +1135,7 @@ document.addEventListener('click', e => {
 });
 document.getElementById('colb').onclick = () => { if (VIEW === 'col') { render(KEYS.includes(LS.k) ? LS.k : KEYS[0]); } else renderCol(); window.scrollTo(0, 0); };
 document.getElementById('main').onclick = e => {
+  const et = e.target.closest('.elt'); if (et) { elT(et); return; }
   const c = e.target.closest('.cb');
   if (c) {
     if (TMODE) {                     // 원장: 필수 고르기 → 바로 저장
