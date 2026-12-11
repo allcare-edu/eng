@@ -310,6 +310,8 @@ body.nokr .ch{grid-template-columns:1fr}
 @media (max-width:520px){.e{font-size:16px}.sen{font-size:17px}.sub3,.skr{padding-left:14px}.ctl{margin-left:0}}
 /* 휴대폰: 고정 머리를 작게 */
 @media (max-width:520px){#phd .phead{padding:8px 11px;margin:3px 0 5px}#phd .phead h2{font-size:15px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#phd .phead .lab{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phd .phr .tg{font-size:11.5px;padding:2px 8px;min-height:26px}#phd .jump{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px;scrollbar-width:none}#phd .jump a{flex:0 0 auto;font-size:12px;padding:2px 9px}.top .sub{display:none}.top .in{padding:7px var(--gutR) 6px var(--gut);gap:6px 8px}.ttl{font-size:16px}.plate img{height:18px}.ctl{width:100%;flex-wrap:nowrap;gap:5px}.seg button{padding:3px 7px;font-size:11.5px;min-height:28px}#colb{font-size:11.5px;padding:2px 8px;min-height:28px;white-space:nowrap}.pchips{padding:6px 0 3px;gap:5px}.pc{min-width:38px;padding:3px 6px 2px;font-size:12.5px;border-width:1.5px}.pc small{font-size:9px}}
+/* 체크 칸 뜻 — 맨 위 단추에 「시험 직전에 다시 볼 것만 체크」(12/11 원장 지시): 휴대폰은 두 줄로 접어 머리 높이 그대로 */
+@media (max-width:520px){#colbl{display:inline-block;vertical-align:middle;text-align:left}#colbl .l1,#colbl .l2{display:block;font-size:10.5px;line-height:1.13}#colb #ckn{vertical-align:middle}}
 </style>
 <div class="hdr" id="hdr"><div class="top"><div class="in">
   <span class="plate"><img src="logo.png" alt="올케어에듀"></span>
@@ -317,7 +319,7 @@ body.nokr .ch{grid-template-columns:1fr}
   <span class="sub">고1 2학기 기말 · 25지문</span>
   <span class="syn" id="syn" hidden></span>
   <div class="ctl">
-    <button class="tg" id="colb" aria-pressed="false"><span id="colbl">✓ 체크 모아 보기</span> <b id="ckn">0</b><span class="mkn" id="mkn" hidden><span class="mkl">필수 </span><b id="mknb">0</b></span></button>
+    <button class="tg" id="colb" aria-pressed="false"><span id="colbl"><span class="l1">✓ 시험 직전에</span> <span class="l2">다시 볼 것만 체크</span></span> <b id="ckn">0</b><span class="mkn" id="mkn" hidden><span class="mkl">필수 </span><b id="mknb">0</b></span></button>
     <div class="seg" id="vc"><button data-v="f" aria-pressed="true">여</button><button data-v="m" aria-pressed="false">남</button></div>
     <div class="seg" id="rt"><button data-r="0.85" aria-pressed="false">더 천천히</button><button data-r="1" aria-pressed="true">천천히</button><button data-r="1.2" aria-pressed="false">보통</button></div>
   </div>
@@ -480,7 +482,7 @@ async function ckPush(keep){
   if (sync.again) { sync.again = false; ckPush(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sync.t) ckPush(true); });
-const ckb = id => `<span class="ckw${MUST.has(id) ? ' must' : ''}" data-mk="${esc(id)}"><i class="mbg">필수</i><button class="cb" data-ck="${esc(id)}" aria-pressed="${TMODE ? MUST.has(id) : CK.has(id)}" aria-label="${TMODE ? '필수로 고르기' : '기억할 것 체크'}"></button></span>`;
+const ckb = id => `<span class="ckw${MUST.has(id) ? ' must' : ''}" data-mk="${esc(id)}"><i class="mbg">필수</i><button class="cb" data-ck="${esc(id)}" aria-pressed="${TMODE ? MUST.has(id) : CK.has(id)}" aria-label="${TMODE ? '필수로 고르기' : '시험 직전에 다시 볼 것 체크'}"></button></span>`;
 let VIEW = 'pass';
 
 // ── 소리 ──
