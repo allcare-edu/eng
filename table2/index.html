@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서술형 표 완성 · 고2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="표 완성 해설">
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<link rel="apple-touch-icon" href="https://allcare-edu.github.io/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 고2 서술형 표 완성 정답·해설 — 학습현황 앱 자료 탭 (원장 수업 화면과 같은 내용)
+   IDEA 올케어 표 완성 정답해설 책: 남색 테두리 표 + 빨간 정답을 칠판 크기로
+   PICTURE 지금 문항의 표 — 빈칸 자리에 빨간 정답, 본문의 근거 낱말에 같은 글자 테두리
+   COLOUR 흰 바탕, 1회차 남색 #1F4E79 · 2회차 초록 #2E7D5B, 정답 빨강 #C00000, 음영 없이 굵은 테두리
+   TYPE Nanum Gothic(한글) + Tinos(영어, Times 계열)
+   LAYOUT 노트북: 위 회차·지문 줄, 아래 왼쪽 본문 / 오른쪽 표+해설. 휴대폰: 표 → 해설 → 본문 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#14212e,#e6ecf2);--mut:light-dark(#5b6774,#9db0c2);--rule:light-dark(#9aa8b6,#3a4a5b);--navy:light-dark(#1F4E79,#8db7df);--green:light-dark(#2E7D5B,#7ccfa7);--red:light-dark(#C00000,#ff8a8a);--rc:var(--navy);--fs:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--fs))/1.55 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+body.r2{--rc:var(--green)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1560px;margin:0 auto}
+header{padding-block:16px 12px;border-bottom:3px solid var(--rc)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+h1{font-size:calc(28px*var(--fs));line-height:1.1;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:800;color:var(--rc)}
+.seg{display:inline-flex;border:2px solid var(--rc);border-radius:6px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--rc);font-weight:700;padding:6px 14px;min-height:40px}
+.seg button+button{border-left:2px solid var(--rc)}
+.seg button[aria-pressed=true]{background:var(--rc);color:var(--bg)}
+.tb{border:2px solid var(--rule);background:transparent;border-radius:6px;padding:6px 12px;min-height:40px;font-weight:700}
+.tb[aria-pressed=true]{border-color:var(--rc);color:var(--rc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-width:44px;min-height:38px;border:2px solid var(--rule);background:transparent;border-radius:5px;font-weight:700;font-variant-numeric:tabular-nums;position:relative}
+.chips button.cur{border-color:var(--rc);color:var(--rc);border-width:3px}
+.chips button.dn::after{content:"✓";position:absolute;top:-7px;right:-5px;font-size:12px;color:var(--rc);background:var(--bg);line-height:1}
+main{padding-block:16px 8px}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.no{font-size:calc(26px*var(--fs));font-weight:800;color:var(--rc);border:2px solid var(--rc);border-radius:4px;padding:0 10px;line-height:1.3}
+.qn{font-size:calc(19px*var(--fs));font-weight:800}
+.qt{color:var(--mut)}
+.qh .tb{margin-left:auto}
+.guide{color:var(--mut);font-size:.9em;margin:6px 0 14px}
+.grid{display:grid;gap:18px}
+.box{border:2px solid var(--rc);border-radius:6px;padding:14px 16px}
+.box h2{font-size:.95em;margin:0 0 8px;color:var(--rc);font-weight:800}
+.en{font-family:Tinos,"Times New Roman",Times,serif}
+.psg p{margin:0 0 8px;font-size:calc(18.5px*var(--fs));line-height:1.6}
+.psg .n{font-family:"Nanum Gothic",sans-serif;font-weight:800;color:var(--rc);margin-right:4px}
+.psg .kr{display:block;font-family:"Nanum Gothic",sans-serif;font-size:.78em;color:var(--mut);line-height:1.5;margin-top:2px}
+mark.ev{background:transparent;color:inherit;border:2px solid var(--rc);border-radius:3px;padding:0 2px;cursor:pointer}
+mark.ev sup{font:800 11px "Nanum Gothic",sans-serif;color:var(--rc);margin-left:2px}
+mark.ev.f{border:3px solid var(--red)}
+mark.ev.f sup{color:var(--red)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:calc(18px*var(--fs));line-height:1.45}
+table.t caption{text-align:left;font-weight:700;color:var(--rc);padding-bottom:6px;font-size:1.02em}
+table.t th,table.t td{border:1.5px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+table.t th{font-weight:700;width:30%}
+table.t.ct th{width:22%}
+table.t thead th{text-align:center;border-bottom:3px solid var(--ink)}
+.bk{border:2px solid var(--red);background:transparent;color:var(--red);border-radius:4px;padding:0 6px;font-weight:700;line-height:1.35;font-family:inherit}
+.bk i{font:800 .78em "Nanum Gothic",sans-serif;font-style:normal}
+.bk.h{border-style:dashed;border-color:var(--rc);color:var(--rc)}
+.bk .ln{display:inline-block;width:4.2em;border-bottom:2px solid currentColor;height:.9em;vertical-align:-.1em}
+.bk.f{outline:3px solid var(--red);outline-offset:2px}
+.exp ul{list-style:none;margin:0;padding:0}
+.exp li{padding:8px 0;border-top:1px solid var(--rule);cursor:pointer}
+.exp li:first-child{border-top:0}
+.exp li.f{border-left:4px solid var(--red);padding-left:10px}
+.exp .lab{color:var(--rc);font-weight:800;margin-right:6px}
+.exp .ans{color:var(--red);font-weight:700;font-size:calc(19px*var(--fs))}
+.exp .alt{font-size:.88em;color:var(--mut);margin-left:6px}
+.exp .why{margin-top:2px}
+.exp .why .en{font-size:1.08em}
+.tag{display:inline-block;border:1.5px solid var(--rc);color:var(--rc);border-radius:3px;font-size:.82em;font-weight:700;padding:0 5px;margin-left:6px;white-space:nowrap}
+.tag.same{border-color:var(--rule);color:var(--mut)}
+.exp .hid{color:var(--mut)}
+.exp .ex{margin-top:5px;font-size:.93em;line-height:1.65}
+.tk{display:block;font:400 .74em/1.4 "Nanum Gothic",sans-serif;color:var(--mut);margin-top:3px;letter-spacing:0}
+.tk b{color:var(--rc);font-weight:800}
+caption .tk{display:inline;margin-left:8px;font-size:.8em}
+table.t thead .tk{text-align:center}
+.miss{margin-top:10px;border:2px solid var(--red);border-radius:5px;padding:8px 12px}
+.miss b{color:var(--red)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.pn button{border:2px solid var(--rc);color:var(--rc);background:transparent;border-radius:6px;padding:8px 16px;font-weight:800;min-height:44px}
+.quick{padding-block:18px 24px}
+.quick h2{font-size:1.05em;color:var(--rc);margin:0 0 10px}
+.qcols{display:flex;flex-wrap:wrap;gap:12px 28px}
+.qcol{flex:1 1 300px}
+.qrow{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:3px 0;cursor:pointer;border-bottom:1px solid var(--rule)}
+.qrow:nth-child(5){margin-bottom:12px}
+.qrow b{color:var(--rc);font-variant-numeric:tabular-nums}
+.qrow span{color:var(--red);font-weight:700}
+.qrow.cur{outline:2px solid var(--rc);outline-offset:1px}
+footer{color:var(--mut);font-size:.85em;padding-block:6px 28px}
+#msg{padding:40px 0;color:var(--mut)}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start}.right{display:grid;gap:18px}}
+@media(max-width:979px){.psgbox{order:2}.right{order:1;display:grid;gap:18px}}
+@media(max-width:600px){h1{font-size:22px}.psg p{font-size:17px}table.t{font-size:16px}table.t th,table.t td{padding:6px}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <h1>서술형 표 완성 해설</h1>
+    <div class="seg" id="rounds" aria-label="회차"><button data-r="1">1회차</button><button data-r="2">2회차</button></div>
+    <div class="seg" id="mode" aria-label="정답"><button data-m="1">정답 보이기</button><button data-m="0">가리기</button></div>
+    <button class="tb" id="kr" aria-pressed="false">해석</button>
+    <div class="seg" aria-label="글자 크기"><button id="fsm" aria-label="글자 작게">가−</button><button id="fsp" aria-label="글자 크게">가+</button></div>
+  </div>
+  <nav class="chips" id="chips" aria-label="지문"></nav>
+</header>
+
+<main class="wrap" id="main"><div id="msg">표 완성 52문항을 불러오는 중…</div></main>
+<section class="wrap quick" id="quick"></section>
+<footer class="wrap">빈칸이나 해설 줄을 누르면 본문의 근거 낱말이 빨간 테두리로 바뀌어요. 「가리기」를 누르면 정답이 가려지고, 빈칸을 하나씩 눌러 열면서 풀어 볼 수 있어요. 키보드: ← → 지문 이동 · H 정답 보이기/가리기 · Space 빈칸 하나씩 열기 · K 해석. 올케어에듀학원</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = 'allcare-table2-v1';
+const st = {r: 1, k: '01', show: true, kr: true, fs: 1, done: {}, open: {}, focus: null};
+try { Object.assign(st, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify({show: st.show, kr: st.kr, fs: st.fs, done: st.done})); } catch (e) {} };
+const circ = n => n <= 10 ? String.fromCharCode(0x2775 + n) : n <= 20 ? String.fromCharCode(0x24EA + n - 10) : '(' + n + ')';
+const P = {}; let Q = [];
+const cur = () => Q.find(q => q.r === st.r && q.k === st.k) || Q.find(q => q.r === st.r);
+const ok = (q, b) => st.show || st.open[q.r + '-' + q.k + '-' + b.l];
+const rxq = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SAME = '본문 단어 그대로';
+
+function blank(q, b) {
+  const f = st.focus === b.l ? ' f' : '';
+  return ok(q, b)
+    ? `<button class="bk${f}" data-l="${b.l}"><i>(${b.l})</i> <span class="en">${esc(b.a)}</span></button>`
+    : `<button class="bk h${f}" data-l="${b.l}" aria-label="(${b.l}) 빈칸 열기"><i>(${b.l})</i> <span class="ln"></span></button>`;
+}
+function cell(q, txt) {
+  return esc(txt).replace(/\(([A-H])\)____/g, (m, l) => { const b = q.bl.find(x => x.l === l); return b ? blank(q, b) : m; });
+}
+function trk(q, s) {
+  if (!st.kr || !s) return '';
+  const h = esc(s).replace(/\(([A-H])\)([^\s,·;:)&]*)/g, (m, l, w) => {
+    const b = q.bl.find(x => x.l === l); if (!b) return m;
+    return ok(q, b) ? `<b>(${l})</b>${w}` : `<b>(${l})</b>＿＿`;
+  });
+  return `<span class="tk">${h}</span>`;
+}
+function table(q) {
+  const hk = q.hk || [], rk = q.rk || [];
+  let h = `<table class="t en${q.head ? ' ct' : ''}"><caption>${esc(q.title)}${trk(q, q.tt)}</caption>`;
+  if (q.head) h += '<thead><tr>' + q.head.map((c, j) => `<th>${cell(q, c)}${trk(q, hk[j])}</th>`).join('') + '</tr></thead>';
+  h += '<tbody>' + q.rows.map((r, i) => `<tr><th>${cell(q, r[0])}${trk(q, (rk[i] || [])[0])}</th>` + r.slice(1).map((c, j) => `<td>${cell(q, c)}${trk(q, (rk[i] || [])[j + 1])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  return h + '</table>';
+}
+function sent(q, n, en) {
+  const marks = [];
+  q.bl.forEach(b => {
+    if (!ok(q, b) || !b.at.includes(n)) return;
+    const rx = new RegExp('(^|[^A-Za-z])(' + rxq(b.b) + ')(?![A-Za-z])', 'gi'); let m;
+    while ((m = rx.exec(en))) { const s = m.index + m[1].length; marks.push([s, s + m[2].length, b.l]); rx.lastIndex = s + m[2].length; }
+  });
+  marks.sort((a, b) => a[0] - b[0]);
+  let out = '', p = 0;
+  for (const [s, e, l] of marks) {
+    if (s < p) continue;
+    out += esc(en.slice(p, s)) + `<mark class="ev${st.focus === l ? ' f' : ''}" data-l="${l}">${esc(en.slice(s, e))}<sup>${l}</sup></mark>`;
+    p = e;
+  }
+  return out + esc(en.slice(p));
+}
+function exp(q) {
+  const li = q.bl.map(b => {
+    if (!ok(q, b)) return `<li class="hid" data-l="${b.l}"><span class="lab">(${b.l})</span> 가려 둠 — 표의 빈칸을 누르면 열려요</li>`;
+    const same = b.rel.startsWith(SAME);
+    const where = '본문 ' + b.at.map(circ).join(' ');
+    const why = same
+      ? `${where} <span class="en">${esc(b.b)}</span><span class="tag same">본문 단어 그대로</span>`
+      : `${where} <span class="en">${esc(b.b)}</span> → <span class="en"><b>${esc(b.a)}</b></span><span class="tag">${esc(b.rel)}</span>`;
+    return `<li data-l="${b.l}" class="${st.focus === b.l ? 'f' : ''}"><span class="lab">(${b.l})</span><span class="ans en">${esc(b.a)}</span>` +
+      (b.alt && b.alt.length ? `<span class="alt">인정: <span class="en">${b.alt.map(esc).join(', ')}</span></span>` : '') +
+      `<div class="why">${why}</div>` + (q.x && q.x[b.l] ? `<div class="ex">${esc(q.x[b.l])}</div>` : '') + '</li>';
+  }).join('');
+  return `<ul>${li}</ul><div class="miss"><b>감점 포인트</b> — 학생이 많이 쓸 틀린 답<br><span>${esc(q.miss)}</span></div>`;
+}
+function render() {
+  const q = cur(); if (!q) return;
+  st.k = q.k;
+  document.body.classList.toggle('r2', st.r === 2);
+  document.documentElement.style.setProperty('--fs', st.fs);
+  document.querySelectorAll('#rounds button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === st.r)));
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === '1') === st.show)));
+  $('#kr').setAttribute('aria-pressed', String(st.kr));
+  const its = Q.filter(x => x.r === st.r);
+  $('#chips').innerHTML = its.map(x => `<button data-k="${x.k}" class="${x.k === q.k ? 'cur' : ''}${st.done[x.r + '-' + x.k] ? ' dn' : ''}" title="${esc(P[x.k].name)}">${x.k}</button>`).join('');
+  const p = P[q.k], nch = q.bl.filter(b => !b.rel.startsWith(SAME)).length, dn = !!st.done[q.r + '-' + q.k];
+  $('#main').innerHTML =
+    `<div class="qh"><span class="no">${q.no}</span><span class="qn">${q.r}회차 ${q.no}번 · ${esc(p.name)}</span>` +
+    `<span class="qt">${esc(q.kind)} · 빈칸 ${q.bl.length}개 중 어형 변화 ${nch}개${p.title ? ' · ' + esc(p.title) : ''}</span>` +
+    `<button class="tb" id="done" aria-pressed="${dn}">${dn ? '✓ 다 봤어요' : '다 봤으면 ✓'}</button></div>` +
+    `<div class="guide">※ 각 글의 내용을 표로 정리하고자 한다. 빈칸에 들어갈 말을 본문에서 찾아 쓰시오. (빈칸당 한 단어, 필요하면 어형을 바꿀 것)</div>` +
+    `<div class="grid"><section class="box psgbox"><h2>본문</h2><div class="psg en">` +
+    p.s.map(([n, en, kr]) => `<p><span class="n">${circ(n)}</span>${sent(q, n, en)}${st.kr ? `<span class="kr">${esc(kr)}</span>` : ''}</p>`).join('') +
+    `</div></section><div class="right"><section class="box"><h2>표</h2><div class="scroll">${table(q)}</div></section>` +
+    `<section class="box exp"><h2>정답 · 해설</h2>${exp(q)}</section></div></div>` +
+    `<div class="pn"><button id="prev">← 이전 지문</button><button id="next">다음 지문 →</button></div>`;
+  $('#quick').innerHTML = `<h2>${st.r}회차 빠른 정답</h2>` + (st.show
+    ? '<div class="qcols">' + [0, 10, 20].filter(i => i < its.length).map(i => '<div class="qcol">' + its.slice(i, i + 10).map(x =>
+        `<div class="qrow${x.k === q.k ? ' cur' : ''}" data-k="${x.k}"><b>${x.no}</b><span class="en">${x.bl.map(b => '(' + b.l + ') ' + esc(b.a)).join('  ')}</span></div>`).join('') + '</div>').join('') + '</div>'
+    : '<p class="qt">정답을 가린 상태입니다. 「정답 보이기」를 누르면 나와요.</p>');
+  const h = '#r' + q.r + '-' + q.k; if (location.hash !== h) history.replaceState(null, '', h);
+}
+function go(d) {
+  const its = Q.filter(x => x.r === st.r), i = its.findIndex(x => x.k === st.k), j = Math.min(its.length - 1, Math.max(0, i + d));
+  if (j !== i) { st.k = its[j].k; st.focus = null; render(); window.scrollTo({top: 0}); }
+}
+function focusL(l) {
+  const q = cur(), b = q.bl.find(x => x.l === l); if (!b) return;
+  if (!ok(q, b)) { st.open[q.r + '-' + q.k + '-' + l] = true; st.focus = l; }
+  else st.focus = st.focus === l ? null : l;
+  render();
+}
+function openNext() {
+  const q = cur(), b = q.bl.find(x => !ok(q, x)); if (b) focusL(b.l);
+}
+function fromHash() {
+  const m = /^#r([12])-(\d\d)$/.exec(location.hash);
+  if (m) { st.r = +m[1]; st.k = m[2]; st.focus = null; }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,mark.ev,.exp li,.qrow'); if (!t) return;
+  if (t.matches('#rounds button')) { st.r = +t.dataset.r; st.focus = null; render(); }
+  else if (t.matches('#mode button')) { st.show = t.dataset.m === '1'; st.focus = null; save(); render(); }
+  else if (t.id === 'kr') { st.kr = !st.kr; save(); render(); }
+  else if (t.id === 'fsm' || t.id === 'fsp') { st.fs = Math.round(Math.min(1.6, Math.max(0.8, st.fs + (t.id === 'fsp' ? 0.1 : -0.1))) * 10) / 10; save(); render(); }
+  else if (t.matches('#chips button') || t.matches('.qrow')) { st.k = t.dataset.k; st.focus = null; render(); if (t.matches('.qrow')) window.scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (t.id === 'done') { const key = st.r + '-' + st.k; st.done[key] = !st.done[key]; save(); render(); }
+  else if (t.id === 'prev') go(-1);
+  else if (t.id === 'next') go(1);
+  else if (t.dataset.l) focusL(t.dataset.l);
+});
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !Q.length) return;
+  if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+  else if (e.key === ' ' && !st.show) { openNext(); e.preventDefault(); }
+  else if (e.key === 'h' || e.key === 'H') { st.show = !st.show; st.focus = null; save(); render(); }
+  else if (e.key === 'k' || e.key === 'K') { st.kr = !st.kr; save(); render(); }
+});
+addEventListener('hashchange', () => { fromHash(); render(); });
+fetch('tables.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(rows => {
+  rows.forEach(x => { if (x.t === 'p') P[x.k] = x; });
+  Q = rows.filter(x => x.t === 'q');
+  fromHash(); render();
+}).catch(err => { $('#msg').textContent = '문항 파일을 불러오지 못했어요. 새로 고침해 주세요. (' + err.message + ')'; });
+}
+</script>
+
+</body>
+</html>
