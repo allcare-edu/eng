@@ -118,7 +118,7 @@ h3.sec::after{content:"";flex:1;border-bottom:1.5px solid var(--line)}
 .elm{font-size:13px;color:var(--ink2);line-height:1.6}
 .elm>b{color:var(--mute);margin-right:6px;font-size:12px}
 .elm .elb{height:18px;min-width:18px;line-height:14px;font-size:11px;border-width:1.5px;border-radius:5px;margin:0 1px;padding:0 2px}
-/* 주제 요소 퀴즈(원장 12/12): 처음엔 표시를 숨김 — 줄 끝 [요소]를 누르면 그 줄만, 맨 위 「분석」(12/12 09:06 「요소 보기」에서 이름 바꿈)을 켜면 전부 */
+/* 주제 요소 퀴즈(원장 12/12): 처음엔 표시를 숨김 — 줄 끝 [분석](14:14 「요소」에서 이름 바꿈)을 누르면 그 줄만, 맨 위 「분석」(12/12 09:06 「요소 보기」에서 이름 바꿈)을 켜면 전부 */
 body:not(.elon) .elq:not(.elshow) .el{border:0;padding:0;border-image:none}
 body:not(.elon) .elq:not(.elshow) .elk,body:not(.elon) .elq:not(.elshow) .elm{display:none}
 body:not(.elon) .elx:not(.elshow) .elr{display:none}
@@ -348,8 +348,14 @@ body.nokr .ch{grid-template-columns:1fr}
 @media (max-width:520px){#phd .phead{padding:8px 11px;margin:3px 0 5px}#phd .phead h2{font-size:15px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#phd .phead .lab{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phd .phr .tg{font-size:11.5px;padding:2px 8px;min-height:26px}#phd .jump{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px;scrollbar-width:none}#phd .jump a{flex:0 0 auto;font-size:12px;padding:2px 9px}.top .sub{display:none}.top .in{padding:7px var(--gutR) 6px var(--gut);gap:6px 8px}.ttl{font-size:16px}.plate img{height:18px}.ctl{width:100%;flex-wrap:nowrap;gap:5px}.seg button{padding:3px 7px;font-size:11.5px;min-height:28px}#colb{font-size:11.5px;padding:2px 8px;min-height:28px;white-space:nowrap}.pchips{padding:6px 0 3px;gap:5px}.pc{min-width:38px;padding:3px 6px 2px;font-size:12.5px;border-width:1.5px}.pc small{font-size:9px}}
 /* 체크 칸 뜻 — 맨 위 단추에 「시험 직전에 다시 볼 것만 체크」(12/11 원장 지시): 휴대폰은 두 줄로 접어 머리 높이 그대로 */
 @media (max-width:520px){#colbl{display:inline-block;vertical-align:middle;text-align:left}#colbl .l1,#colbl .l2{display:block;font-size:10.5px;line-height:1.13}#colb #ckn{vertical-align:middle}}
+/* 학습현황으로 돌아가기(원장 12/12 14:17): 학습현황 앱 자료 탭 링크(?c=반&s=코드)로 열었을 때만 보임 */
+.home{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 11px 0 8px;border:1.8px solid var(--red);border-radius:999px;color:var(--red);background:var(--bg);font:800 13px/1 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.home:hover,.home:focus-visible{border-width:2.4px;padding:0 10px 0 7px}
+.home[hidden]{display:none}
+@media (max-width:520px){.home{height:28px;font-size:12px;padding:0 9px 0 6px}}
 </style>
 <div class="hdr" id="hdr"><div class="top"><div class="in">
+  <a class="home" id="home" href="#" hidden aria-label="학습현황으로 돌아가기">← 학습현황</a>
   <span class="plate"><img src="logo.png" alt="올케어에듀"></span>
   <span class="ttl"><i>✦</i>주제 Final</span>
   <span class="sub">고1 2학기 기말 · 25지문</span>
@@ -453,6 +459,11 @@ function mustInit(){
 // 기억할 것 체크 — id = 지문|요소|항목. 학습현황 앱 자료 탭 링크(?c=반&s=코드)로 열면 반 서버에도 저장(원장 집계), 아니면 이 기기에만
 const QS = new URLSearchParams(location.search);
 const SCODE = (QS.get('s') || '').trim().toLowerCase(), SCLS = (QS.get('c') || '').trim();
+setTimeout(() => {
+// 학습현황으로 돌아가기(원장 12/12 14:17) — 반 키 → 학습현황 앱 주소(/eng/g1 · hwa · wol · g2)
+(function(){ const f = {g1s: 'g1', hwa: 'hwa', wol: 'wol', g2s: 'g2'}[SCLS], a = document.getElementById('home');
+  if (a && f && /^[a-z0-9]{4,12}$/.test(SCODE) && !TMODE) { a.href = '/eng/' + f + '?s=' + encodeURIComponent(SCODE); a.hidden = false; } })();
+}, 0);
 const TAPI = MUST_PAGE === 'theme2'
   ? {g2s: {n: '고2 수능집중반', s: '고2 수능', u: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'}}
   : {g1s: {n: '고1 수능집중반', s: '수능', u: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec'},
@@ -734,8 +745,8 @@ function srcTag(src){ const s = [...new Set((src||[]).map(u => u.startsWith('top
 let ELP = null;                                   // 지금 그리는 지문(catBlock·itemsOf가 정함)
 const ELC = {A: 'a', B: 'b', C: 'c'};
 const ELSUB = {Ca: 'C-ⓐ', Cb: 'C-ⓑ', Cp: 'C+', Cm: 'C−'};   // 대조 C가 A 쪽·B 쪽으로 나뉠 때(원장 12/11) · 인과: Cp = C+ 늘어남·생김, Cm = C− 줄어듦(원장 12/12)
-// 퀴즈(원장 12/12): 표시는 처음엔 숨김 — 줄 끝 [요소](.elt)를 누르면 그 줄(.elq)만 .elshow, 맨 위 「분석」은 body.elon
-const ELT = '<button type="button" class="elt" aria-pressed="false" aria-label="주제 요소 보기">요소</button>';
+// 퀴즈(원장 12/12): 표시는 처음엔 숨김 — 줄 끝 [분석](.elt, 12/12 14:14 「요소」에서 이름 바꿈)을 누르면 그 줄(.elq)만 .elshow, 맨 위 「분석」은 body.elon · 빈칸 구간은 원문·바꿔 쓴 말 줄마다 따로
+const ELT = '<button type="button" class="elt" aria-pressed="false" aria-label="주제 요소 분석 보기">분석</button>';
 function elHas(id){ const t = ELP && ELP.el && ELP.el.tags && ELP.el.tags[id]; return !!(t && t.length); }
 function elBpHas(id){ const T = ELP && ELP.el && ELP.el.tags; if (!T) return false; const p = 'bp:' + id + ':'; return Object.keys(T).some(k => k.startsWith(p) && T[k].length); }
 function elT(b){ const r = b.closest('.elq,.elx'); if (!r) return; const on = r.classList.toggle('elshow'); b.setAttribute('aria-pressed', String(on)); if (b.dataset.t) b.textContent = on ? '숨기기' : b.dataset.t; }
@@ -811,7 +822,7 @@ function elBox(P){
   const cz = E.defs.some(d => /^[AB]\d/.test(d[0]));            // 인과 지문(원장 12/12): A1·A2… 원인 · B1·B2… 결과 · C 인과 표현(C+ 늘어남·생김 / C− 줄어듦)
   const lst = (arr, head) => arr && arr.length ? `<div class="elv">${head ? `<small>${esc(head)}</small>` : ''}${arr.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
   let h = `<section class="elx" id="el-${P.key}"><div class="elh">주제 요소<small>정답이 되는 말에는 이 요소가 모두 들어 있고, 요소마다 여러 말로 바뀌어 나옵니다.</small></div>`
-    + `<div class="elg">먼저 아래 정답 줄에서 ${cz ? '원인(A1·A2…)과 결과(B1·B2…), 인과 표현(C 잇는 말 · C+ 늘어남·생김 · C− 줄어듦)' : '소재(A·B)와 속성(C)'}을 스스로 찾아 보고, 줄 끝 <b>요소</b>를 눌러 확인하세요.<button type="button" class="elt" data-t="정답 보기" aria-pressed="false">정답 보기</button></div>`;
+    + `<div class="elg">먼저 아래 정답 줄에서 ${cz ? '원인(A1·A2…)과 결과(B1·B2…), 인과 표현(C 잇는 말 · C+ 늘어남·생김 · C− 줄어듦)' : '소재(A·B)와 속성(C)'}을 스스로 찾아 보고, 줄 끝 <b>분석</b>을 눌러 확인하세요.<button type="button" class="elt" data-t="정답 보기" aria-pressed="false">정답 보기</button></div>`;
   const comb = ch => Object.keys(by).filter(x => x.includes('+') && x.split('+').every(y => y[0] === ch));   // 'A1+A2' = 두 원인 통칭(원장 12/12 인과)
   E.defs.forEach(([k, role, name, sub], i) => {
     const cls = ELC[k[0]] || 'c', subs = Object.entries(sub || {});
@@ -925,9 +936,9 @@ const KIND = {'빈칸변형': '빈칸변형', '자체제작 실전': '자체', '
 function bpBlock(P, s, p, ck){
   ELP = P;                                         // 주제 요소 표시(bp:<구간 id>:o · :i<k> · :i<k>f · :m<k>)
   const sub = b => (b.orig && norm(b.orig) !== norm(p.orig)) ? `<div class="psub">원문 중 「${esc(b.orig)}」</div>` : '';
-  const line = (b, mine, kk) => `<div class="pp">${mine ? '' : sub(b)}<div class="p"><span class="eqm">=</span><b>${elText(kk, b.en, false)}</b>${b.full ? '' : pb(b.id, b.en)}<span class="tag">${mine ? '정답 가능 표현' : esc(KIND[b.kind] || b.kind)}</span></div>${b.full ? `<div class="fs"><span class="fl">바꾼 문장</span>${elText(kk + 'f', b.full, true)}${pb(b.id, b.full.replace(/[\[\]]/g, ''))}</div>` : ''}${b.kr ? `<div class="k2">${esc(b.kr)}</div>` : ''}</div>`;
-  const q = elBpHas(p.id);
-  return `<div class="bpt${q ? ' elq' : ''}"><div class="o"><span class="lb">원문</span>${p.lab ? `<span class="bkl">${p.lab}</span>` : ''}<span class="ot">${elText(`bp:${p.id}:o`, p.orig, false)}${q ? ELT : ''}</span>${ck ? ckb(ck) : ''}</div>` + (p.note ? `<div class="psub">${esc(p.note)}</div>` : '') + p.items.map((b, j) => line(b, false, `bp:${p.id}:i${j}`)).join('') + (p.more || []).map((b, j) => line(b, true, `bp:${p.id}:m${j}`)).join('') + '</div>';
+  const line = (b, mine, kk) => { const q = elHas(kk) || elHas(kk + 'f'); return `<div class="pp${q ? ' elq' : ''}">${mine ? '' : sub(b)}<div class="p"><span class="eqm">=</span><b>${elText(kk, b.en, false)}</b>${b.full ? '' : pb(b.id, b.en)}<span class="tag">${mine ? '정답 가능 표현' : esc(KIND[b.kind] || b.kind)}</span>${q ? ELT : ''}</div>${b.full ? `<div class="fs"><span class="fl">바꾼 문장</span>${elText(kk + 'f', b.full, true)}${pb(b.id, b.full.replace(/[\[\]]/g, ''))}</div>` : ''}${b.kr ? `<div class="k2">${esc(b.kr)}</div>` : ''}</div>`; };
+  const q = elHas(`bp:${p.id}:o`);                 // 원문 줄 · 바꿔 쓴 말 줄마다 따로 [분석](원장 12/12 14:14)
+  return `<div class="bpt"><div class="o${q ? ' elq' : ''}"><span class="lb">원문</span>${p.lab ? `<span class="bkl">${p.lab}</span>` : ''}<span class="ot">${elText(`bp:${p.id}:o`, p.orig, false)}${q ? ELT : ''}</span>${ck ? ckb(ck) : ''}</div>` + (p.note ? `<div class="psub">${esc(p.note)}</div>` : '') + p.items.map((b, j) => line(b, false, `bp:${p.id}:i${j}`)).join('') + (p.more || []).map((b, j) => line(b, true, `bp:${p.id}:m${j}`)).join('') + '</div>';
 }
 function sentCard(P, s, sl, i){
   const id = `s-${P.key}-${s.n}`;

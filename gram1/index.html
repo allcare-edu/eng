@@ -1,4 +1,9 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>html{color-scheme:light}</style></head><body><title>고1 문법 Final</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>html{color-scheme:light}/* 학습현황으로 돌아가기(원장 12/12 14:17): 학습현황 앱 자료 탭 링크(?c=반&s=코드)로 열었을 때만 보임 */
+.home{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 11px 0 8px;border:1.8px solid var(--navy);border-radius:999px;color:var(--navy);background:var(--bg);font:800 13px/1 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.home:hover,.home:focus-visible{border-width:2.4px;padding:0 10px 0 7px}
+.home[hidden]{display:none}
+@media (max-width:520px){.home{height:28px;font-size:12px;padding:0 9px 0 6px}}
+</style></head><body><title>고1 문법 Final</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -352,6 +357,7 @@ a{color:inherit}
 
 <header class="top"><div class="in">
   <div class="brand">
+    <a class="home" id="home" href="#" hidden aria-label="학습현황으로 돌아가기">← 학습현황</a>
     <span class="plate"><img src="logo.png" alt="올케어에듀"></span>
     <span class="ttl">문법 Final</span>
     <span class="sub">고1 2학기 기말 · 25지문 207문장</span>
@@ -402,6 +408,11 @@ const $ = (q, r = document) => r.querySelector(q);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const QS = new URLSearchParams(location.search);
 const SCODE = (QS.get('s') || '').trim().toLowerCase(), SCLS = (QS.get('c') || '').trim(), TKEY = (QS.get('t') || '').trim();
+setTimeout(() => {
+// 학습현황으로 돌아가기(원장 12/12 14:17) — 반 키 → 학습현황 앱 주소(/eng/g1 · hwa · wol · g2)
+(function(){ const f = {g1s: 'g1', hwa: 'hwa', wol: 'wol', g2s: 'g2'}[SCLS], a = document.getElementById('home');
+  if (a && f && /^[a-z0-9]{4,12}$/.test(SCODE) && !TKEY) { a.href = '/eng/' + f + '?s=' + encodeURIComponent(SCODE); a.hidden = false; } })();
+}, 0);
 const APIS = {
   g1s: {n: '고1 수능집중반', u: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec'},
   hwa: {n: '화목토 고1 내신집중반', u: 'https://script.google.com/macros/s/AKfycbxZP1QbI3atLy_cS3SR8P2t1EhKlTO42ccJrDsOvZTXahAr04OOr9RmFTGvNwrAJffWxw/exec'},
