@@ -79,6 +79,15 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
 .empty{color:var(--sub);padding:16px 4px}
 .err{color:var(--red);font-weight:700}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+/* 입력 현황(원장 12/12 16:07): 학생 × 회차 — ✓ 입력(작은 숫자 = 틀린 개수) · 빨간 칸 = 반에서 진행됐는데 아직 안 함 · – = 그 반에 없는 회차 */
+.hm th small{display:block;font-weight:600;color:var(--sub);font-size:10.5px}
+.hm td.c.dn{color:var(--navy);font-weight:800}
+.hm td.c.dn small{color:var(--red);font-weight:800;font-size:10.5px;margin-left:1px}
+.hm td.c.ms{background:var(--badb);color:var(--red);font-weight:800}
+.hm td.c.na{color:var(--line)}
+.hm td.c button.cl{border:0;padding:0 2px;font-weight:800;font-variant-numeric:tabular-nums;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.cp{border:1.5px solid var(--navy);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:1px}
+.rt b.bad{color:var(--red)}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.wrap{padding:6px 10px 40px}}
 </style></head><body>
@@ -104,11 +113,11 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
   var CLS = G === 1 ? [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']] : [['g2s', '수능']];
   var SHORT = { STEP1: 'STEP1', STEP2: 'STEP2', STEP3: '실전', STEP4: 'STEP4', '지문세트': '세트', '지문세트2': '세트2', '표완성': '표완성', '어법변형': '어법변형', PreFinal: 'Pre-Final', PF: 'Pre-Final' };
   var LS = 'allcare-an-dash-' + G;
-  var D = {}, AT = '', LAST = 0, CF = 'all', VIEW = 'all', SEL = '';
+  var D = {}, AT = '', LAST = 0, CF = 'all', VIEW = 'all', SEL = '', INSET = '', INSORT = 'few', CPTXT = '';
   var TYPES = [], PASS = [], PNAME = {}, PORD = {}, SETS = [], CS = {};
-  try { var o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.v) VIEW = o.v; if (o.c) CF = o.c; if (o.s) SEL = o.s; } catch (e) {}
+  try { var o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.v) VIEW = o.v; if (o.c) CF = o.c; if (o.s) SEL = o.s; if (o.i) INSET = o.i; if (o.o) INSORT = o.o; } catch (e) {}
   if (G === 2) CF = 'all';
-  function keep() { try { localStorage.setItem(LS, JSON.stringify({ v: VIEW, c: CF, s: SEL })); } catch (e) {} }
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ v: VIEW, c: CF, s: SEL, i: INSET, o: INSORT })); } catch (e) {} }
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -285,6 +294,106 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
     return h;
   }
 
+  // ── 입력 현황 (원장 12/12 16:07 「학생별로 몇 번까지 입력했는지 · 아직 안 푼 학생 독려」) ──
+  // 「진행된 회차」 = 그 반에서 한 명이라도 입력한 회차. 아무도 안 한 회차(아직 안 나눠 준 회차)는 독려 대상에서 뺌
+  function isPF(k) { return k === 'PreFinal' || k === 'PF'; }
+  function setLab(s) { return isPF(s.key) ? 'Pre-Final' : (s.sname || s.label || SHORT[s.key] || s.key); }
+  function blocksOf(cid, key) { var cs = CS[cid]; if (!cs) return []; for (var i = 0; i < cs.sets.length; i++) if (cs.sets[i].key === key) return cs.sets[i].blocks || []; return []; }
+  function actMap(list) { var A = {}; list.forEach(function (st) { var m = A[st.cid] = A[st.cid] || {}; Object.keys(st.rec).forEach(function (k) { m[k] = (m[k] || 0) + 1; }); }); return A; }
+  function progOf(st, key, A) {
+    var bl = blocksOf(st.cid, key), m = A[st.cid] || {}, done = [], miss = [], act = 0, last = -1;
+    bl.forEach(function (b, bi) { var k = key + '|' + bi, on = !!st.rec[k], live = on || !!m[k]; if (live) act++; if (on) { done.push(bi); last = bi; } else if (live) miss.push(bi); });
+    return { bl: bl, done: done, miss: miss, act: act, last: last };
+  }
+  function bLabs(bl, idx) {   // [2, 4, 7] → 「3·5·8회」(회차 이름이 모두 「n회」일 때), 아니면 이름을 · 로
+    var L = idx.map(function (i) { return String(bl[i] ? bl[i].short : i + 1); });
+    if (L.length && L.every(function (x) { return /^\d+회$/.test(x); })) return L.map(function (x) { return x.replace('회', ''); }).join('·') + '회';
+    return L.join(' · ');
+  }
+  function lvMiss(p) { return p.miss.length >= 3 ? 'bad' : p.miss.length ? 'mid' : p.done.length ? 'good' : 'few'; }
+  function inpSort(rows, missOf, doneOf) {
+    if (INSORT === 'name') return rows;   // 명단 순서(고1 전체는 반 순서대로)
+    return rows.slice().sort(function (a, b) { return (missOf(b) - missOf(a)) || (doneOf(a) - doneOf(b)) || (a.st.name < b.st.name ? -1 : 1); });
+  }
+  function plainNm(st) { return st.name + (G === 1 && CF === 'all' ? '(' + st.cls + ')' : ''); }
+  function viewInp(list) {
+    if (!SETS.length) return '<div class="empty">교재 정의를 못 읽었어요.</div>';
+    var A = actMap(list);
+    if (INSET !== '*' && !SETS.some(function (s) { return s.key === INSET; })) INSET = (SETS.filter(function (s) { return isPF(s.key); })[0] || SETS[0]).key;
+    var h = '<div class="schips"><button type="button" data-is="*" class="' + (INSET === '*' ? 'cur' : '') + '"><b>모든 교재</b><small>한눈에</small></button>' +
+      SETS.map(function (s) {
+        var n = list.filter(function (st) { return progOf(st, s.key, A).done.length; }).length;
+        return '<button type="button" data-is="' + esc(s.key) + '" class="' + (INSET === s.key ? 'cur' : '') + '"><b>' + esc(setLab(s)) + '</b><small>입력 ' + n + '/' + list.length + '명</small></button>';
+      }).join('') + '</div>';
+    h += '<div class="ctl"><div class="seg" aria-label="정렬">' + [['few', '덜 한 학생부터'], ['name', '명단 순서']].map(function (o) { return '<button type="button" data-so="' + o[0] + '" aria-pressed="' + (INSORT === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    return h + (INSET === '*' ? inpAll(list, A) : inpSet(list, A, SETS.filter(function (s) { return s.key === INSET; })[0]));
+  }
+  function inpSet(list, A, s) {
+    var rows = list.map(function (st) { return { st: st, p: progOf(st, s.key, A) }; }), cols = [];
+    rows.forEach(function (r) { if (r.p.bl.length > cols.length) cols = r.p.bl; });   // 보고 있는 반들 중 회차가 가장 많은 반 기준
+    rows = inpSort(rows, function (r) { return r.p.miss.length; }, function (r) { return r.p.done.length; });
+    var colN = cols.map(function (b, bi) { var have = 0, done = 0; rows.forEach(function (r) { if (bi < r.p.bl.length) { have++; if (r.st.rec[s.key + '|' + bi]) done++; } }); return [done, have]; });
+    var todo = rows.filter(function (r) { return r.p.miss.length; }), zero = rows.filter(function (r) { return !r.p.done.length; }), withN = rows.length - zero.length;
+    var live = colN.filter(function (x) { return x[0]; }).length, far = -1;
+    rows.forEach(function (r) { if (r.p.last > far) far = r.p.last; });
+    var h = '<div class="ks">' +
+      '<div class="k"><span>' + esc(setLab(s)) + ' 입력한 학생</span><b>' + withN + '</b><small>재원 ' + rows.length + '명' + (zero.length ? ' · 한 번도 안 함 ' + zero.length + '명' : '') + '</small></div>' +
+      '<div class="k"><span>진행된 회차</span><b>' + live + '</b><small>전체 ' + cols.length + '개 중 한 명이라도 입력한 것' + (far >= 0 && cols[far] ? ' · 가장 멀리 ' + esc(cols[far].short) : '') + '</small></div>' +
+      '<div class="k"><span>안 한 회차가 있는 학생</span><b class="' + (todo.length ? 'bad' : 'good') + '">' + todo.length + '</b><small>' + (todo.length ? '아래 「독려할 학생」' : '진행된 회차는 모두 입력') + '</small></div></div>';
+    CPTXT = todo.map(function (r) { return plainNm(r.st) + ' — ' + setLab(s) + ' ' + bLabs(r.p.bl, r.p.miss) + ' 미입력'; }).join('\n');
+    h += '<h2>독려할 학생<small>반에서 진행된 회차 중 아직 입력 안 한 것</small>' + (todo.length ? '<button type="button" class="cp" data-cp="1">목록 복사</button>' : '') + '</h2>';
+    h += todo.length ? '<div class="box rows">' + todo.map(function (r) {
+      return '<div class="r"><div class="rh"><span class="rn"><button type="button" data-st="' + esc(r.st.id) + '" style="border:0;padding:0;font-weight:800">' + nmTag(r.st) + '</button></span><b class="rp ' + lvMiss(r.p) + '">' + r.p.miss.length + '개 안 함</b></div>' +
+        '<div class="rt">안 한 회차: <b class="bad">' + esc(bLabs(r.p.bl, r.p.miss)) + '</b> · 입력 ' + r.p.done.length + '/' + r.p.act + (r.p.last >= 0 ? ' · 마지막 입력 ' + esc(r.p.bl[r.p.last].short) : ' · 아직 입력 없음') + '</div></div>';
+    }).join('') + '</div>' : '<div class="ok">✓ 진행된 회차는 모든 학생이 입력했어요.</div>';
+    h += '<h2>학생 × 회차<small>✓ 입력(작은 숫자 = 틀린 개수) · 빨간 칸 = 반에서 진행됐는데 아직 안 함 · 빈칸 = 아직 아무도 안 한 회차 · – = 그 반에 없는 회차</small></h2>' +
+      '<div class="scroll"><table class="hm"><thead><tr><th class="nm">학생 · 입력/진행</th>' + cols.map(function (b, bi) { return '<th>' + esc(b.short) + '<small>' + colN[bi][0] + '/' + colN[bi][1] + '</small></th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var m = A[r.st.cid] || {};
+      h += '<tr><td class="nm"><button type="button" data-st="' + esc(r.st.id) + '">' + nmTag(r.st) + '</button> <b class="' + lvMiss(r.p) + '">' + r.p.done.length + '/' + r.p.act + '</b></td>' +
+        cols.map(function (b, bi) {
+          if (bi >= r.p.bl.length) return '<td class="c na">–</td>';
+          var k = s.key + '|' + bi, nums = r.st.rec[k], bb = r.p.bl[bi];
+          if (nums) { var w = nums.length, tot = bb.to - bb.from + 1; return '<td class="c dn" title="' + esc(bb.short) + ' 입력 · ' + tot + '문항 중 ' + w + '개 틀림">✓' + (w ? '<small>' + w + '</small>' : '') + '</td>'; }
+          if (m[k]) return '<td class="c ms" title="반에서 ' + m[k] + '명 입력 · 아직 안 함">·</td>';
+          return '<td class="c none"></td>';
+        }).join('') + '</tr>';
+    });
+    return h + '</tbody></table></div><div class="note">학생이 오답 입력에 저장한 기록만 알 수 있어요(풀고 입력하지 않은 것은 안 보임). 입력/진행 = 입력한 회차 ÷ 그 반에서 한 명이라도 입력한 회차.</div>';
+  }
+  function inpAll(list, A) {
+    var rows = list.map(function (st) { var P = {}, miss = 0, done = 0; SETS.forEach(function (s) { var p = P[s.key] = progOf(st, s.key, A); miss += p.miss.length; done += p.done.length; }); return { st: st, P: P, miss: miss, done: done }; });
+    rows = inpSort(rows, function (r) { return r.miss; }, function (r) { return r.done; });
+    var todo = rows.filter(function (r) { return r.miss; });
+    CPTXT = todo.map(function (r) { return plainNm(r.st) + ' — ' + SETS.filter(function (s) { return r.P[s.key].miss.length; }).map(function (s) { return setLab(s) + ' ' + bLabs(r.P[s.key].bl, r.P[s.key].miss); }).join(' / ') + ' 미입력'; }).join('\n');
+    var h = '<h2>학생 × 교재<small>칸 = 입력한 회차 / 반에서 진행된 회차 · 빨강 3개 이상 빠짐 · 주황 1~2개 · 칸을 누르면 그 교재 자세히</small></h2>' +
+      '<div class="scroll"><table class="hm"><thead><tr><th class="nm">학생 · 안 한 회차</th>' + SETS.map(function (s) { var n = (s.blocks || []).length; return '<th>' + esc(setLab(s)) + '<small>' + (n > 1 ? n + '개' : '&nbsp;') + '</small></th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr><td class="nm"><button type="button" data-st="' + esc(r.st.id) + '">' + nmTag(r.st) + '</button> <b class="' + (r.miss >= 3 ? 'bad' : r.miss ? 'mid' : r.done ? 'good' : 'few') + '">' + (r.miss ? r.miss + '개' : r.done ? '✓' : '없음') + '</b></td>' +
+        SETS.map(function (s) {
+          var p = r.P[s.key]; if (!p.bl.length) return '<td class="c na">–</td>';
+          if (!p.act) return '<td class="c none">·</td>';
+          return '<td class="c ' + lvMiss(p) + '"><button type="button" class="cl" data-is="' + esc(s.key) + '" title="입력 ' + p.done.length + ' · 반에서 진행 ' + p.act + ' · 전체 ' + p.bl.length + (p.miss.length ? ' · 안 한 회차 ' + esc(bLabs(p.bl, p.miss)) : '') + '">' + p.done.length + '/' + p.act + '</button></td>';
+        }).join('') + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<h2>독려할 학생<small>교재마다 반에서 진행된 회차 중 아직 입력 안 한 것</small>' + (todo.length ? '<button type="button" class="cp" data-cp="1">목록 복사</button>' : '') + '</h2>';
+    h += todo.length ? '<div class="box rows">' + todo.map(function (r) {
+      return '<div class="r"><div class="rh"><span class="rn"><button type="button" data-st="' + esc(r.st.id) + '" style="border:0;padding:0;font-weight:800">' + nmTag(r.st) + '</button></span><b class="rp ' + (r.miss >= 3 ? 'bad' : 'mid') + '">' + r.miss + '개 안 함</b></div>' +
+        '<div class="rt">' + SETS.filter(function (s) { return r.P[s.key].miss.length; }).map(function (s) { return esc(setLab(s)) + ' <b class="bad">' + esc(bLabs(r.P[s.key].bl, r.P[s.key].miss)) + '</b>'; }).join(' · ') + '</div></div>';
+    }).join('') + '</div>' : '<div class="ok">✓ 모든 교재에서 진행된 회차는 모두 입력했어요.</div>';
+    return h + '<div class="note">학생이 오답 입력에 저장한 기록만 알 수 있어요(풀고 입력하지 않은 것은 안 보임).</div>';
+  }
+  function stuInp(st, list) {
+    var A = actMap(list), rows = SETS.map(function (s) { return { s: s, p: progOf(st, s.key, A) }; }).filter(function (x) { return x.p.bl.length; });
+    if (!rows.length) return '';
+    return '<h2>입력 현황<small>반에서 진행된 회차 중 입력한 것 · 「입력 현황」 보기에서 반 전체 비교</small></h2><div class="box rows">' + rows.map(function (x) {
+      var p = x.p;
+      return '<div class="r"><div class="rh"><span class="rn"><b>' + esc(setLab(x.s)) + '</b></span><b class="rp ' + lvMiss(p) + '">' + p.done.length + '/' + p.act + '</b></div>' +
+        '<div class="rt">' + (p.done.length ? '입력: ' + esc(bLabs(p.bl, p.done)) : '아직 입력 없음') + (p.miss.length ? ' · <b class="bad">안 한 회차: ' + esc(bLabs(p.bl, p.miss)) + '</b>' : '') + (p.act < p.bl.length ? ' · 아무도 안 한 회차 ' + (p.bl.length - p.act) + '개' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
   function viewStu(list, agg) {
     if (!list.length) return '<div class="empty">학생이 없어요.</div>';
     if (!list.some(function (s) { return s.id === SEL; })) { var f = list.filter(function (s) { return s.cal.tot.a; })[0] || list[0]; SEL = f.id; }
@@ -297,7 +406,7 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
     h += '</div>';
     var st = list.filter(function (s) { return s.id === SEL; })[0], me = st.cal, T0 = me.tot;
     h += '<h2>' + esc(st.name) + (G === 1 ? ' <small>' + esc(st.cls) + '</small>' : '') + '</h2>';
-    if (!T0.a) return h + '<div class="empty">아직 입력한 테스트 결과가 없어요.</div>';
+    if (!T0.a) return h + '<div class="empty">아직 입력한 테스트 결과가 없어요.</div>' + stuInp(st, list);
     var wp = [], wy = [];
     PASS.forEach(function (p) { var c = me.P[p.id]; if (c && c.a >= 3 && c.w) wp.push({ k: p.id, c: c }); });
     Object.keys(me.Y).forEach(function (t) { var c = me.Y[t]; if (c.a >= 3 && c.w) wy.push({ k: t, c: c }); });
@@ -320,7 +429,7 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
       '<div><h2>② 유형별 — 낮은 유형부터</h2><div class="box rows">' +
       (ys.map(function (R) { return rowHtml('', '<b>' + esc(R.k) + '</b>', R.c, agg.Y[R.k], R.c.x.length ? '<div class="rw">틀린 지문: ' + pord(R.c.x).map(function (k) { return esc(PNAME[k]); }).join(' · ') + '</div>' : ''); }).join('') || '<div class="empty">입력한 유형은 모두 다 맞았어요.</div>') +
       (yc.length ? '<div class="ok">✓ 다 맞은 유형: ' + yc.map(function (t) { return esc(t) + ' (' + me.Y[t].a + ')'; }).join(' · ') + '</div>' : '') + '</div></div></div>' +
-      '<div class="note">막대 위 검은 선 = ' + avgName() + ' · ( ) 안은 입력한 개수 · 회색은 3개 미만이라 참고만</div>';
+      '<div class="note">막대 위 검은 선 = ' + avgName() + ' · ( ) 안은 입력한 개수 · 회색은 3개 미만이라 참고만</div>' + stuInp(st, list);
     return h;
   }
 
@@ -341,10 +450,11 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
     $('#lead').textContent = '학습현황 앱 「분석」 탭과 같은 계산이에요 — 학생이 오답 입력에 저장한 마지막 결과로, 정답률 = 맞힌 개수 ÷ 입력한 개수. 들어간 교재: ' + names.join(' · ') + '.';
     var c = '<div class="ctl">';
     if (G === 1) c += '<div class="seg" aria-label="반">' + [['all', '고1 전체']].concat(CLS).map(function (x) { return '<button type="button" data-c="' + x[0] + '" aria-pressed="' + (CF === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
-    c += '<div class="seg" aria-label="보기">' + [['all', '전체 통계'], ['stu', '학생별']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    c += '<div class="seg" aria-label="보기">' + [['all', '전체 통계'], ['stu', '학생별'], ['inp', '입력 현황']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
     if (errs.length) c += '<div class="note err">⚠ ' + errs.map(function (x) { return esc(x[1]) + ' 반 자료를 못 읽었어요'; }).join(' · ') + '</div>';
     $('#ctl').innerHTML = c;
-    $('#main').innerHTML = VIEW === 'stu' ? viewStu(list, agg) : viewAll(list, agg);
+    if (VIEW === 'inp') $('#lead').textContent = '입력 현황 — 학생이 오답 입력에 저장한 기록으로, 교재·회차마다 입력했는지 보여 줘요. 진행된 회차 = 그 반에서 한 명이라도 입력한 회차(아직 아무도 안 한 회차는 독려 대상에서 빠져요).';
+    $('#main').innerHTML = VIEW === 'stu' ? viewStu(list, agg) : VIEW === 'inp' ? viewInp(list) : viewAll(list, agg);
     keep();
   }
 
@@ -352,6 +462,13 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.dataset.st) { SEL = t.dataset.st; VIEW = 'stu'; render(); window.scrollTo({ top: 0 }); }
     else if (t.dataset.v) { VIEW = t.dataset.v; render(); }
+    else if (t.dataset.is) { INSET = t.dataset.is; VIEW = 'inp'; render(); if (t.classList.contains('cl')) window.scrollTo({ top: 0 }); }
+    else if (t.dataset.so) { INSORT = t.dataset.so; render(); }
+    else if (t.dataset.cp) {
+      var done = function () { t.textContent = '복사했어요'; setTimeout(function () { t.textContent = '목록 복사'; }, 1800); };
+      var fb = function () { var ta = document.createElement('textarea'); ta.value = CPTXT; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CPTXT).then(done, fb); else fb();
+    }
     else if (t.dataset.c) { CF = t.dataset.c; render(); }
     else if (t.dataset.rl) load();
   });
