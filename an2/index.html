@@ -105,7 +105,7 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
   var SHORT = { STEP1: 'STEP1', STEP2: 'STEP2', STEP3: '실전', STEP4: 'STEP4', '지문세트': '세트', '지문세트2': '세트2', '표완성': '표완성', '어법변형': '어법변형', PreFinal: 'Pre-Final', PF: 'Pre-Final' };
   var LS = 'allcare-an-dash-' + G;
   var D = {}, AT = '', LAST = 0, CF = 'all', VIEW = 'all', SEL = '';
-  var TYPES = [], PASS = [], PID = {}, PNAME = {}, PORD = {}, SETS = [];
+  var TYPES = [], PASS = [], PNAME = {}, PORD = {}, SETS = [], CS = {};
   try { var o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.v) VIEW = o.v; if (o.c) CF = o.c; if (o.s) SEL = o.s; } catch (e) {}
   if (G === 2) CF = 'all';
   function keep() { try { localStorage.setItem(LS, JSON.stringify({ v: VIEW, c: CF, s: SEL })); } catch (e) {} }
@@ -122,25 +122,26 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
 
   // ── 계산 (학생 앱 분석 탭 AN_JS와 같은 규칙) ──
   function kind(s, bl) { return bl.items ? 'syn' : (s.by === '지문' && !s.TT ? 'voc' : 'q'); }
-  function items(s, bl) {
+  function items(s, bl, cs) {
     var out = [];
     for (var id = bl.from; id <= bl.to; id++) {
-      var p = s.by === '지문' ? (bl.pid || '') : (s.P && s.P[id - 1] !== undefined ? (PID[s.P[id - 1]] || s.P[id - 1]) : '');
-      var t = s.TT && s.TT[id - 1] !== undefined ? (TYPES[+s.TT[id - 1]] || '') : '';
+      var p = s.by === '지문' ? (bl.pid || '') : (s.P && s.P[id - 1] !== undefined ? (cs.pid[s.P[id - 1]] || s.P[id - 1]) : '');
+      var t = s.TT && s.TT[id - 1] !== undefined ? (cs.types[+s.TT[id - 1]] || '') : '';
       out.push({ n: id - bl.base, p: p, t: t });
     }
     return out;
   }
   function nw() { return { a: 0, w: 0, x: [] }; }
   function tag(s, bl, it) { return (SHORT[s.key] || s.sname) + ' ' + (s.by === '지문' || s.blocks.length < 2 ? '' : bl.short + ' ') + it.n + '번 · ' + it.t; }
-  function calc(src) {
-    var P = {}, Y = {}, tot = nw();
-    SETS.forEach(function (s) {
+  function calc(src, cid) {
+    var P = {}, Y = {}, tot = nw(), cs = CS[cid];
+    if (!cs) return { P: P, Y: Y, tot: tot };
+    cs.sets.forEach(function (s) {
       if (s.mode === 'check') return;
       s.blocks.forEach(function (bl, bi) {
         if (kind(s, bl) !== 'q') return;
         var r = src(s, bi); if (!r || !r.n) return;
-        items(s, bl).forEach(function (it) {
+        items(s, bl, cs).forEach(function (it) {
           var w = r.w[it.n] || 0, a = r.n;
           tot.a += a; tot.w += w;
           if (it.p) { var c = P[it.p] = P[it.p] || nw(); c.a += a; c.w += w; if (w && r.me) c.x.push(tag(s, bl, it)); }
@@ -163,21 +164,26 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
   function pname(id) { var p = PASS.filter(function (x) { return x.id === id; })[0]; return p ? String(p.desc || '').split(' · ').slice(0, 2).join(' · ') : ''; }
 
   // ── 반 서버 자료 합치기 ──
+  // 반마다 자기 반 문제집 정의(지문·유형 번호)로 계산하고, 화면의 지문·유형 목록만 합친다
   function merge() {
-    TYPES = []; PASS = []; SETS = [];
+    TYPES = []; PASS = []; SETS = []; CS = {};
     CLS.forEach(function (c) {
       var d = D[c[0]]; if (!d || d.err) return;
-      if (!TYPES.length) TYPES = d.types || [];
-      if (!PASS.length) PASS = (d.passages || []).map(function (p) { return { id: p[0], short: p[1], desc: p[2] }; });
+      var cs = CS[c[0]] = { types: d.types || [], pid: {}, sets: [] };
+      cs.types.forEach(function (t) { if (t && TYPES.indexOf(t) < 0) TYPES.push(t); });
+      (d.passages || []).forEach(function (p) {
+        cs.pid[p[0]] = p[0]; if (p[1]) cs.pid[p[1]] = p[0];
+        if (!PASS.some(function (x) { return x.id === p[0]; })) PASS.push({ id: p[0], short: p[1], desc: p[2] });
+      });
       (d.sets || []).forEach(function (s) {
-        var i = -1; SETS.forEach(function (x, k) { if (x.key === s.key) i = k; });
-        if (i >= 0 && SETS[i].blocks.length >= s.blocks.length) return;
         var t = JSON.parse(JSON.stringify(s)); t.P = t.p ? t.p.split(',') : null; t.TT = t.t ? t.t.split(',') : null;
-        if (i >= 0) SETS[i] = t; else SETS.push(t);
+        cs.sets.push(t);
+        var i = -1; SETS.forEach(function (x, k) { if (x.key === s.key) i = k; });
+        if (i < 0) SETS.push(t); else if (SETS[i].blocks.length < t.blocks.length) SETS[i] = t;
       });
     });
-    PID = {}; PNAME = {}; PORD = {};
-    PASS.forEach(function (p, i) { PID[p.id] = p.id; PID[p.short] = p.id; PNAME[p.id] = p.short || p.id; PORD[p.id] = i; });
+    PNAME = {}; PORD = {};
+    PASS.forEach(function (p, i) { PNAME[p.id] = p.short || p.id; PORD[p.id] = i; });
   }
   function scopeStudents() {
     var out = [];
@@ -186,22 +192,23 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
       var d = D[c[0]]; if (!d || d.err) return;
       var rec = {};
       (d.recs || []).forEach(function (r) { (rec[r.code] = rec[r.code] || {})[r.key + '|' + r.bi] = r.nums || []; });
-      (d.students || []).forEach(function (s) { out.push({ id: c[0] + ':' + s.code, name: s.name, cls: c[1], rec: rec[s.code] || {} }); });
+      (d.students || []).forEach(function (s) { out.push({ id: c[0] + ':' + s.code, name: s.name, cls: c[1], cid: c[0], rec: rec[s.code] || {} }); });
     });
     out.forEach(function (st) {
-      st.cal = calc(function (s, bi) { var nums = st.rec[s.key + '|' + bi]; if (!nums) return null; var w = {}; nums.forEach(function (x) { w[x] = 1; }); return { n: 1, w: w, me: 1 }; });
+      st.cal = calc(function (s, bi) { var nums = st.rec[s.key + '|' + bi]; if (!nums) return null; var w = {}; nums.forEach(function (x) { w[x] = 1; }); return { n: 1, w: w, me: 1 }; }, st.cid);
     });
     return out;
   }
+  // 합계 = 학생별 결과를 더한 것 (학생 앱 「반 평균」과 같은 수: 문항마다 입력한 학생 수 · 틀린 학생 수)
   function aggOf(list) {
-    var A = {};
+    var P = {}, Y = {}, tot = nw();
+    function add(M, k, c) { var o = M[k] = M[k] || nw(); o.a += c.a; o.w += c.w; }
     list.forEach(function (st) {
-      Object.keys(st.rec).forEach(function (k) {
-        var nums = st.rec[k], o = A[k] = A[k] || { n: 0, w: {} };
-        o.n++; nums.forEach(function (x) { o.w[x] = (o.w[x] || 0) + 1; });
-      });
+      tot.a += st.cal.tot.a; tot.w += st.cal.tot.w;
+      Object.keys(st.cal.P).forEach(function (k) { add(P, k, st.cal.P[k]); });
+      Object.keys(st.cal.Y).forEach(function (k) { add(Y, k, st.cal.Y[k]); });
     });
-    return calc(function (s, bi) { var r = A[s.key + '|' + bi]; return r ? { n: r.n, w: r.w } : null; });
+    return { P: P, Y: Y, tot: tot };
   }
   function nmTag(st) { return esc(st.name) + (G === 1 && CF === 'all' ? '<small>' + esc(st.cls) + '</small>' : ''); }
   function avgName() { return G === 1 && CF === 'all' ? '고1 전체 평균' : '반 평균'; }
