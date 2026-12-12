@@ -14,13 +14,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* 고2 서술형 표 완성 정답·해설 — 학습현황 앱 자료 탭 (원장 수업 화면과 같은 내용)
+/* VOICE work — 원장이 수업 시간에 띄우는 정답·해설 보드
    IDEA 올케어 표 완성 정답해설 책: 남색 테두리 표 + 빨간 정답을 칠판 크기로
    PICTURE 지금 문항의 표 — 빈칸 자리에 빨간 정답, 본문의 근거 낱말에 같은 글자 테두리
    COLOUR 흰 바탕, 1회차 남색 #1F4E79 · 2회차 초록 #2E7D5B, 정답 빨강 #C00000, 음영 없이 굵은 테두리
    TYPE Nanum Gothic(한글) + Tinos(영어, Times 계열)
    LAYOUT 노트북: 위 회차·지문 줄, 아래 왼쪽 본문 / 오른쪽 표+해설. 휴대폰: 표 → 해설 → 본문 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#14212e,#e6ecf2);--mut:light-dark(#5b6774,#9db0c2);--rule:light-dark(#9aa8b6,#3a4a5b);--navy:light-dark(#1F4E79,#8db7df);--green:light-dark(#2E7D5B,#7ccfa7);--red:light-dark(#C00000,#ff8a8a);--rc:var(--navy);--fs:1}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#14212e,#e6ecf2);--mut:light-dark(#5b6774,#9db0c2);--rule:light-dark(#9aa8b6,#3a4a5b);--navy:light-dark(#1F4E79,#8db7df);--green:light-dark(#2E7D5B,#7ccfa7);--red:light-dark(#C00000,#ff8a8a);--star:light-dark(#B8860B,#F2C14E);--rc:var(--navy);--fs:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--fs))/1.55 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
@@ -81,6 +81,14 @@ table.t thead th{text-align:center;border-bottom:3px solid var(--ink)}
 .exp .why .en{font-size:1.08em}
 .tag{display:inline-block;border:1.5px solid var(--rc);color:var(--rc);border-radius:3px;font-size:.82em;font-weight:700;padding:0 5px;margin-left:6px;white-space:nowrap}
 .tag.same{border-color:var(--rule);color:var(--mut)}
+.st{color:var(--star);font:800 .95em "Nanum Gothic",sans-serif;font-style:normal;margin-left:2px}
+.exp .st{margin:0 6px 0 -2px}
+.box h2 .lg{font-weight:700;color:var(--mut);font-size:.88em;margin-left:8px}
+.cv{margin-top:7px;border:2px solid var(--star);border-radius:5px;padding:6px 10px;font-size:.92em;line-height:1.65}
+.cv .cvh{display:block;color:var(--star);font-weight:800}
+.cv .cvk{font-weight:800;color:var(--rc);margin-right:4px}
+.xr{border:0;background:transparent;padding:0 1px;text-align:left;text-decoration:underline;text-decoration-color:var(--star);text-decoration-thickness:2px;text-underline-offset:3px}
+.xr .en{font-weight:700}
 .exp .hid{color:var(--mut)}
 .exp .ex{margin-top:5px;font-size:.93em;line-height:1.65}
 .tk{display:block;font:400 .74em/1.4 "Nanum Gothic",sans-serif;color:var(--mut);margin-top:3px;letter-spacing:0}
@@ -122,7 +130,7 @@ footer{color:var(--mut);font-size:.85em;padding-block:6px 28px}
 
 <main class="wrap" id="main"><div id="msg">표 완성 52문항을 불러오는 중…</div></main>
 <section class="wrap quick" id="quick"></section>
-<footer class="wrap">빈칸이나 해설 줄을 누르면 본문의 근거 낱말이 빨간 테두리로 바뀌어요. 「가리기」를 누르면 정답이 가려지고, 빈칸을 하나씩 눌러 열면서 풀어 볼 수 있어요. 키보드: ← → 지문 이동 · H 정답 보이기/가리기 · Space 빈칸 하나씩 열기 · K 해석. 올케어에듀학원</footer>
+<footer class="wrap">빈칸이나 해설 줄을 누르면 본문의 근거 낱말이 빨간 테두리로 바뀌어요. 「가리기」를 누르면 정답이 가려지고, 빈칸을 하나씩 눌러 열면서 풀어 볼 수 있어요. 연 빈칸을 한 번 더 누르면 다시 가려지고, 「가리기」를 다시 누르면 전부 가려져요. ★는 다른 지문 표에도 정답으로 나온 낱말이에요. 해설에서 그 문항 번호를 누르면 바로 가요. 키보드: ← → 지문 이동 · H 정답 보이기/가리기 · Space 빈칸 하나씩 열기 · K 해석. 올케어에듀학원</footer>
 
 <script>
 {
@@ -139,11 +147,21 @@ const ok = (q, b) => st.show || st.open[q.r + '-' + q.k + '-' + b.l];
 const rxq = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SAME = '본문 단어 그대로';
 
+const star = b => b.cv ? '<span class="st" title="다른 지문에도 정답으로 나온 낱말">★</span>' : '';
 function blank(q, b) {
   const f = st.focus === b.l ? ' f' : '';
   return ok(q, b)
-    ? `<button class="bk${f}" data-l="${b.l}"><i>(${b.l})</i> <span class="en">${esc(b.a)}</span></button>`
-    : `<button class="bk h${f}" data-l="${b.l}" aria-label="(${b.l}) 빈칸 열기"><i>(${b.l})</i> <span class="ln"></span></button>`;
+    ? `<button class="bk${f}" data-l="${b.l}"${st.show ? '' : ' title="한 번 더 누르면 다시 가려져요"'}><i>(${b.l})</i>${star(b)} <span class="en">${esc(b.a)}</span></button>`
+    : `<button class="bk h${f}" data-l="${b.l}" aria-label="(${b.l}) 빈칸 열기"><i>(${b.l})</i>${star(b)} <span class="ln"></span></button>`;
+}
+const ref = o => `<button class="xr" data-go="${o[0]}-${o[1]}-${o[3]}">${o[0]}회차 ${o[2]}번 (${o[3]}) <span class="en">${esc(o[4])}</span>` +
+  (o[5] && o[5].toLowerCase() !== o[4].toLowerCase() ? ` ← <span class="en">${esc(o[5])}</span>` : '') + '</button>';
+function cvbox(b) {
+  const c = b.cv; if (!c) return '';
+  let h = '<div class="cv"><span class="cvh">★ 다른 지문에도 정답으로 나온 낱말</span>';
+  if (c.fo.length) h += `<div><span class="cvk">같은 낱말 <span class="en">${esc(c.f)}</span></span> ${c.fo.map(ref).join(' · ')}</div>`;
+  if (c.co.length) h += `<div><span class="cvk">비슷한 말 · ${esc(c.c)}</span> ${c.co.map(ref).join(' · ')}</div>`;
+  return h + '</div>';
 }
 function cell(q, txt) {
   return esc(txt).replace(/\(([A-H])\)____/g, (m, l) => { const b = q.bl.find(x => x.l === l); return b ? blank(q, b) : m; });
@@ -181,15 +199,15 @@ function sent(q, n, en) {
 }
 function exp(q) {
   const li = q.bl.map(b => {
-    if (!ok(q, b)) return `<li class="hid" data-l="${b.l}"><span class="lab">(${b.l})</span> 가려 둠 — 표의 빈칸을 누르면 열려요</li>`;
+    if (!ok(q, b)) return `<li class="hid" data-l="${b.l}"><span class="lab">(${b.l})</span>${star(b)} 가려 둠 — 표의 빈칸을 누르면 열리고, 한 번 더 누르면 다시 가려져요</li>`;
     const same = b.rel.startsWith(SAME);
     const where = '본문 ' + b.at.map(circ).join(' ');
     const why = same
       ? `${where} <span class="en">${esc(b.b)}</span><span class="tag same">본문 단어 그대로</span>`
       : `${where} <span class="en">${esc(b.b)}</span> → <span class="en"><b>${esc(b.a)}</b></span><span class="tag">${esc(b.rel)}</span>`;
-    return `<li data-l="${b.l}" class="${st.focus === b.l ? 'f' : ''}"><span class="lab">(${b.l})</span><span class="ans en">${esc(b.a)}</span>` +
+    return `<li data-l="${b.l}" class="${st.focus === b.l ? 'f' : ''}"><span class="lab">(${b.l})</span>${star(b)}<span class="ans en">${esc(b.a)}</span>` +
       (b.alt && b.alt.length ? `<span class="alt">인정: <span class="en">${b.alt.map(esc).join(', ')}</span></span>` : '') +
-      `<div class="why">${why}</div>` + (q.x && q.x[b.l] ? `<div class="ex">${esc(q.x[b.l])}</div>` : '') + '</li>';
+      `<div class="why">${why}</div>` + cvbox(b) + (q.x && q.x[b.l] ? `<div class="ex">${esc(q.x[b.l])}</div>` : '') + '</li>';
   }).join('');
   return `<ul>${li}</ul><div class="miss"><b>감점 포인트</b> — 학생이 많이 쓸 틀린 답<br><span>${esc(q.miss)}</span></div>`;
 }
@@ -211,7 +229,7 @@ function render() {
     `<div class="guide">※ 각 글의 내용을 표로 정리하고자 한다. 빈칸에 들어갈 말을 본문에서 찾아 쓰시오. (빈칸당 한 단어, 필요하면 어형을 바꿀 것)</div>` +
     `<div class="grid"><section class="box psgbox"><h2>본문</h2><div class="psg en">` +
     p.s.map(([n, en, kr]) => `<p><span class="n">${circ(n)}</span>${sent(q, n, en)}${st.kr ? `<span class="kr">${esc(kr)}</span>` : ''}</p>`).join('') +
-    `</div></section><div class="right"><section class="box"><h2>표</h2><div class="scroll">${table(q)}</div></section>` +
+    `</div></section><div class="right"><section class="box"><h2>표${q.bl.some(b => b.cv) ? '<span class="lg"><span class="st">★</span> 다른 지문에도 정답으로 나온 낱말</span>' : ''}</h2><div class="scroll">${table(q)}</div></section>` +
     `<section class="box exp"><h2>정답 · 해설</h2>${exp(q)}</section></div></div>` +
     `<div class="pn"><button id="prev">← 이전 지문</button><button id="next">다음 지문 →</button></div>`;
   $('#quick').innerHTML = `<h2>${st.r}회차 빠른 정답</h2>` + (st.show
@@ -224,11 +242,20 @@ function go(d) {
   const its = Q.filter(x => x.r === st.r), i = its.findIndex(x => x.k === st.k), j = Math.min(its.length - 1, Math.max(0, i + d));
   if (j !== i) { st.k = its[j].k; st.focus = null; render(); window.scrollTo({top: 0}); }
 }
-function focusL(l) {
+function focusL(l, tbl) {
   const q = cur(), b = q.bl.find(x => x.l === l); if (!b) return;
-  if (!ok(q, b)) { st.open[q.r + '-' + q.k + '-' + l] = true; st.focus = l; }
+  const key = q.r + '-' + q.k + '-' + l;
+  if (!ok(q, b)) { st.open[key] = true; st.focus = l; }
+  else if (tbl && !st.show) { delete st.open[key]; if (st.focus === l) st.focus = null; }   // 가리기 상태: 연 빈칸을 다시 누르면 다시 가림
   else st.focus = st.focus === l ? null : l;
   render();
+}
+function jump(go) {   // 해설의 다른 지문 번호 → 그 문항·빈칸으로
+  const [r, k, l] = go.split('-');
+  if (!Q.some(x => x.r === +r && x.k === k)) return;
+  st.r = +r; st.k = k; st.focus = l;
+  if (!st.show) st.open[r + '-' + k + '-' + l] = true;
+  render(); window.scrollTo({top: 0, behavior: 'smooth'});
 }
 function openNext() {
   const q = cur(), b = q.bl.find(x => !ok(q, x)); if (b) focusL(b.l);
@@ -240,21 +267,22 @@ function fromHash() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button,mark.ev,.exp li,.qrow'); if (!t) return;
   if (t.matches('#rounds button')) { st.r = +t.dataset.r; st.focus = null; render(); }
-  else if (t.matches('#mode button')) { st.show = t.dataset.m === '1'; st.focus = null; save(); render(); }
+  else if (t.matches('#mode button')) { st.show = t.dataset.m === '1'; if (!st.show) st.open = {}; st.focus = null; save(); render(); }
   else if (t.id === 'kr') { st.kr = !st.kr; save(); render(); }
   else if (t.id === 'fsm' || t.id === 'fsp') { st.fs = Math.round(Math.min(1.6, Math.max(0.8, st.fs + (t.id === 'fsp' ? 0.1 : -0.1))) * 10) / 10; save(); render(); }
   else if (t.matches('#chips button') || t.matches('.qrow')) { st.k = t.dataset.k; st.focus = null; render(); if (t.matches('.qrow')) window.scrollTo({top: 0, behavior: 'smooth'}); }
   else if (t.id === 'done') { const key = st.r + '-' + st.k; st.done[key] = !st.done[key]; save(); render(); }
   else if (t.id === 'prev') go(-1);
   else if (t.id === 'next') go(1);
-  else if (t.dataset.l) focusL(t.dataset.l);
+  else if (t.matches('.xr')) jump(t.dataset.go);
+  else if (t.dataset.l) focusL(t.dataset.l, t.matches('.bk'));
 });
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !Q.length) return;
   if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
   else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
   else if (e.key === ' ' && !st.show) { openNext(); e.preventDefault(); }
-  else if (e.key === 'h' || e.key === 'H') { st.show = !st.show; st.focus = null; save(); render(); }
+  else if (e.key === 'h' || e.key === 'H') { st.show = !st.show; if (!st.show) st.open = {}; st.focus = null; save(); render(); }
   else if (e.key === 'k' || e.key === 'K') { st.kr = !st.kr; save(); render(); }
 });
 addEventListener('hashchange', () => { fromHash(); render(); });
