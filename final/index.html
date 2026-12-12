@@ -27,7 +27,9 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .top .rl{appearance:none;-webkit-appearance:none;border:1px solid #c9d3e6;background:#fff;color:var(--cob);border-radius:8px;padding:2px 10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer}
 .top .rl:disabled{opacity:.5;cursor:default}
 .top a.pop{font-size:12.5px;color:var(--cob);text-decoration:none;border:1px solid #c9d3e6;border-radius:8px;padding:3px 9px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:3fr 4fr;gap:10px;max-width:1400px;margin:8px auto 0}
+.tabs{display:grid;grid-template-columns:3fr 4fr 2fr;gap:10px;max-width:1400px;margin:8px auto 0}
+.card .at{font-size:12px;color:var(--ink);font-weight:700}
+@media(max-width:620px){.card.cA .ln{display:none}}
 .gl{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 3px 2px;letter-spacing:.2px}
 .pair{display:grid;grid-template-columns:repeat(var(--nc,2),minmax(0,1fr));gap:6px}
 .card .k{font-weight:700;color:var(--sub);font-size:11.5px;margin-right:1px}
@@ -83,10 +85,13 @@ main iframe.on{display:block}
     { id: 'theme2', g: 'g2', nm: '주제', kind: 'theme' },
     { id: 'gram2', g: 'g2', nm: '문법', kind: 'gram' },
     { id: 'table2', g: 'g2', nm: '표 완성', kind: 'table' },    // 12-12 반드시 다시 볼 문제 「필수」(학생 화면에 보임)
-    { id: 'pf2', g: 'g2', nm: 'Pre-Final', kind: 'pf' }
+    { id: 'pf2', g: 'g2', nm: 'Pre-Final', kind: 'pf' },
+    { id: 'an1', g: 'g1', grp: 'an', nm: '고1 학생 분석', kind: 'an' },   // 12-12 분석 탭을 학생 모두에 대해(보기만)
+    { id: 'an2', g: 'g2', grp: 'an', nm: '고2 학생 분석', kind: 'an' }
   ];
   var FINAL = { theme: 1, gram: 1 };
-  var GN = { g1: '고1', g2: '고2' };
+  var GN = { g1: '고1', g2: '고2', an: '분석' };
+  function fname(p) { return p.kind === 'an' ? p.nm : GN[p.g] + ' ' + p.nm + (FINAL[p.kind] ? ' Final' : ''); }
   var LS = 'allcare-final-dash-tab';
   var S = {}, cur = '', lastSync = '';
   PAGES.forEach(function (p) { S[p.id] = { n: null, ns: 0, nu: 0, at: '', st: '', msg: '', live: false }; });
@@ -101,12 +106,12 @@ main iframe.on{display:block}
   }
 
   function build() {
-    $('#tabs').innerHTML = ['g1', 'g2'].map(function (g) {
-      var ps = PAGES.filter(function (p) { return p.g === g; });
+    $('#tabs').innerHTML = ['g1', 'g2', 'an'].map(function (g) {
+      var ps = PAGES.filter(function (p) { return (p.grp || p.g) === g; });
       return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair" style="--nc:' + ps.length + '">' + ps.map(function (p) {
-        return '<button class="card" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[g] ? '' : ' disabled') + '>' +
+        return '<button class="card' + (p.kind === 'an' ? ' cA' : '') + '" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[p.g] ? '' : ' disabled') + '>' +
           '<span class="nm">' + p.nm + (FINAL[p.kind] ? '<span class="w"> Final</span>' : '') + '</span>' +
-          '<span class="ln" id="ln-' + p.id + '">' + (K[g] ? '불러오는 중…' : '원장키 없음') + '</span></button>';
+          '<span class="ln" id="ln-' + p.id + '">' + (K[p.g] ? (p.kind === 'an' ? '누르면 계산해요' : '불러오는 중…') : '원장키 없음') + '</span></button>';
       }).join('') + '</div></div>';
     }).join('');
     $('#tabs').addEventListener('click', function (e) {
@@ -118,6 +123,7 @@ main iframe.on{display:block}
   function paint(id) {
     var s = S[id], p = pg(id), el = document.getElementById('ln-' + id);
     if (!el || !K[p.g]) return;
+    if (p.kind === 'an') { put(el, s.txt ? '<span class="at">' + esc(s.txt) + '</span>' : '<span class="st">누르면 계산해요</span>'); return; }
     if (s.n == null) { put(el, s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 연결 안 됨') + '</span>' : '불러오는 중…'); return; }
     var det = p.kind === 'gram' && s.n ? '<span class="det">문장 ' + s.ns + ' · 문법 ' + s.nu + '</span>' : '';
     var w = when(s.at);
@@ -136,7 +142,7 @@ main iframe.on{display:block}
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === id)); });
     var f = document.getElementById('f-' + id);
     var url = '../' + id + '/?t=' + encodeURIComponent(K[p.g]);
-    var fn = GN[p.g] + ' ' + p.nm + (FINAL[p.kind] ? ' Final' : '');
+    var fn = fname(p);
     if (!f) {
       f = document.createElement('iframe');
       f.id = 'f-' + id; f.title = fn + ' 원장 화면';
@@ -148,7 +154,7 @@ main iframe.on{display:block}
     $('#msg').hidden = true;
     var pop = $('#pop'); pop.href = url; pop.hidden = false;
     document.title = fn + ' · 원장 대시보드';
-    $('#curnm').textContent = GN[p.g] + ' ' + p.nm + ' ▾';
+    $('#curnm').textContent = fn + ' ▾';
     var y0 = 0; try { y0 = f.contentWindow.scrollY || 0; } catch (e) {}
     setMini(y0 > 60);
     try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (e) {}
@@ -174,7 +180,7 @@ main iframe.on{display:block}
     d.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('#tbar a[href^="../"]') : null;
       if (!a) return;
-      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12]|table2|pf[12])\//);
+      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12]|table2|pf[12]|an[12])\//);
       if (m) { e.preventDefault(); e.stopPropagation(); select(m[1]); }
     }, true);
     read(id);
@@ -214,6 +220,7 @@ main iframe.on{display:block}
     if (!f) return;
     var bar = null; try { bar = f.contentDocument && f.contentDocument.getElementById('tbar'); } catch (e) {}
     var tst = bar && bar.querySelector('.tst'), tn = bar && bar.querySelector('.tn');
+    if (pg(id).kind === 'an') { var tx = tn ? (tn.textContent || '').trim() : ''; if (tx && tx !== s.txt) { s.txt = tx; paint(id); } return; }
     if (!tst || !tn) { s.live = false; return; }
     var t = tst.textContent || '';
     if (/불러오는 중|연결하지 못/.test(t)) { s.live = false; return; }
@@ -241,7 +248,7 @@ main iframe.on{display:block}
       .then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
   }
   function pollOne(id) {
-    var p = pg(id); if (!K[p.g]) return Promise.resolve();
+    var p = pg(id); if (!K[p.g] || p.kind === 'an') { paint(id); return Promise.resolve(); }
     return api(p.g, 'apiMustGet', [id]).then(function (r) {
       var o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {}
       var ck = o && Array.isArray(o.ck) ? o.ck : [], s = S[id];

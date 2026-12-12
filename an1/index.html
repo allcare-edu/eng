@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<title>학생 분석 · 원장</title>
+<style>
+/* 학생 분석 원장 화면 (2026-12-12) — 학습현황 앱 「분석」 탭과 같은 계산을 학생 모두에 대해: 학생 × 지문 · 학생 × 유형 표, 전체 통계, 학생별 자세히. Final 원장 대시보드 안에서 엶 */
+:root{--ink:#1d2433;--ink2:#3c4656;--sub:#5b6474;--line:#dfe3ea;--bg:#fff;--red:#C62828;--navy:#1F3864;--ok:#1B7F3B;--mid:#B45309;--few:#98a2b3;
+  --okb:#e5f3e9;--midb:#fcefdf;--badb:#fbe5e5;--kr:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--kr)}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent}
+.tbar{border-bottom:2px solid var(--red);background:var(--bg);position:sticky;top:0;z-index:6}
+.tbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:1180px;margin:0 auto;padding:6px 14px;font-size:13px}
+.tbar .tt{color:var(--red);font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800;color:var(--ink2)}
+.tbar .tst.err{color:var(--red)}
+.tbar .tn b{color:var(--navy)}
+.tbar .sp{flex:1}
+.tbar button.tb{color:var(--red);font-weight:800;border:1.5px solid var(--red);border-radius:999px;padding:3px 10px;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:8px 14px 48px}
+h1{font-size:19px;margin:6px 0 2px;font-weight:800;color:var(--navy)}
+.lead{color:var(--sub);font-size:12.5px;margin:0 0 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;color:var(--navy);font-weight:700;padding:4px 12px;min-height:34px}
+.seg button+button{border-left:1.5px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+h2{font-size:15.5px;margin:20px 0 6px;color:var(--navy);font-weight:800}
+h2 small{font-weight:600;color:var(--sub);font-size:12px;margin-left:6px}
+.ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0}
+.k{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px}
+.k span{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.k b{font-size:22px}
+.k small{display:block;font-size:12px;color:var(--sub)}
+.k .lst{font-size:13.5px;line-height:1.55;margin-top:2px}
+.good{color:var(--ok)}.mid{color:var(--mid)}.bad{color:var(--red)}.few{color:var(--few)}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px}
+table.hm{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
+.hm th,.hm td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px 5px;text-align:center;white-space:nowrap}
+.hm thead th{font-weight:800;color:var(--navy);background:var(--bg);position:sticky;top:0}
+.hm th.nm,.hm td.nm{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;min-width:118px}
+.hm thead th.nm{z-index:2}
+.hm td.nm button{border:0;padding:0;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.hm td.nm small{color:var(--sub);font-size:11px;margin-left:3px}
+.hm td.nm b{float:right;margin-left:8px}
+.hm tr.all td{font-weight:800;border-bottom:2px solid var(--navy)}
+.hm td.c{min-width:38px;font-variant-numeric:tabular-nums}
+.hm td.c.good{background:var(--okb)}.hm td.c.mid{background:var(--midb)}.hm td.c.bad{background:var(--badb);font-weight:800}
+.hm td.c.few{color:var(--few)}
+.hm td.c.none{color:var(--line)}
+.leg{font-size:12px;color:var(--sub);margin:6px 2px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}
+.rows .r{border-top:1px solid var(--line);padding:8px 2px}
+.rows .r:first-child{border-top:0}
+.rh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ro{font-weight:800;color:var(--navy);min-width:24px}
+.rn{flex:1;font-size:13.5px}
+.rp{font-size:16px;font-weight:800}
+.bar{position:relative;height:8px;border:1.3px solid var(--line);border-radius:99px;margin:5px 0 3px;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.bar.good i{background:var(--ok)}.bar.mid i{background:var(--mid)}.bar.bad i{background:var(--red)}.bar.few i{background:var(--few)}
+.bar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px)}
+.rt{font-size:12.5px;color:var(--sub)}
+.rw{font-size:12.5px;margin-top:3px;color:var(--ink2)}
+.tg{display:inline-block;border:1.2px solid var(--line);border-radius:5px;padding:0 6px;margin:2px 4px 0 0;font-size:12px;color:var(--ink2)}
+.ok{font-size:13px;color:var(--ok);margin-top:8px}
+.note{font-size:12.5px;color:var(--sub);margin-top:6px}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.schips button{border:1.5px solid var(--line);border-radius:8px;padding:3px 9px;text-align:left;line-height:1.3}
+.schips button b{font-size:13.5px}
+.schips button small{display:block;font-size:11.5px}
+.schips button.cur{border:2.5px solid var(--navy);padding:2px 8px}
+.schips .gl{flex-basis:100%;font-size:12px;font-weight:800;color:var(--sub);margin-top:4px}
+.empty{color:var(--sub);padding:16px 4px}
+.err{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.wrap{padding:6px 10px 40px}}
+</style></head><body>
+<div class="tbar" id="tbar"></div>
+<div class="wrap">
+  <h1 id="ttl">학생 분석</h1>
+  <p class="lead" id="lead">학습현황 앱 「분석」 탭과 같은 계산이에요 — 학생이 오답 입력에 저장한 마지막 결과로, 정답률 = 맞힌 개수 ÷ 입력한 개수.</p>
+  <div id="ctl"></div>
+  <div id="main"><div class="empty">불러오는 중…</div></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var KEY = (Q.get('t') || '').trim();
+  var G = /\/an2(\/|$)/.test(location.pathname) ? 2 : 1;
+  var SRV = {
+    g1s: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec',
+    hwa: 'https://script.google.com/macros/s/AKfycbxZP1QbI3atLy_cS3SR8P2t1EhKlTO42ccJrDsOvZTXahAr04OOr9RmFTGvNwrAJffWxw/exec',
+    wol: 'https://script.google.com/macros/s/AKfycbwq4uCQD1Fvm1h2IumOB8_HJ4jkmZYfhidkMbBH5S4R_ZJVcyoLqXVWwV-M_v9_CmUk0Q/exec',
+    g2s: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'
+  };
+  var CLS = G === 1 ? [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']] : [['g2s', '수능']];
+  var SHORT = { STEP1: 'STEP1', STEP2: 'STEP2', STEP3: '실전', STEP4: 'STEP4', '지문세트': '세트', '지문세트2': '세트2', '표완성': '표완성', '어법변형': '어법변형', PreFinal: 'Pre-Final', PF: 'Pre-Final' };
+  var LS = 'allcare-an-dash-' + G;
+  var D = {}, AT = '', LAST = 0, CF = 'all', VIEW = 'all', SEL = '';
+  var TYPES = [], PASS = [], PID = {}, PNAME = {}, PORD = {}, SETS = [];
+  try { var o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.v) VIEW = o.v; if (o.c) CF = o.c; if (o.s) SEL = o.s; } catch (e) {}
+  if (G === 2) CF = 'all';
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ v: VIEW, c: CF, s: SEL })); } catch (e) {} }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function api(cid, fn, args) {
+    return fetch(SRV[cid], { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
+  }
+  document.title = '고' + G + ' 학생 분석 · 원장';
+  $('#ttl').textContent = '고' + G + ' 학생 분석 — 학생별 약한 지문·유형과 전체 통계';
+
+  // ── 계산 (학생 앱 분석 탭 AN_JS와 같은 규칙) ──
+  function kind(s, bl) { return bl.items ? 'syn' : (s.by === '지문' && !s.TT ? 'voc' : 'q'); }
+  function items(s, bl) {
+    var out = [];
+    for (var id = bl.from; id <= bl.to; id++) {
+      var p = s.by === '지문' ? (bl.pid || '') : (s.P && s.P[id - 1] !== undefined ? (PID[s.P[id - 1]] || s.P[id - 1]) : '');
+      var t = s.TT && s.TT[id - 1] !== undefined ? (TYPES[+s.TT[id - 1]] || '') : '';
+      out.push({ n: id - bl.base, p: p, t: t });
+    }
+    return out;
+  }
+  function nw() { return { a: 0, w: 0, x: [] }; }
+  function tag(s, bl, it) { return (SHORT[s.key] || s.sname) + ' ' + (s.by === '지문' || s.blocks.length < 2 ? '' : bl.short + ' ') + it.n + '번 · ' + it.t; }
+  function calc(src) {
+    var P = {}, Y = {}, tot = nw();
+    SETS.forEach(function (s) {
+      if (s.mode === 'check') return;
+      s.blocks.forEach(function (bl, bi) {
+        if (kind(s, bl) !== 'q') return;
+        var r = src(s, bi); if (!r || !r.n) return;
+        items(s, bl).forEach(function (it) {
+          var w = r.w[it.n] || 0, a = r.n;
+          tot.a += a; tot.w += w;
+          if (it.p) { var c = P[it.p] = P[it.p] || nw(); c.a += a; c.w += w; if (w && r.me) c.x.push(tag(s, bl, it)); }
+          if (it.t) { var y = Y[it.t] = Y[it.t] || nw(); y.a += a; y.w += w; if (w && r.me && it.p && y.x.indexOf(it.p) < 0) y.x.push(it.p); }
+        });
+      });
+    });
+    return { P: P, Y: Y, tot: tot };
+  }
+  function pct(c) { return c && c.a ? Math.round(100 * (c.a - c.w) / c.a) : null; }
+  function lv(c) { if (!c || !c.a) return 'none'; var p = pct(c); return c.a < 3 ? 'few' : p >= 80 ? 'good' : p >= 60 ? 'mid' : 'bad'; }
+  function srt(L) {
+    return L.sort(function (A, Z) {
+      var fa = A.c.a < 3, fz = Z.c.a < 3;
+      if (fa !== fz) return fa ? 1 : -1;
+      return (pct(A.c) - pct(Z.c)) || (Z.c.w - A.c.w) || (A.k < Z.k ? -1 : 1);
+    });
+  }
+  function pord(L) { return L.slice().sort(function (a, b) { return (a in PORD ? PORD[a] : 999) - (b in PORD ? PORD[b] : 999); }); }
+  function pname(id) { var p = PASS.filter(function (x) { return x.id === id; })[0]; return p ? String(p.desc || '').split(' · ').slice(0, 2).join(' · ') : ''; }
+
+  // ── 반 서버 자료 합치기 ──
+  function merge() {
+    TYPES = []; PASS = []; SETS = [];
+    CLS.forEach(function (c) {
+      var d = D[c[0]]; if (!d || d.err) return;
+      if (!TYPES.length) TYPES = d.types || [];
+      if (!PASS.length) PASS = (d.passages || []).map(function (p) { return { id: p[0], short: p[1], desc: p[2] }; });
+      (d.sets || []).forEach(function (s) {
+        var i = -1; SETS.forEach(function (x, k) { if (x.key === s.key) i = k; });
+        if (i >= 0 && SETS[i].blocks.length >= s.blocks.length) return;
+        var t = JSON.parse(JSON.stringify(s)); t.P = t.p ? t.p.split(',') : null; t.TT = t.t ? t.t.split(',') : null;
+        if (i >= 0) SETS[i] = t; else SETS.push(t);
+      });
+    });
+    PID = {}; PNAME = {}; PORD = {};
+    PASS.forEach(function (p, i) { PID[p.id] = p.id; PID[p.short] = p.id; PNAME[p.id] = p.short || p.id; PORD[p.id] = i; });
+  }
+  function scopeStudents() {
+    var out = [];
+    CLS.forEach(function (c) {
+      if (CF !== 'all' && CF !== c[0]) return;
+      var d = D[c[0]]; if (!d || d.err) return;
+      var rec = {};
+      (d.recs || []).forEach(function (r) { (rec[r.code] = rec[r.code] || {})[r.key + '|' + r.bi] = r.nums || []; });
+      (d.students || []).forEach(function (s) { out.push({ id: c[0] + ':' + s.code, name: s.name, cls: c[1], rec: rec[s.code] || {} }); });
+    });
+    out.forEach(function (st) {
+      st.cal = calc(function (s, bi) { var nums = st.rec[s.key + '|' + bi]; if (!nums) return null; var w = {}; nums.forEach(function (x) { w[x] = 1; }); return { n: 1, w: w, me: 1 }; });
+    });
+    return out;
+  }
+  function aggOf(list) {
+    var A = {};
+    list.forEach(function (st) {
+      Object.keys(st.rec).forEach(function (k) {
+        var nums = st.rec[k], o = A[k] = A[k] || { n: 0, w: {} };
+        o.n++; nums.forEach(function (x) { o.w[x] = (o.w[x] || 0) + 1; });
+      });
+    });
+    return calc(function (s, bi) { var r = A[s.key + '|' + bi]; return r ? { n: r.n, w: r.w } : null; });
+  }
+  function nmTag(st) { return esc(st.name) + (G === 1 && CF === 'all' ? '<small>' + esc(st.cls) + '</small>' : ''); }
+  function avgName() { return G === 1 && CF === 'all' ? '고1 전체 평균' : '반 평균'; }
+
+  // ── 빨간 줄 (대시보드가 .tn 글자를 위 칸에 보여 줌) ──
+  var BAR = { st: '불러오는 중…', err: false, tn: '' };
+  function bar() {
+    var html = '<div class="in"><b class="tt">원장 · 학생 분석</b><span class="tst' + (BAR.err ? ' err' : '') + '">' + esc(BAR.st) + '</span>' +
+      (BAR.tn ? '<span class="tn">' + BAR.tn + '</span>' : '') + '<span class="sp"></span><button class="tb" type="button" data-rl="1">↻ 학생 입력 다시 읽기</button></div>';
+    var el = $('#tbar'); if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+  }
+  function load() {
+    LAST = Date.now(); BAR.st = '학생 입력 불러오는 중…'; BAR.err = false; bar();
+    return Promise.all(CLS.map(function (c) {
+      return api(c[0], 'apiAnAll', [KEY]).then(function (r) { D[c[0]] = r || {}; }, function (e) { D[c[0]] = { err: String((e && e.message) || e) }; });
+    })).then(function () {
+      var d = new Date(); AT = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      merge(); render();
+    });
+  }
+
+  function heat(rows, cols, colLab, colTitle, getC, allC) {
+    var h = '<div class="scroll"><table class="hm"><thead><tr><th class="nm">학생 · 정답률</th>' +
+      cols.map(function (c) { return '<th title="' + esc(colTitle(c)) + '">' + esc(colLab(c)) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var cell = function (c) {
+      if (!c || !c.a) return '<td class="c none">·</td>';
+      return '<td class="c ' + lv(c) + '" title="' + c.a + '개 중 ' + c.w + '개 틀림">' + pct(c) + '</td>';
+    };
+    h += '<tr class="all"><td class="nm">' + (G === 1 && CF === 'all' ? '고1 전체' : '반 전체') + ' <b class="' + lv(allC.tot) + '">' + (pct(allC.tot) == null ? '—' : pct(allC.tot) + '%') + '</b></td>' + cols.map(function (k) { return cell(getC(allC, k)); }).join('') + '</tr>';
+    rows.forEach(function (st) {
+      h += '<tr><td class="nm"><button type="button" data-st="' + esc(st.id) + '">' + nmTag(st) + '</button> <b class="' + lv(st.cal.tot) + '">' + pct(st.cal.tot) + '%</b></td>' +
+        cols.map(function (k) { return cell(getC(st.cal, k)); }).join('') + '</tr>';
+    });
+    return h + '</tbody></table></div><div class="leg">칸 숫자 = 정답률(%) · 눌러 두면 입력 개수가 보여요<i style="background:var(--okb);border:1px solid var(--ok)"></i>80% 이상<i style="background:var(--midb);border:1px solid var(--mid)"></i>60~79%<i style="background:var(--badb);border:1px solid var(--red)"></i>60% 미만 · 회색 = 입력 3개 미만 · 「·」 = 입력 없음</div>';
+  }
+  function whoList(list, get) {
+    var L = list.map(function (st) { return { st: st, c: get(st.cal) }; }).filter(function (x) { return x.c && x.c.a && x.c.w; });
+    L.sort(function (a, b) { return (pct(a.c) - pct(b.c)) || (b.c.w - a.c.w); });
+    return L.length ? '<div class="rw">틀린 학생: ' + L.map(function (x) { return nmTag(x.st) + ' <b class="' + lv(x.c) + '">' + pct(x.c) + '%</b>'; }).join(' · ') + '</div>' : '';
+  }
+  function rowHtml(lab, nm, c, cc, extra) {
+    var q = pct(cc);
+    return '<div class="r"><div class="rh"><span class="ro">' + lab + '</span><span class="rn">' + nm + '</span><b class="rp ' + lv(c) + '">' + pct(c) + '%</b></div>' +
+      '<div class="bar ' + lv(c) + '"><i style="width:' + pct(c) + '%"></i>' + (q == null ? '' : '<em style="left:' + q + '%"></em>') + '</div>' +
+      '<div class="rt">' + c.a + '개 중 ' + c.w + '개 틀림' + (q == null ? '' : ' · ' + avgName() + ' ' + q + '%') + '</div>' + (extra || '') + '</div>';
+  }
+
+  function viewAll(list, agg) {
+    var withRec = list.filter(function (st) { return st.cal.tot.a; }), none = list.filter(function (st) { return !st.cal.tot.a; });
+    withRec.sort(function (a, b) { return (pct(a.cal.tot) - pct(b.cal.tot)) || (a.name < b.name ? -1 : 1); });
+    var wp = [], wy = [];
+    PASS.forEach(function (p) { var c = agg.P[p.id]; if (c && c.a >= 3 && c.w) wp.push({ k: p.id, c: c }); });
+    Object.keys(agg.Y).forEach(function (t) { var c = agg.Y[t]; if (c.a >= 3 && c.w) wy.push({ k: t, c: c }); });
+    srt(wp); srt(wy);
+    var h = '<div class="ks">' +
+      '<div class="k"><span>전체 정답률</span><b class="' + lv(agg.tot) + '">' + (pct(agg.tot) == null ? '—' : pct(agg.tot) + '%') + '</b><small>' + agg.tot.a + '개 중 ' + agg.tot.w + '개 틀림</small></div>' +
+      '<div class="k"><span>기록 있는 학생</span><b>' + withRec.length + '</b><small>재원 ' + list.length + '명' + (none.length ? ' · 기록 없음 ' + none.length + '명' : '') + '</small></div>' +
+      '<div class="k"><span>약한 지문</span><div class="lst">' + (wp.slice(0, 3).map(function (x) { return '<b class="' + lv(x.c) + '" style="font-size:14px">' + esc(PNAME[x.k]) + '</b> ' + pct(x.c) + '%'; }).join(' · ') || '없음') + '</div></div>' +
+      '<div class="k"><span>약한 유형</span><div class="lst">' + (wy.slice(0, 3).map(function (x) { return '<b class="' + lv(x.c) + '" style="font-size:14px">' + esc(x.k) + '</b> ' + pct(x.c) + '%'; }).join(' · ') || '없음') + '</div></div></div>';
+    if (!withRec.length) return h + '<div class="empty">아직 입력한 테스트 결과가 없어요.</div>';
+    var tcols = TYPES.filter(function (t) { return agg.Y[t] && agg.Y[t].a; });
+    h += '<h2>학생 × 지문<small>학생 이름을 누르면 그 학생 자세히</small></h2>' +
+      heat(withRec, PASS.map(function (p) { return p.id; }), function (k) { return PNAME[k]; }, function (k) { return PNAME[k] + ' ' + pname(k); }, function (cal, k) { return cal.P[k]; }, agg);
+    h += '<h2>학생 × 유형</h2>' + heat(withRec, tcols, function (t) { return t.replace('서술형(', '서(').replace('무관한 문장', '무관').replace('내용 일치', '내용일치'); }, function (t) { return t; }, function (cal, t) { return cal.Y[t]; }, agg);
+    if (none.length) h += '<div class="note">기록 없는 학생: ' + none.map(nmTag).join(' · ') + '</div>';
+    var pr = [], yr = [];
+    PASS.forEach(function (p) { var c = agg.P[p.id]; if (c && c.a) pr.push({ k: p.id, c: c }); });
+    Object.keys(agg.Y).forEach(function (t) { var c = agg.Y[t]; if (c.a) yr.push({ k: t, c: c }); });
+    srt(pr); srt(yr);
+    h += '<div class="two"><div><h2>① 지문별 — 낮은 지문부터</h2><div class="box rows">' +
+      (pr.map(function (R) { return rowHtml(esc(PNAME[R.k]), esc(pname(R.k)), R.c, null, whoList(withRec, function (cal) { return cal.P[R.k]; })); }).join('') || '<div class="empty">입력 없음</div>') + '</div></div>' +
+      '<div><h2>② 유형별 — 낮은 유형부터</h2><div class="box rows">' +
+      (yr.map(function (R) { return rowHtml('', '<b>' + esc(R.k) + '</b>', R.c, null, whoList(withRec, function (cal) { return cal.Y[R.k]; })); }).join('') || '<div class="empty">입력 없음</div>') + '</div></div></div>';
+    return h;
+  }
+
+  function viewStu(list, agg) {
+    if (!list.length) return '<div class="empty">학생이 없어요.</div>';
+    if (!list.some(function (s) { return s.id === SEL; })) { var f = list.filter(function (s) { return s.cal.tot.a; })[0] || list[0]; SEL = f.id; }
+    var h = '<div class="schips">', lastCls = '';
+    list.forEach(function (st) {
+      if (G === 1 && CF === 'all' && st.cls !== lastCls) { h += '<span class="gl">' + esc(st.cls) + '</span>'; lastCls = st.cls; }
+      var p = pct(st.cal.tot);
+      h += '<button type="button" data-st="' + esc(st.id) + '" class="' + (st.id === SEL ? 'cur' : '') + '"><b>' + esc(st.name) + '</b><small class="' + lv(st.cal.tot) + '">' + (p == null ? '기록 없음' : p + '%') + '</small></button>';
+    });
+    h += '</div>';
+    var st = list.filter(function (s) { return s.id === SEL; })[0], me = st.cal, T0 = me.tot;
+    h += '<h2>' + esc(st.name) + (G === 1 ? ' <small>' + esc(st.cls) + '</small>' : '') + '</h2>';
+    if (!T0.a) return h + '<div class="empty">아직 입력한 테스트 결과가 없어요.</div>';
+    var wp = [], wy = [];
+    PASS.forEach(function (p) { var c = me.P[p.id]; if (c && c.a >= 3 && c.w) wp.push({ k: p.id, c: c }); });
+    Object.keys(me.Y).forEach(function (t) { var c = me.Y[t]; if (c.a >= 3 && c.w) wy.push({ k: t, c: c }); });
+    srt(wp); srt(wy);
+    var q = pct(agg.tot);
+    h += '<div class="ks"><div class="k"><span>문제 정답률</span><b class="' + lv(T0) + '">' + pct(T0) + '%</b><small>' + T0.a + '개 중 ' + T0.w + '개 틀림' + (q == null ? '' : ' · ' + avgName() + ' ' + q + '%') + '</small></div>' +
+      '<div class="k"><span>약한 지문</span><div class="lst">' + (wp.slice(0, 3).map(function (x) { return '<b class="' + lv(x.c) + '" style="font-size:14px">' + esc(PNAME[x.k]) + '</b> ' + pct(x.c) + '%'; }).join(' · ') || (T0.w ? '아래 ①에서 확인' : '없음')) + '</div></div>' +
+      '<div class="k"><span>약한 유형</span><div class="lst">' + (wy.slice(0, 3).map(function (x) { return '<b class="' + lv(x.c) + '" style="font-size:14px">' + esc(x.k) + '</b> ' + pct(x.c) + '%'; }).join(' · ') || (T0.w ? '아래 ②에서 확인' : '없음')) + '</div></div></div>';
+    var rows = [], clean = [], miss = [];
+    PASS.forEach(function (p) { var c = me.P[p.id]; if (!c || !c.a) miss.push(p.id); else if (c.w) rows.push({ k: p.id, c: c }); else clean.push(p.id); });
+    srt(rows);
+    var ys = [], yc = [];
+    Object.keys(me.Y).forEach(function (t) { var c = me.Y[t]; if (c.w) ys.push({ k: t, c: c }); else yc.push(t); });
+    srt(ys);
+    yc.sort(function (a, b) { var i = TYPES.indexOf(a), j = TYPES.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    h += '<div class="two"><div><h2>① 지문별 — 낮은 지문부터</h2><div class="box rows">' +
+      (rows.map(function (R) { return rowHtml(esc(PNAME[R.k]), esc(pname(R.k)), R.c, agg.P[R.k], R.c.x.length ? '<div>' + R.c.x.map(function (t) { return '<span class="tg">' + esc(t) + '</span>'; }).join('') + '</div>' : ''); }).join('') || '<div class="empty">입력한 지문은 모두 다 맞았어요.</div>') +
+      (clean.length ? '<div class="ok">✓ 다 맞은 지문 ' + clean.length + '개: ' + clean.map(function (k) { return esc(PNAME[k]); }).join(' · ') + '</div>' : '') +
+      (miss.length && miss.length < PASS.length ? '<div class="note">아직 입력하지 않은 지문: ' + miss.map(function (k) { return esc(PNAME[k]); }).join(' · ') + '</div>' : '') + '</div></div>' +
+      '<div><h2>② 유형별 — 낮은 유형부터</h2><div class="box rows">' +
+      (ys.map(function (R) { return rowHtml('', '<b>' + esc(R.k) + '</b>', R.c, agg.Y[R.k], R.c.x.length ? '<div class="rw">틀린 지문: ' + pord(R.c.x).map(function (k) { return esc(PNAME[k]); }).join(' · ') + '</div>' : ''); }).join('') || '<div class="empty">입력한 유형은 모두 다 맞았어요.</div>') +
+      (yc.length ? '<div class="ok">✓ 다 맞은 유형: ' + yc.map(function (t) { return esc(t) + ' (' + me.Y[t].a + ')'; }).join(' · ') + '</div>' : '') + '</div></div></div>' +
+      '<div class="note">막대 위 검은 선 = ' + avgName() + ' · ( ) 안은 입력한 개수 · 회색은 3개 미만이라 참고만</div>';
+    return h;
+  }
+
+  function render() {
+    if (!KEY) { BAR.st = '⚠ 원장 주소로 열어 주세요'; BAR.err = true; bar(); $('#main').innerHTML = '<div class="empty">Final 원장 대시보드(원장 주소)로 열어 주세요. 주소에 원장키가 있어야 학생 기록을 볼 수 있어요.</div>'; return; }
+    var errs = CLS.filter(function (c) { return D[c[0]] && D[c[0]].err; });
+    if (errs.length === CLS.length) {
+      var kb = errs.some(function (c) { return D[c[0]].err.indexOf('키') >= 0; });
+      BAR.st = kb ? '⚠ 원장 키가 맞지 않아요' : '⚠ 서버에 연결하지 못했어요'; BAR.err = true; BAR.tn = ''; bar();
+      $('#ctl').innerHTML = ''; $('#main').innerHTML = '<div class="empty err">' + esc(BAR.st) + (kb ? ' — Final 원장 대시보드(원장 주소)로 다시 열어 주세요.' : ' — ↻를 눌러 다시 읽어 주세요.') + '</div>';
+      return;
+    }
+    var list = scopeStudents(), agg = aggOf(list), withN = list.filter(function (s) { return s.cal.tot.a; }).length;
+    BAR.st = '학생 입력 ' + AT + ' 기준'; BAR.err = false;
+    BAR.tn = '기록 <b>' + withN + '</b>명 · 정답률 <b>' + (pct(agg.tot) == null ? '—' : pct(agg.tot) + '%') + '</b>';
+    bar();
+    var names = SETS.map(function (s) { return s.sname || s.label; });
+    $('#lead').textContent = '학습현황 앱 「분석」 탭과 같은 계산이에요 — 학생이 오답 입력에 저장한 마지막 결과로, 정답률 = 맞힌 개수 ÷ 입력한 개수. 들어간 교재: ' + names.join(' · ') + '.';
+    var c = '<div class="ctl">';
+    if (G === 1) c += '<div class="seg" aria-label="반">' + [['all', '고1 전체']].concat(CLS).map(function (x) { return '<button type="button" data-c="' + x[0] + '" aria-pressed="' + (CF === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    c += '<div class="seg" aria-label="보기">' + [['all', '전체 통계'], ['stu', '학생별']].map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    if (errs.length) c += '<div class="note err">⚠ ' + errs.map(function (x) { return esc(x[1]) + ' 반 자료를 못 읽었어요'; }).join(' · ') + '</div>';
+    $('#ctl').innerHTML = c;
+    $('#main').innerHTML = VIEW === 'stu' ? viewStu(list, agg) : viewAll(list, agg);
+    keep();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.dataset.st) { SEL = t.dataset.st; VIEW = 'stu'; render(); window.scrollTo({ top: 0 }); }
+    else if (t.dataset.v) { VIEW = t.dataset.v; render(); }
+    else if (t.dataset.c) { CF = t.dataset.c; render(); }
+    else if (t.dataset.rl) load();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && KEY && AT && Date.now() - LAST > 120000) load(); });
+  bar();
+  if (!KEY) render(); else load();
+})();
+</script>
+</body></html>
