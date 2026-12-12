@@ -89,6 +89,20 @@ table.t thead th{text-align:center;border-bottom:3px solid var(--ink)}
 .cv .cvk{font-weight:800;color:var(--rc);margin-right:4px}
 .xr{border:0;background:transparent;padding:0 1px;text-align:left;text-decoration:underline;text-decoration-color:var(--star);text-decoration-thickness:2px;text-underline-offset:3px}
 .xr .en{font-weight:700}
+.tbar{border-bottom:2px solid #C62828;background:var(--bg);position:sticky;top:0;z-index:5}
+.tbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:1560px;margin:0 auto;padding:6px max(4vw,16px);font-size:13px}
+.tbar .tt{color:#C62828;font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800}
+.tbar .tst.ok{color:#1B7F3B}
+.tbar .tst.err{color:#C62828}
+.tbar .tn b{color:#C62828}
+.tbar .sp{flex:1}
+.tbar a{color:var(--ink);font-weight:800;text-decoration:none;border:1.5px solid var(--rule);border-radius:999px;padding:3px 10px}
+.mk{border:2px solid var(--red);color:var(--red);border-radius:999px;padding:1px 10px;font-weight:800;font-size:.8em;background:transparent;margin-left:8px;white-space:nowrap}
+.mk[aria-pressed=true]{background:var(--red);color:var(--bg)}
+.mkb{display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:4px;font-weight:800;font-size:.8em;padding:0 6px;margin-left:6px;white-space:nowrap}
+.bk .mks{font:800 .62em "Nanum Gothic",sans-serif;color:var(--red);margin-left:3px;vertical-align:super}
+.chips button .mc{position:absolute;top:-8px;left:-6px;min-width:16px;font:800 10.5px/15px "Nanum Gothic",sans-serif;color:var(--red);background:var(--bg);border:1.5px solid var(--red);border-radius:999px;padding:0 3px}
 .exp .hid{color:var(--mut)}
 .exp .ex{margin-top:5px;font-size:.93em;line-height:1.65}
 .tk{display:block;font:400 .74em/1.4 "Nanum Gothic",sans-serif;color:var(--mut);margin-top:3px;letter-spacing:0}
@@ -117,6 +131,7 @@ footer{color:var(--mut);font-size:.85em;padding-block:6px 28px}
 </head>
 <body>
 
+<div class="tbar" id="tbar" hidden></div>
 <header class="wrap">
   <div class="top">
     <h1>서술형 표 완성 해설</h1>
@@ -130,7 +145,7 @@ footer{color:var(--mut);font-size:.85em;padding-block:6px 28px}
 
 <main class="wrap" id="main"><div id="msg">표 완성 52문항을 불러오는 중…</div></main>
 <section class="wrap quick" id="quick"></section>
-<footer class="wrap">빈칸이나 해설 줄을 누르면 본문의 근거 낱말이 빨간 테두리로 바뀌어요. 「가리기」를 누르면 정답이 가려지고, 빈칸을 하나씩 눌러 열면서 풀어 볼 수 있어요. 연 빈칸을 한 번 더 누르면 다시 가려지고, 「가리기」를 다시 누르면 전부 가려져요. ★는 다른 지문 표에도 정답으로 나온 낱말이에요. 해설에서 그 문항 번호를 누르면 바로 가요. 키보드: ← → 지문 이동 · H 정답 보이기/가리기 · Space 빈칸 하나씩 열기 · K 해석. 올케어에듀학원</footer>
+<footer class="wrap">빈칸이나 해설 줄을 누르면 본문의 근거 낱말이 빨간 테두리로 바뀌어요. 「가리기」를 누르면 정답이 가려지고, 빈칸을 하나씩 눌러 열면서 풀어 볼 수 있어요. 연 빈칸을 한 번 더 누르면 다시 가려지고, 「가리기」를 다시 누르면 전부 가려져요. ★는 다른 지문 표에도 정답으로 나온 낱말이에요. 해설에서 그 문항 번호를 누르면 바로 가요. 빨간 「필수」는 선생님이 꼭 다시 보라고 고른 문제·빈칸이에요. 키보드: ← → 지문 이동 · H 정답 보이기/가리기 · Space 빈칸 하나씩 열기 · K 해석. 올케어에듀학원</footer>
 
 <script>
 {
@@ -146,13 +161,56 @@ const cur = () => Q.find(q => q.r === st.r && q.k === st.k) || Q.find(q => q.r =
 const ok = (q, b) => st.show || st.open[q.r + '-' + q.k + '-' + b.l];
 const rxq = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SAME = '본문 단어 그대로';
+// ── 원장 필수 체크 (12-12 「고2 표완성도 원장 대시보드에 넣어줘 — 반드시 한번 더 봐야 되는 문제에 체크」) ──
+// 학생 화면(깃허브 table2)에서만 고2 서버 주소가 들어감(mk_student.py). 비어 있으면 필수 기능 꺼짐(아티팩트).
+// 원장 주소(?t=원장키, Final 원장 대시보드 안)에서 고르면 서버 MUST_table2 에 저장 → 학생 화면은 열 때 · 1분마다 읽어 「필수」 표시
+const MUST_SRV = 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec';
+const TKEY = (new URLSearchParams(location.search).get('t') || '').trim();
+const TMODE = !!(MUST_SRV && TKEY);
+let MUST = new Set();
+const MS = {state: 'load', at: '', busy: false, t: 0, err: 0};
+const mapi = (fn, args) => fetch(MUST_SRV, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json()).then(j => { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
+function mustLoad() {
+  if (!MUST_SRV) return;
+  mapi('apiMustGet', ['table2']).then(r => {
+    let o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {}
+    if (!MS.t && !MS.busy) MUST = new Set(o && Array.isArray(o.ck) ? o.ck : []);
+    MS.at = (r && r.at) || ''; if (MS.state === 'load') MS.state = 'ok';
+    if (Q.length) render(); mustBar();
+  }).catch(() => { MS.err = 1; mustBar(); if (TMODE) setTimeout(mustLoad, 6000); });
+}
+function mustToggle(id) {
+  if (!TMODE || MS.state === 'key' || MS.state === 'load') return;
+  if (MUST.has(id)) MUST.delete(id); else MUST.add(id);
+  clearTimeout(MS.t); MS.t = setTimeout(mustPush, 700); render();
+}
+function mustPush() {
+  if (MS.busy) { MS.t = setTimeout(mustPush, 400); return; }
+  MS.t = 0; MS.busy = true; mustBar();
+  mapi('apiMustSet', [TKEY, 'table2', JSON.stringify({v: 1, ck: [...MUST].sort()})])
+    .then(r => { MS.busy = false; MS.state = 'ok'; MS.at = (r && r.at) || MS.at; mustBar(); })
+    .catch(e => { MS.busy = false; MS.state = /키/.test(String(e && e.message)) ? 'key' : 'err'; mustBar(); if (MS.state === 'err') setTimeout(() => { if (!MS.t && !MS.busy && MS.state === 'err') mustPush(); }, 6000); });
+}
+function mustBar() {
+  const el = $('#tbar'); if (!el) return;
+  if (!TMODE) { el.hidden = true; return; }
+  el.hidden = false;
+  const s = MS.busy || MS.t ? ['', '저장 중…'] : MS.state === 'load' ? ['err', MS.err ? '⚠ 서버에 연결하지 못했어요 — 다시 시도 중' : '필수 목록 불러오는 중…'] :
+    MS.state === 'key' ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] : MS.state === 'err' ? ['err', '⚠ 아직 저장 못 함 — 잠시 뒤 다시 저장해요'] :
+    ['ok', MS.at ? '☁ 저장됨 ' + MS.at.slice(11, 16) + ' · 학생 화면에 1분 안에 보여요' : '☁ 아직 고른 필수 없음'];
+  const html = `<div class="in"><b class="tt">원장 · 표 완성 필수 체크</b><span class="tst ${s[0]}">${esc(s[1])}</span><span class="tn">필수 <b>${MUST.size}</b>개</span><span class="sp"></span><a href="./" target="_blank" rel="noopener">학생 화면 보기</a></div>`;
+  if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+}
+const mkOn = id => MUST.has(id);
+const mkBtn = (id, label) => TMODE ? `<button class="mk" type="button" data-mk="${id}" aria-pressed="${mkOn(id)}">${mkOn(id) ? '✔ ' : ''}${label}</button>` : (mkOn(id) ? '<span class="mkb">필수</span>' : '');
+const mkCount = (r, k) => [...MUST].filter(x => x === r + '-' + k || x.startsWith(r + '-' + k + '-')).length;
 
 const star = b => b.cv ? '<span class="st" title="다른 지문에도 정답으로 나온 낱말">★</span>' : '';
 function blank(q, b) {
-  const f = st.focus === b.l ? ' f' : '';
+  const f = st.focus === b.l ? ' f' : '', m = mkOn(q.r + '-' + q.k + '-' + b.l) ? '<sup class="mks">필수</sup>' : '';
   return ok(q, b)
-    ? `<button class="bk${f}" data-l="${b.l}"${st.show ? '' : ' title="한 번 더 누르면 다시 가려져요"'}><i>(${b.l})</i>${star(b)} <span class="en">${esc(b.a)}</span></button>`
-    : `<button class="bk h${f}" data-l="${b.l}" aria-label="(${b.l}) 빈칸 열기"><i>(${b.l})</i>${star(b)} <span class="ln"></span></button>`;
+    ? `<button class="bk${f}" data-l="${b.l}"${st.show ? '' : ' title="한 번 더 누르면 다시 가려져요"'}><i>(${b.l})</i>${star(b)} <span class="en">${esc(b.a)}</span>${m}</button>`
+    : `<button class="bk h${f}" data-l="${b.l}" aria-label="(${b.l}) 빈칸 열기"><i>(${b.l})</i>${star(b)} <span class="ln"></span>${m}</button>`;
 }
 const ref = o => `<button class="xr" data-go="${o[0]}-${o[1]}-${o[3]}">${o[0]}회차 ${o[2]}번 (${o[3]}) <span class="en">${esc(o[4])}</span>` +
   (o[5] && o[5].toLowerCase() !== o[4].toLowerCase() ? ` ← <span class="en">${esc(o[5])}</span>` : '') + '</button>';
@@ -199,14 +257,15 @@ function sent(q, n, en) {
 }
 function exp(q) {
   const li = q.bl.map(b => {
-    if (!ok(q, b)) return `<li class="hid" data-l="${b.l}"><span class="lab">(${b.l})</span>${star(b)} 가려 둠 — 표의 빈칸을 누르면 열리고, 한 번 더 누르면 다시 가려져요</li>`;
+    const bid = q.r + '-' + q.k + '-' + b.l;
+    if (!ok(q, b)) return `<li class="hid" data-l="${b.l}"><span class="lab">(${b.l})</span>${star(b)} 가려 둠 — 표의 빈칸을 누르면 열리고, 한 번 더 누르면 다시 가려져요${mkBtn(bid, '필수')}</li>`;
     const same = b.rel.startsWith(SAME);
     const where = '본문 ' + b.at.map(circ).join(' ');
     const why = same
       ? `${where} <span class="en">${esc(b.b)}</span><span class="tag same">본문 단어 그대로</span>`
       : `${where} <span class="en">${esc(b.b)}</span> → <span class="en"><b>${esc(b.a)}</b></span><span class="tag">${esc(b.rel)}</span>`;
     return `<li data-l="${b.l}" class="${st.focus === b.l ? 'f' : ''}"><span class="lab">(${b.l})</span>${star(b)}<span class="ans en">${esc(b.a)}</span>` +
-      (b.alt && b.alt.length ? `<span class="alt">인정: <span class="en">${b.alt.map(esc).join(', ')}</span></span>` : '') +
+      (b.alt && b.alt.length ? `<span class="alt">인정: <span class="en">${b.alt.map(esc).join(', ')}</span></span>` : '') + mkBtn(bid, '필수') +
       `<div class="why">${why}</div>` + cvbox(b) + (q.x && q.x[b.l] ? `<div class="ex">${esc(q.x[b.l])}</div>` : '') + '</li>';
   }).join('');
   return `<ul>${li}</ul><div class="miss"><b>감점 포인트</b> — 학생이 많이 쓸 틀린 답<br><span>${esc(q.miss)}</span></div>`;
@@ -220,13 +279,15 @@ function render() {
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === '1') === st.show)));
   $('#kr').setAttribute('aria-pressed', String(st.kr));
   const its = Q.filter(x => x.r === st.r);
-  $('#chips').innerHTML = its.map(x => `<button data-k="${x.k}" class="${x.k === q.k ? 'cur' : ''}${st.done[x.r + '-' + x.k] ? ' dn' : ''}" title="${esc(P[x.k].name)}">${x.k}</button>`).join('');
+  $('#chips').innerHTML = its.map(x => { const mc = mkCount(x.r, x.k); return `<button data-k="${x.k}" class="${x.k === q.k ? 'cur' : ''}${st.done[x.r + '-' + x.k] ? ' dn' : ''}" title="${esc(P[x.k].name)}">${x.k}${mc ? `<span class="mc" title="필수 ${mc}개">${mc}</span>` : ''}</button>`; }).join('');
   const p = P[q.k], nch = q.bl.filter(b => !b.rel.startsWith(SAME)).length, dn = !!st.done[q.r + '-' + q.k];
   $('#main').innerHTML =
     `<div class="qh"><span class="no">${q.no}</span><span class="qn">${q.r}회차 ${q.no}번 · ${esc(p.name)}</span>` +
     `<span class="qt">${esc(q.kind)} · 빈칸 ${q.bl.length}개 중 어형 변화 ${nch}개${p.title ? ' · ' + esc(p.title) : ''}</span>` +
+    (TMODE ? mkBtn(q.r + '-' + q.k, '문제 전체 필수') : (mkOn(q.r + '-' + q.k) ? '<span class="mkb">필수 · 꼭 다시 볼 문제</span>' : '')) +
     `<button class="tb" id="done" aria-pressed="${dn}">${dn ? '✓ 다 봤어요' : '다 봤으면 ✓'}</button></div>` +
-    `<div class="guide">※ 각 글의 내용을 표로 정리하고자 한다. 빈칸에 들어갈 말을 본문에서 찾아 쓰시오. (빈칸당 한 단어, 필요하면 어형을 바꿀 것)</div>` +
+    `<div class="guide">※ 각 글의 내용을 표로 정리하고자 한다. 빈칸에 들어갈 말을 본문에서 찾아 쓰시오. (빈칸당 한 단어, 필요하면 어형을 바꿀 것)` +
+    (MUST.size ? ` &nbsp;<span class="mkb">필수</span> ${TMODE ? '원장이 고른 문제·빈칸 — 학생 화면에도 보여요' : '선생님이 꼭 다시 보라고 고른 문제·빈칸'}` : (TMODE ? ' &nbsp;— 「필수」를 누르면 학생 화면에 「필수」로 보여요' : '')) + `</div>` +
     `<div class="grid"><section class="box psgbox"><h2>본문</h2><div class="psg en">` +
     p.s.map(([n, en, kr]) => `<p><span class="n">${circ(n)}</span>${sent(q, n, en)}${st.kr ? `<span class="kr">${esc(kr)}</span>` : ''}</p>`).join('') +
     `</div></section><div class="right"><section class="box"><h2>표${q.bl.some(b => b.cv) ? '<span class="lg"><span class="st">★</span> 다른 지문에도 정답으로 나온 낱말</span>' : ''}</h2><div class="scroll">${table(q)}</div></section>` +
@@ -266,6 +327,7 @@ function fromHash() {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button,mark.ev,.exp li,.qrow'); if (!t) return;
+  if (t.matches('.mk')) { mustToggle(t.dataset.mk); return; }
   if (t.matches('#rounds button')) { st.r = +t.dataset.r; st.focus = null; render(); }
   else if (t.matches('#mode button')) { st.show = t.dataset.m === '1'; if (!st.show) st.open = {}; st.focus = null; save(); render(); }
   else if (t.id === 'kr') { st.kr = !st.kr; save(); render(); }
@@ -290,6 +352,11 @@ fetch('tables.json').then(r => { if (!r.ok) throw new Error(r.status); return r.
   rows.forEach(x => { if (x.t === 'p') P[x.k] = x; });
   Q = rows.filter(x => x.t === 'q');
   fromHash(); render();
+  mustBar(); mustLoad();
+  if (MUST_SRV && !TMODE) {
+    setInterval(() => { if (document.visibilityState === 'visible') mustLoad(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mustLoad(); });
+  }
 }).catch(err => { $('#msg').textContent = '문항 파일을 불러오지 못했어요. 새로 고침해 주세요. (' + err.message + ')'; });
 }
 </script>

@@ -27,9 +27,10 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .top .rl{appearance:none;-webkit-appearance:none;border:1px solid #c9d3e6;background:#fff;color:var(--cob);border-radius:8px;padding:2px 10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer}
 .top .rl:disabled{opacity:.5;cursor:default}
 .top a.pop{font-size:12.5px;color:var(--cob);text-decoration:none;border:1px solid #c9d3e6;border-radius:8px;padding:3px 9px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1400px;margin:8px auto 0}
+.tabs{display:grid;grid-template-columns:3fr 4fr;gap:10px;max-width:1400px;margin:8px auto 0}
 .gl{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 3px 2px;letter-spacing:.2px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair{display:grid;grid-template-columns:repeat(var(--nc,2),minmax(0,1fr));gap:6px}
+.card .k{font-weight:700;color:var(--sub);font-size:11.5px;margin-right:1px}
 .card{appearance:none;-webkit-appearance:none;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:1px;min-width:0}
 .card:hover{border-color:#b8c2d6}
 .card:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
@@ -43,7 +44,7 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .card .st.err{color:var(--warn);font-weight:700}
 .card .st.busy{color:var(--cob)}
 .card[disabled]{opacity:.5;cursor:default}
-@media(max-width:620px){.card .w,.card .det,.top .note,.top .sync,.top a.pop{display:none!important}.card{padding:5px 7px}.card[aria-pressed=true]{padding:4.5px 6.5px}.card .nm{font-size:13px}.card .ln{font-size:11.5px}.tabs{gap:8px}.pair{gap:5px}}
+@media(max-width:620px){.card .w,.card .det,.card .k,.top .note,.top .sync,.top a.pop{display:none!important}.card{padding:5px 7px}.card[aria-pressed=true]{padding:4.5px 6.5px}.card .nm{font-size:13px}.card .ln{font-size:11.5px}.tabs{gap:6px;grid-template-columns:1fr}.pair{gap:5px;flex:1}.grp{display:flex;gap:5px;align-items:stretch}.gl{flex:none;width:22px;margin:0;display:flex;align-items:center;justify-content:center;font-size:11px}}
 main{flex:1;min-height:0;position:relative;background:#fff}
 /* 휴대폰: 위 칸 한 줄 · 안쪽 화면을 내리면 카드 줄 접기 (12/10) */
 .curnm{display:none;align-items:center;gap:4px;appearance:none;-webkit-appearance:none;border:1.5px solid var(--cob);color:var(--cob);border-radius:8px;padding:3px 10px;font:inherit;font-weight:800;font-size:13.5px;background:#fff;cursor:pointer;white-space:nowrap}
@@ -57,7 +58,7 @@ main iframe.on{display:block}
     <img src="../gram1/logo.png" alt="올케어에듀학원">
     <h1>Final 원장 대시보드</h1>
     <button class="curnm" id="curnm" type="button" aria-label="카드 줄 펼치기"></button>
-    <span class="note">★로 고른 <b>필수</b>와 지문마다 고른 ◆ <b>변형 유형</b>(주제 Final 지문 주제문 밑)은 바로 저장되고 학생 화면에 1분 안에 보여요(학생은 고를 수 없어요)</span>
+    <span class="note">★로 고른 <b>필수</b>, ◆ <b>변형 유형</b>(주제 Final), 표 완성 <b>필수</b>는 바로 저장되고 학생 화면에 1분 안에 보여요 · Pre-Final <b>★ 중요</b>는 원장 화면에만</span>
     <span class="sp"></span>
     <span class="sync" id="sync"></span>
     <button class="rl" id="rl" type="button" title="새로 고침" aria-label="새로 고침">↻</button>
@@ -78,9 +79,13 @@ main iframe.on{display:block}
   var PAGES = [
     { id: 'theme1', g: 'g1', nm: '주제', kind: 'theme' },
     { id: 'gram1', g: 'g1', nm: '문법', kind: 'gram' },
+    { id: 'pf1', g: 'g1', nm: 'Pre-Final', kind: 'pf' },        // 12-12 학생 오답 보며 ★ 중요(원장 화면에만)
     { id: 'theme2', g: 'g2', nm: '주제', kind: 'theme' },
-    { id: 'gram2', g: 'g2', nm: '문법', kind: 'gram' }
+    { id: 'gram2', g: 'g2', nm: '문법', kind: 'gram' },
+    { id: 'table2', g: 'g2', nm: '표 완성', kind: 'table' },    // 12-12 반드시 다시 볼 문제 「필수」(학생 화면에 보임)
+    { id: 'pf2', g: 'g2', nm: 'Pre-Final', kind: 'pf' }
   ];
+  var FINAL = { theme: 1, gram: 1 };
   var GN = { g1: '고1', g2: '고2' };
   var LS = 'allcare-final-dash-tab';
   var S = {}, cur = '', lastSync = '';
@@ -97,9 +102,10 @@ main iframe.on{display:block}
 
   function build() {
     $('#tabs').innerHTML = ['g1', 'g2'].map(function (g) {
-      return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair">' + PAGES.filter(function (p) { return p.g === g; }).map(function (p) {
+      var ps = PAGES.filter(function (p) { return p.g === g; });
+      return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair" style="--nc:' + ps.length + '">' + ps.map(function (p) {
         return '<button class="card" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[g] ? '' : ' disabled') + '>' +
-          '<span class="nm">' + p.nm + '<span class="w"> Final</span></span>' +
+          '<span class="nm">' + p.nm + (FINAL[p.kind] ? '<span class="w"> Final</span>' : '') + '</span>' +
           '<span class="ln" id="ln-' + p.id + '">' + (K[g] ? '불러오는 중…' : '원장키 없음') + '</span></button>';
       }).join('') + '</div></div>';
     }).join('');
@@ -118,7 +124,8 @@ main iframe.on{display:block}
     var st = s.st === 'busy' ? '<span class="st busy">저장 중…</span>' :
       s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 저장 안 됨') + '</span>' :
       '<span class="st">' + (w ? '☁ ' + esc(w) : '아직 없음') + '</span>';
-    put(el, '<span><b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + (s.nv ? '<span class="vn">변형 유형 ' + s.nv + '지문</span>' : '') + det + st);
+    var kw = p.kind === 'pf' ? '<span class="k">★ 중요</span>' : p.kind === 'table' ? '<span class="k">필수</span>' : '';
+    put(el, '<span>' + kw + '<b class="n' + (s.n ? '' : ' z') + '">' + s.n + '</b>개</span>' + (s.nv ? '<span class="vn">변형 유형 ' + s.nv + '지문</span>' : '') + det + st);
   }
   // 바뀐 것이 있을 때만 다시 그림 — 1초마다 같은 내용을 다시 그리면 누르는 도중 글자가 바뀌어 클릭이 사라짐
   function put(el, html) { if (el.__h !== html) { el.innerHTML = html; el.__h = html; } }
@@ -129,9 +136,10 @@ main iframe.on{display:block}
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === id)); });
     var f = document.getElementById('f-' + id);
     var url = '../' + id + '/?t=' + encodeURIComponent(K[p.g]);
+    var fn = GN[p.g] + ' ' + p.nm + (FINAL[p.kind] ? ' Final' : '');
     if (!f) {
       f = document.createElement('iframe');
-      f.id = 'f-' + id; f.title = GN[p.g] + ' ' + p.nm + ' Final 원장 화면';
+      f.id = 'f-' + id; f.title = fn + ' 원장 화면';
       f.addEventListener('load', function () { hook(id, f); });
       f.src = url;
       $('#main').appendChild(f);
@@ -139,7 +147,7 @@ main iframe.on{display:block}
     Array.prototype.forEach.call(document.querySelectorAll('main iframe'), function (x) { x.classList.toggle('on', x === f); });
     $('#msg').hidden = true;
     var pop = $('#pop'); pop.href = url; pop.hidden = false;
-    document.title = GN[p.g] + ' ' + p.nm + ' Final · 원장 대시보드';
+    document.title = fn + ' · 원장 대시보드';
     $('#curnm').textContent = GN[p.g] + ' ' + p.nm + ' ▾';
     var y0 = 0; try { y0 = f.contentWindow.scrollY || 0; } catch (e) {}
     setMini(y0 > 60);
@@ -166,7 +174,7 @@ main iframe.on{display:block}
     d.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('#tbar a[href^="../"]') : null;
       if (!a) return;
-      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12])\//);
+      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12]|table2|pf[12])\//);
       if (m) { e.preventDefault(); e.stopPropagation(); select(m[1]); }
     }, true);
     read(id);
@@ -263,7 +271,7 @@ main iframe.on{display:block}
   }
   var want = (location.hash || '').slice(1), saved = '';
   try { saved = localStorage.getItem(LS) || ''; } catch (e) {}
-  var first = [saved, want, 'theme1', 'gram1', 'theme2', 'gram2'].filter(function (x) { var p = pg(x); return p && K[p.g]; })[0];
+  var first = [saved, want, 'theme1', 'gram1', 'pf1', 'theme2', 'gram2', 'table2', 'pf2'].filter(function (x) { var p = pg(x); return p && K[p.g]; })[0];
   select(first);
   pollAll();
   // 새로 고침(앱으로 저장하면 브라우저 새로 고침 단추가 없어서): 저장 중이면 끝날 때까지 기다렸다가 지금 화면을 다시 불러옴
