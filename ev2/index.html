@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>유형 Final - 근거찾기 · 고2</title>
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 유형 Final - 근거찾기 (2026-12-12 원장 지시) — 견본(지문 13·18)과 같은 디자인
+   남색 #1F4E79 = 정답 근거 · 빨강 #C00000 = 정답·오답이 가져온 곳(점선) · 금색 = 신호어·★ · 음영 없이 굵은 테두리
+   보기: 유형별(기본) / 지문별 / ★ 모아 풀기(따로 다시 푼 기록) · 학습현황 앱 자료 탭 링크(?c=반&s=코드)로 열면 반 서버에도 저장 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#14212e,#e6ecf2);--mut:light-dark(#5b6774,#9db0c2);--rule:light-dark(#9aa8b6,#3a4a5b);--navy:light-dark(#1F4E79,#8db7df);--red:light-dark(#C00000,#ff8a8a);--star:light-dark(#B8860B,#F2C14E);--rc:var(--navy);--fs:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--fs))/1.55 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1560px;margin:0 auto}
+header{padding-block:12px 10px;border-bottom:3px solid var(--rc)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+h1{font-size:calc(26px*var(--fs));line-height:1.15;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:800;color:var(--rc)}
+h1 i{font-style:normal;color:var(--star);margin-right:6px}
+h1 span{color:var(--ink)}
+h1 small{font-size:.5em;font-weight:800;border:2px solid var(--rc);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:.25em}
+.home{display:inline-flex;align-items:center;height:32px;padding:0 11px 0 8px;border:1.8px solid var(--rc);border-radius:999px;color:var(--rc);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.home[hidden]{display:none}
+.sync{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.sync.e{color:var(--red);font-weight:700}
+.seg{display:inline-flex;border:2px solid var(--rc);border-radius:6px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--rc);font-weight:700;padding:6px 13px;min-height:40px}
+.seg button+button{border-left:2px solid var(--rc)}
+.seg button[aria-pressed=true]{background:var(--rc);color:var(--bg)}
+.tb{border:2px solid var(--rule);background:transparent;border-radius:6px;padding:6px 12px;min-height:40px;font-weight:700}
+.tb[aria-pressed=true]{border-color:var(--rc);color:var(--rc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.views button b{font-variant-numeric:tabular-nums}
+.vnote{color:var(--mut);font-size:.88em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-width:44px;min-height:38px;border:2px solid var(--rule);background:transparent;border-radius:5px;font-weight:700;font-variant-numeric:tabular-nums;position:relative;padding:0 10px}
+.chips button.cur{border-color:var(--rc);color:var(--rc);border-width:3px}
+.chips button small{font-weight:400;color:var(--mut);margin-left:5px}
+.chips button.ok::after,.chips button.no::after{position:absolute;top:-8px;right:-5px;font-size:12px;background:var(--bg);line-height:1}
+.chips button.ok::after{content:"✓";color:var(--rc)}
+.chips button.no::after{content:"✗";color:var(--red)}
+.chips button .sm{position:absolute;top:-9px;left:-4px;font-size:12px;color:var(--star);background:var(--bg);line-height:1}
+.tchips button{font-size:1.02em;padding:0 12px}
+.tchips button small{font-weight:700}
+.qchips button{font-size:.92em}
+main{padding-block:16px 8px}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.no{font-size:calc(24px*var(--fs));font-weight:800;color:var(--rc);border:2px solid var(--rc);border-radius:4px;padding:0 10px;line-height:1.3}
+.qn{font-size:calc(19px*var(--fs));font-weight:800}
+.qt{color:var(--mut)}
+.qh .star{margin-left:auto}
+.star{border:2px solid var(--rule);background:transparent;border-radius:999px;padding:4px 13px;min-height:38px;font-weight:800;color:var(--mut);white-space:nowrap}
+.star[aria-pressed=true]{border-color:var(--star);color:var(--star);border-width:2.5px}
+.guide{color:var(--mut);font-size:.92em;margin:6px 0 14px}
+.guide b{color:var(--rc)}
+.grid{display:grid;gap:18px}
+.box{border:2px solid var(--rc);border-radius:6px;padding:14px 16px}
+.box h2{font-size:.95em;margin:0 0 8px;color:var(--rc);font-weight:800}
+.box h2 .lg{font-weight:700;color:var(--mut);font-size:.88em;margin-left:8px}
+.en{font-family:Tinos,"Times New Roman",Times,serif}
+.psg p{margin:0 0 8px;font-size:calc(18.5px*var(--fs));line-height:1.62}
+.psg .n{font:800 1em "Nanum Gothic",sans-serif;color:var(--rc);background:transparent;border:2px solid transparent;border-radius:999px;padding:0 3px;margin-right:3px;line-height:1.2;min-width:1.7em;position:relative}
+.psg.pickable .n{border-color:var(--rule);border-style:dotted}
+.psg .n.pk{border:2px dashed var(--rc)}
+.psg .n.ky{border:2px solid var(--rc)}
+.psg .n.hit::after,.psg .n.miss::after{position:absolute;top:-9px;right:-7px;font-size:12px;background:var(--bg);line-height:1}
+.psg .n.hit::after{content:"✓";color:var(--rc)}
+.psg .n.miss{border:2px dashed var(--red);color:var(--red)}
+.psg .n.miss::after{content:"✗";color:var(--red)}
+.psg p.whole{border-left:4px solid var(--rc);padding-left:8px;margin-left:-12px}
+.psg p.whole.x{border-left:4px dashed var(--red)}
+.psg p.whole .wl{font:800 11px "Nanum Gothic",sans-serif;color:var(--rc);margin-left:4px;vertical-align:super}
+.psg p.whole.x .wl{color:var(--red)}
+.psg .kr{display:block;font-family:"Nanum Gothic",sans-serif;font-size:.78em;color:var(--mut);line-height:1.5;margin-top:2px}
+.psg u{text-decoration-thickness:2px;text-underline-offset:3px}
+mark.ev{background:transparent;color:inherit;border:2px solid var(--rc);border-radius:3px;padding:0 2px}
+mark.ev sup{font:800 11px "Nanum Gothic",sans-serif;color:var(--rc);margin-left:2px}
+mark.ev.x{border:2px dashed var(--red)}
+mark.ev.x sup{color:var(--red)}
+.sg{border-bottom:3px double var(--star)}
+.bk{display:inline-block;border:2px solid var(--red);color:var(--red);border-radius:4px;padding:0 6px;font-weight:700;line-height:1.35}
+.bk.h{border-style:dashed;border-color:var(--rc);color:var(--rc)}
+.bk .ln{display:inline-block;width:5em;border-bottom:2px solid currentColor;height:.9em;vertical-align:-.1em}
+.bk i{font:800 .78em "Nanum Gothic",sans-serif;font-style:normal;margin-right:3px}
+.stem{font-weight:700;margin:0 0 10px}
+.stem u{text-decoration-thickness:2px;text-underline-offset:3px}
+.sum{border:1.5px solid var(--rule);border-radius:5px;padding:9px 12px;margin:0 0 12px;font-size:calc(18px*var(--fs));line-height:1.75}
+.sum .tk{display:block;font-family:"Nanum Gothic",sans-serif;color:var(--mut);font-size:.74em}
+.bx{border:1.5px solid var(--rule);border-radius:5px;padding:6px 12px 8px;margin:0 0 12px}
+.bx .bxh{text-align:center;font-weight:800;color:var(--mut);font-size:.88em;letter-spacing:.3em}
+.bx p{margin:4px 0;font-size:calc(17.5px*var(--fs));line-height:1.5;display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:2px}
+.bx p b{font-family:"Nanum Gothic",sans-serif}
+.tf{font:800 .72em "Nanum Gothic",sans-serif;border:1.5px solid var(--rc);color:var(--rc);border-radius:3px;padding:0 4px;margin-left:6px;white-space:nowrap;vertical-align:.1em}
+.tf.f{border-color:var(--red);color:var(--red)}
+.ops{display:grid;gap:6px}
+.op{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:6px;align-items:baseline;text-align:left;border:2px solid var(--rule);background:transparent;border-radius:6px;padding:7px 10px;font-size:calc(17.5px*var(--fs));line-height:1.45}
+.op:hover{border-color:var(--rc)}
+.op .on{font:800 1em "Nanum Gothic",sans-serif;color:var(--rc)}
+.op.ok{border:2px solid var(--red)}
+.op.ok .on{color:var(--red)}
+.op.me:not(.ok){border-style:dashed}
+.op .mt{font:800 .72em "Nanum Gothic",sans-serif;white-space:nowrap}
+.op .mt.r{color:var(--red)}
+.ops.ab .op{grid-template-columns:1.8em minmax(0,1fr) minmax(0,1fr) auto}
+.ops.ab .op i{font:800 .78em "Nanum Gothic",sans-serif;font-style:normal;color:var(--mut);margin-right:4px}
+.ops.c5{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}
+.ops.c5 .op{grid-template-columns:1.8em minmax(0,1fr) auto;font-family:"Nanum Gothic",sans-serif;font-size:calc(16.5px*var(--fs))}
+.res{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 6px}
+.res .big{font-size:calc(19px*var(--fs));font-weight:800;color:var(--red)}
+.res .me{font-weight:800}
+.res .me.r{color:var(--red)}
+.pick{border:2px solid var(--rc);border-radius:5px;padding:6px 10px;margin:4px 0 10px;font-size:.92em;line-height:1.65}
+.pick b{color:var(--rc)}
+.pick .x{color:var(--red);font-weight:800}
+.exp ul{list-style:none;margin:0;padding:0}
+.exp li{padding:9px 0;border-top:1px solid var(--rule);cursor:pointer}
+.exp li:first-child{border-top:0}
+.exp li.f{border-left:4px solid var(--red);padding-left:10px}
+.exp .lab{color:var(--rc);font-weight:800;margin-right:4px}
+.exp li.okl .lab{color:var(--red)}
+.exp .ot{font-size:calc(17.5px*var(--fs));line-height:1.5}
+.exp .okr{display:block;color:var(--mut);font-size:.88em;margin-top:1px}
+.tag{display:inline-block;border:1.5px solid var(--rc);color:var(--rc);border-radius:3px;font-size:.8em;font-weight:700;padding:0 5px;margin-left:6px;white-space:nowrap}
+.tag.x{border-color:var(--red);color:var(--red)}
+.pl{margin-top:4px;font-size:.93em;line-height:1.6;display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:2px}
+.pl .pk{font-weight:800;color:var(--rc)}
+.pl.x .pk{color:var(--red)}
+.pl .en{font-size:1.08em}
+.pl .arr{color:var(--mut);margin:0 4px}
+.why{margin-top:4px;font-size:.93em;line-height:1.65}
+.fx{margin-top:4px;font-size:.93em;line-height:1.6;border-left:3px solid var(--rc);padding-left:8px}
+.fx b{color:var(--rc);margin-right:4px}
+.fx s{color:var(--red);text-decoration-thickness:2px}
+.fx ins{text-decoration:none;font-weight:700;color:var(--rc)}
+.fx small{color:var(--mut);margin-left:4px}
+.orig{margin-top:10px;border:2px solid var(--star);border-radius:5px;padding:8px 12px;font-size:.93em;line-height:1.65}
+.orig h3{margin:0 0 4px;font-size:1em;color:var(--star);font-weight:800}
+.orig .en{font-size:1.08em}
+.orig u{text-decoration:underline 2px var(--red);text-underline-offset:3px}
+.sgl{margin-top:8px;font-size:.92em}
+.sgl .sg{font-weight:700}
+.cmb{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px;font-size:.92em;line-height:1.75}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.pn button{border:2px solid var(--rc);color:var(--rc);background:transparent;border-radius:6px;padding:8px 16px;font-weight:800;min-height:44px}
+.quick{padding-block:18px 24px}
+.quick h2{font-size:1.05em;color:var(--rc);margin:0 0 10px}
+.rec{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr);gap:6px 12px;align-items:start;margin:0}
+.rec dt{font-weight:800;color:var(--rc)}
+.rec dd{margin:0;line-height:1.7}
+.rec dd .wr{display:inline-block;border:1.5px dashed var(--red);color:var(--red);border-radius:4px;padding:0 6px;margin:2px 4px 2px 0;font-weight:700;font-size:.9em;cursor:pointer;background:transparent}
+.qcols{display:flex;flex-wrap:wrap;gap:12px 28px}
+.qcol{flex:1 1 300px}
+.qrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:8px;padding:3px 0;cursor:pointer;border-bottom:1px solid var(--rule)}
+.qrow b{color:var(--rc);font-variant-numeric:tabular-nums}
+.qrow span:last-child{color:var(--red);font-weight:800}
+.qrow.cur{outline:2px solid var(--rc);outline-offset:1px}
+.empty{border:2px dashed var(--rule);border-radius:6px;padding:22px 16px;color:var(--mut);text-align:center;line-height:1.7}
+footer{color:var(--mut);font-size:.85em;padding-block:6px 28px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:start}.psgbox{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}.right{display:grid;gap:18px}}
+@media(max-width:979px){.right{display:grid;gap:18px}}
+@media(max-width:600px){h1{font-size:21px}.psg p{font-size:17px}.op{font-size:16px;padding:6px 8px}.ops.ab .op{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr)}.ops.ab .op .mt{grid-column:2/-1}
+  .qchips{flex-wrap:nowrap;overflow-x:auto;padding:9px 2px 4px;margin-top:4px;scrollbar-width:thin}.qchips button{flex:0 0 auto}
+  .seg button{padding:5px 10px;min-height:36px}.tb{min-height:36px;padding:5px 10px}.home{height:30px;font-size:12px}}
+</style>
+</head><body>
+<header class="wrap">
+  <div class="top">
+    <a class="home" id="home" href="#" hidden aria-label="학습현황으로 돌아가기">← 학습현황</a>
+    <h1><i>✦</i>유형 Final <span>- 근거찾기</span><small>고2</small></h1>
+    <span class="sync" id="sync"></span>
+    <div class="ctl">
+      <div class="seg" id="mode" aria-label="정답"><button data-m="1">정답 보이기</button><button data-m="0">가리기</button></div>
+      <button class="tb" id="kr" aria-pressed="false">해석</button>
+      <div class="seg" aria-label="글자 크기"><button id="fsm" aria-label="글자 작게">가−</button><button id="fsp" aria-label="글자 크게">가+</button></div>
+    </div>
+  </div>
+  <div class="vrow"><div class="seg views" id="views" aria-label="보기"><button data-v="type">유형별</button><button data-v="pass">지문별</button><button data-v="star">★ 모아 풀기 <b id="nst">0</b></button></div><span class="vnote" id="vnote"></span></div>
+  <nav class="chips tchips" id="gchips" aria-label="유형 · 지문"></nav>
+  <nav class="chips qchips" id="qchips" aria-label="문제"></nav>
+</header>
+<main class="wrap" id="main"><p class="qt">불러오는 중…</p></main>
+<section class="wrap quick" id="quick"></section>
+<footer class="wrap">← → 문제 이동 · 1~5 답 고르기 · S ★ 중요 · H 정답 보이기/가리기 · K 해석. 답을 고르기 전에 본문의 문장 번호를 눌러 근거를 찍어 두면, 정답을 확인할 때 맞았는지 보여 줍니다. 해설에서 선지(〈보기〉는 진술)를 누르면 그 근거가 본문에 같은 글자 테두리로 나옵니다 — 남색 실선은 정답 근거, 빨간 점선은 오답이 가져온 곳, 금색 겹밑줄은 신호어. 문제·정답은 지문세트 1·2차와 빈칸 변형 책과 같습니다. ★ 중요를 누른 문제는 「★ 모아 풀기」에서 처음 푼 답과 따로 다시 풀 수 있어요.</footer>
+<script>
+(async () => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = 2;
+const TAPI = {"g2s": "https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec"};
+const QS = new URLSearchParams(location.search);
+const SCODE = (QS.get('s') || '').trim().toLowerCase(), SCLS = (QS.get('c') || '').trim();
+const SYNC = !!(SCODE && TAPI[SCLS] && /^[a-z0-9]{4,12}$/.test(SCODE));
+(function () { const f = {g1s: 'g1', hwa: 'hwa', wol: 'wol', g2s: 'g2'}[SCLS], a = $('#home');
+  if (f && /^[a-z0-9]{4,12}$/.test(SCODE)) { a.href = '/eng/' + f + '?s=' + encodeURIComponent(SCODE); a.hidden = false; } })();
+let D;
+try { D = await fetch('data.json?v=12121428').then(r => { if (!r.ok) throw 0; return r.json(); }); }
+catch (e) { $('#main').innerHTML = '<p class="qt">문제를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; return; }
+const IT = D.items, BY = {}; IT.forEach(x => { BY[x.id] = x; });
+const PN = k => D.passages[k].name;
+const circ = n => n <= 10 ? String.fromCharCode(0x2775 + n) : n <= 20 ? String.fromCharCode(0x24EB + n - 11) : '(' + n + ')';   // ❶❷…⓫⓬ (문장 번호)
+const onum = n => '①②③④⑤'[n - 1];
+const sref = t => esc(t).replace(/[①-⑳]/g, c => circ(c.charCodeAt(0) - 0x245F));   // 해설 속 ①~⑳은 본문 문장 번호 → ❶
+const SRC = {'1차': '지문세트 1차', '2차': '지문세트 2차', '빈칸': '빈칸 변형'};
+const SUB = {'보기불일치': '〈보기〉 불일치', '보기일치': '〈보기〉 일치', '불일치': '내용 불일치', '일치': '내용 일치', '대답불가': '대답할 수 없는 질문', '언급X': '언급되지 않은 것'};
+const tname = it => it.type === '내용일치' ? (SUB[it.sub] || '내용일치') : it.type;
+const TYPES = ['주제', '제목', '요지', '함의', '요약', '빈칸', '내용일치'].filter(t => IT.some(x => x.type === t));
+const LET = 'abcdefgh';
+const LS = 'allcare-ev' + G + '-v1' + (SYNC ? ':' + SCLS + ':' + SCODE : '');
+const st = {view: 'type', ty: TYPES[0], p: D.order[0], id: null, show: false, kr: false, fs: 1, A: {}, K: {}, R: {}, RK: {}, S: {}, u: 0, focus: null};
+try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); ['view', 'ty', 'p', 'id', 'show', 'kr', 'fs', 'A', 'K', 'R', 'RK', 'S', 'u'].forEach(k => { if (o[k] !== undefined) st[k] = o[k]; }); } catch (e) {}
+if (!['type', 'pass', 'star'].includes(st.view)) st.view = 'type';
+if (!TYPES.includes(st.ty)) st.ty = TYPES[0];
+if (!D.passages[st.p]) st.p = D.order[0];
+
+// ── 저장: 이 기기(localStorage) + 반 서버(apiEvSave) — 나중에 저장한 쪽이 이김 ──
+const sync = {state: SYNC ? 'load' : 'local', at: '', timer: 0, busy: false, again: false, loaded: false};
+function counts() { let n = 0, ok = 0; for (const id in st.A) if (BY[id]) { n++; if (st.A[id] === BY[id].ans) ok++; } return {n, ok, ns: Object.keys(st.S).filter(id => BY[id]).length}; }
+function payload() { const c = counts(); return JSON.stringify({v: 1, u: st.u, a: st.A, k: st.K, r: st.R, rk: st.RK, s: st.S, n: c.n, ok: c.ok, ns: c.ns}); }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({view: st.view, ty: st.ty, p: st.p, id: st.id, show: st.show, kr: st.kr, fs: st.fs, A: st.A, K: st.K, R: st.R, RK: st.RK, S: st.S, u: st.u})); } catch (e) {} }
+function touch() {
+  st.u = Date.now(); saveLocal();
+  if (SYNC && sync.loaded && sync.state !== 'off') { clearTimeout(sync.timer); sync.timer = setTimeout(() => push(false), 1500); if (sync.state !== 'err') sync.state = 'wait'; syncLine(); }
+}
+function tapi(fn, args, keep) { return fetch(TAPI[SCLS], {method: 'POST', body: JSON.stringify({fn, args}), keepalive: !!keep}).then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j.result; }); }
+async function push(keep) {
+  if (!SYNC || sync.state === 'off') return;
+  if (!sync.loaded) { await pull(); return; }            // 서버 기록을 먼저 읽어야 덮어쓰지 않음 — pull이 필요하면 저장까지 함
+  if (sync.busy) { sync.again = true; return; }
+  sync.busy = true; sync.state = 'save'; syncLine();
+  try { const r = await tapi('apiEvSave', [SCODE, payload()], keep); sync.at = (r && r.at) || ''; sync.state = 'ok'; }
+  catch (e) { sync.state = 'err'; sync.err = String(e && e.message || e); }
+  sync.busy = false; syncLine();
+  if (sync.again) { sync.again = false; push(false); }
+}
+function syncLine() {
+  const el = $('#sync'); if (!el) return;
+  const t = {local: '이 기기에만 저장', load: '기록 불러오는 중…', wait: '저장 대기…', save: '저장 중…', ok: sync.at ? '저장됨 ' + sync.at.slice(11, 16) : '기록 불러옴', err: '저장 못 함 — 잠시 뒤 다시 저장해요', off: '이 기기에만 저장 (서버 기록 열리지 않음)'}[sync.state] || '';
+  el.textContent = t; el.className = 'sync' + (sync.state === 'err' ? ' e' : ''); if (sync.state === 'err' && sync.err) el.title = sync.err;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC && sync.loaded && (sync.state === 'wait' || sync.state === 'err')) { clearTimeout(sync.timer); push(true); } });
+setInterval(() => { if (SYNC && sync.state === 'err') push(false); }, 30000);
+async function pull() {
+  if (!SYNC) return;
+  try {
+    const r = await tapi('apiEvLoad', [SCODE]);
+    let o = null; try { o = r && r.data ? JSON.parse(r.data) : null; } catch (e) {}
+    sync.loaded = true;
+    if (o && (o.u || 0) > (st.u || 0)) { st.A = o.a || {}; st.K = o.k || {}; st.R = o.r || {}; st.RK = o.rk || {}; st.S = o.s || {}; st.u = o.u || 0; saveLocal(); sync.state = 'ok'; render(); }
+    else if (st.u && (!o || (o.u || 0) < st.u)) { sync.state = 'wait'; syncLine(); push(false); return; }
+    else sync.state = 'ok';
+  } catch (e) { sync.state = /열리지 않은/.test(String(e && e.message)) ? 'off' : 'err'; sync.err = String(e && e.message || e); }
+  syncLine();
+}
+
+// ── 목록 ──
+const TORD = t => TYPES.indexOf(t), SORD = {'1차': 0, '2차': 1, '빈칸': 2};
+const byType = (a, b) => TORD(a.type) - TORD(b.type) || SORD[a.src] - SORD[b.src] || (a.bn || 0) - (b.bn || 0) || (a.no || 0) - (b.no || 0);
+const listOf = () => st.view === 'type' ? IT.filter(x => x.type === st.ty) : st.view === 'pass' ? IT.filter(x => x.p === st.p).sort(byType) : IT.filter(x => st.S[x.id]);
+const AM = () => st.view === 'star' ? st.R : st.A;         // ★ 모아 풀기는 따로 다시 푼 답
+const PM = () => st.view === 'star' ? st.RK : st.K;
+const cur = () => { const L = listOf(); return BY[st.id] && L.includes(BY[st.id]) ? BY[st.id] : L[0] || null; };
+const rev = it => st.show || AM()[it.id] != null;
+function chipLabel(x) {
+  if (st.view === 'type') {
+    const same = IT.filter(y => y.type === x.type && y.p === x.p);
+    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : x.src) : '';
+    return esc(PN(x.p)) + (sub ? `<small>${sub}</small>` : '');
+  }
+  if (st.view === 'pass') {
+    const same = IT.filter(y => y.type === x.type && y.p === x.p);
+    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : x.src) : '';
+    return esc(x.type) + (sub ? `<small>${sub}</small>` : '');
+  }
+  return esc(PN(x.p)) + `<small>${esc(x.type)}${x.type === '빈칸' ? ' ' + circ(x.bn) : ''}</small>`;
+}
+
+// 범위들을 겹침 없이 칠하기 — 밑줄(u)은 바깥, 신호어(sg), 근거 테두리(m)는 안쪽. 근거끼리 겹치면 앞의 것만.
+function paint(text, rs) {
+  const ms = []; rs.filter(r => r.k === 'm').sort((a, b) => a.s - b.s).forEach(r => { if (!ms.some(q => r.s < q.e && q.s < r.e)) ms.push(r); });
+  const sg = rs.filter(r => r.k === 'sg' && !ms.some(q => r.s < q.e && q.s < r.e));
+  const all = rs.filter(r => r.k === 'u').concat(sg, ms);
+  const cut = new Set([0, text.length]); all.forEach(r => { cut.add(r.s); cut.add(r.e); });
+  const pts = [...cut].sort((a, b) => a - b); let h = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], cov = all.filter(r => r.s <= a && r.e >= b);
+    let seg = esc(text.slice(a, b));
+    cov.slice().reverse().forEach(r => {
+      if (r.k === 'u') seg = '<u>' + seg + '</u>';
+      else if (r.k === 'sg') seg = `<span class="sg" title="${esc(r.t || '')}">${seg}</span>`;
+      else seg = `<mark class="ev${r.x ? ' x' : ''}">${seg}${r.e === b && r.sup ? '<sup>' + esc(r.sup) + '</sup>' : ''}</mark>`;
+    });
+    h += seg;
+  }
+  return h;
+}
+const at = (text, t) => { const i = t ? text.indexOf(t) : -1; return i < 0 ? null : [i, i + t.length]; };
+
+// 지금 문항에서 본문에 칠할 근거: [{n, t, sup, x}] (t = '' 이면 문장 전체 → 왼쪽 막대)
+function evid(it) {
+  if (!rev(it)) return [];
+  const out = [];
+  if (it.fmt === 'c5') {
+    if (st.focus == null) it.box.forEach(b => { const q = b.ev[0]; if (q) out.push({n: q[0], t: q[1], sup: b.l, x: b.tf === 'F'}); });
+    else { const b = it.box.find(b => b.l === st.focus); if (b) b.ev.forEach((q, i) => out.push({n: q[0], t: q[1], sup: LET[i], x: b.tf === 'F'})); }
+    return out;
+  }
+  const f = st.focus == null ? it.ans - 1 : st.focus, o = it.opts[f]; if (!o) return out;
+  o.ev.forEach((q, i) => out.push({n: q[0], t: q[1], sup: it.fmt === 'ab' ? '(' + q[2] + ')' : LET[i], x: !o.ok}));
+  if (it.fmt === 'ab' && o.ok) (it.frame || []).forEach((q, i) => out.push({n: q[0], t: q[1], sup: LET[i], x: false}));
+  return out;
+}
+function keyState(it) {
+  const pk = PM()[it.id] || [], key = it.key || [];
+  const hit = pk.filter(n => key.includes(n)), miss = pk.filter(n => !key.includes(n) && n !== it.bn), lost = key.filter(n => !pk.includes(n));
+  return {pk, key, hit, miss, lost};
+}
+function blankHtml(it) {
+  if (!rev(it)) return '<span class="bk h" aria-label="빈칸"><span class="ln"></span></span>';
+  return `<span class="bk"><span class="en">${esc(it.opts[it.ans - 1].en)}</span></span>`;
+}
+function passage(it) {
+  const ps = it.ps || D.passages[it.p].s, ev = evid(it), R = rev(it), ks = keyState(it), pickable = !R && !it.nokey;
+  return `<div class="psg en${pickable ? ' pickable' : ''}">` + ps.map(([n, en, kr]) => {
+    const rs = [], whole = ev.filter(q => q.n === n && (!q.t || !at(en, q.t)));
+    if (it.u && it.u[0] === n) { const p = at(en, it.u[1]); if (p) rs.push({k: 'u', s: p[0], e: p[1]}); }
+    if (R && it.sig) it.sig.forEach(([m, t, note]) => { if (m === n) { const p = at(en, t); if (p) rs.push({k: 'sg', s: p[0], e: p[1], t: note}); } });
+    ev.forEach(q => { if (q.n === n && q.t) { const p = at(en, q.t); if (p) rs.push({k: 'm', s: p[0], e: p[1], sup: q.sup, x: q.x}); } });
+    let h = paint(en, rs);
+    if (en.includes('________')) h = h.replace('________', blankHtml(it));
+    let cls = 'n';
+    if (!R && ks.pk.includes(n)) cls += ' pk';
+    if (R && !st.show && !it.nokey) { if (ks.key.includes(n)) cls += ' ky'; if (ks.hit.includes(n)) cls += ' hit'; if (ks.miss.includes(n)) cls += ' miss'; }
+    else if (R && st.show && !it.nokey && ks.key.includes(n)) cls += ' ky';
+    const k = st.kr ? (n === it.bn && !R ? '<span class="kr">(빈칸 문장 — 정답을 확인하면 해석이 나와요)</span>' : kr ? `<span class="kr">${esc(kr)}</span>` : '') : '';
+    const wl = whole.length ? `<span class="wl">${whole.map(q => esc(q.sup)).join('·')}</span>` : '';
+    return `<p${whole.length ? ` class="whole${whole.every(q => q.x) ? ' x' : ''}"` : ''}><button class="${cls}" data-n="${n}" type="button"${pickable ? ` aria-pressed="${ks.pk.includes(n)}" aria-label="${n}번 문장을 근거로 찍기"` : ' tabindex="-1"'}>${circ(n)}</button>${h}${wl}${k}</p>`;
+  }).join('') + '</div>';
+}
+const stemHtml = s => esc(s).replace(/\[u\]/g, '<u>').replace(/\[\/u\]/g, '</u>');
+function sumHtml(it) {
+  const R = rev(it), o = it.opts[it.ans - 1], rs = [];
+  if (R) (it.frame || []).forEach((q, i) => { const p = at(it.summ, q[2]); if (p) rs.push({k: 'm', s: p[0], e: p[1], sup: LET[i]}); });
+  let h = paint(it.summ, rs);
+  h = h.replace(/\((A|B)\)_+/g, (m, l) => R ? `<span class="bk"><i>(${l})</i><span class="en">${esc(o[l])}</span></span>` : `<span class="bk h"><i>(${l})</i><span class="ln"></span></span>`);
+  return `<div class="sum en">${h}${R && it.skr ? `<span class="tk">${esc(it.skr)}</span>` : ''}</div>`;
+}
+function question(it) {
+  const R = rev(it), me = AM()[it.id];
+  let h = `<p class="stem">${stemHtml(it.stem)}</p>`;
+  if (it.fmt === 'ab') h += sumHtml(it);
+  if (it.fmt === 'c5') h += '<div class="bx en"><div class="bxh">〈보 기〉</div>' + it.box.map(b => `<p><b>${b.l}</b><span>${esc(b.en)}${R ? `<span class="tf${b.tf === 'F' ? ' f' : ''}">${b.tf === 'T' ? '일치' : '불일치'}</span>` : ''}</span></p>`).join('') + '</div>';
+  const items = it.fmt === 'c5' ? it.combos : it.opts;
+  h += `<div class="ops${it.fmt === 'ab' ? ' ab' : it.fmt === 'c5' ? ' c5' : ''}">` + items.map((o, j) => {
+    const ok = j === it.ans - 1, mine = me === j + 1;
+    const cls = 'op' + (R && ok ? ' ok' : '') + (R && mine ? ' me' : '');
+    const mt = R ? (ok ? (mine && !st.show ? '<span class="mt r">정답 · 내 답 ✓</span>' : '<span class="mt r">정답</span>') : (mine && !st.show ? '<span class="mt">내 답 ✗</span>' : '<span></span>')) : '<span></span>';
+    const body = it.fmt === 'ab' ? `<span class="en"><i>(A)</i>${esc(o.A)}</span><span class="en"><i>(B)</i>${esc(o.B)}</span>` : it.fmt === 'c5' ? `<span>${esc(o)}</span>` : `<span class="en">${esc(o.en)}</span>`;
+    return `<button class="${cls}" type="button" data-o="${j + 1}"${R ? ' tabindex="-1"' : ''}><span class="on">${onum(j + 1)}</span>${body}${mt}</button>`;
+  }).join('') + '</div>';
+  return h;
+}
+// 선지 · 진술 안에 근거 짝 글자 칠하기
+function chunked(text, ev, x, ab) {
+  if (ab) return esc(text);
+  const rs = []; ev.forEach((q, i) => { const p = at(text, q[2]); if (p) rs.push({k: 'm', s: p[0], e: p[1], sup: LET[i], x}); });
+  return paint(text, rs);
+}
+function plines(ev, x, ab, o) {
+  return ev.map((q, i) => {
+    const [n, pt, ot, tag] = q, k = ab ? '(' + ot + ')' : LET[i];
+    const to = ab ? `<span class="arr">→</span><span class="en"><b>${esc(o[ot])}</b></span>` : ot ? `<span class="arr">→</span><span class="en"><b>${esc(ot)}</b></span>` : '';
+    const body = pt ? `<span class="en">${esc(pt)}</span>` : '<span>(문장 전체)</span>';
+    return `<div class="pl${x ? ' x' : ''}"><span class="pk">${k}</span><span>본문 ${circ(n)} ${body}${to}${tag ? `<span class="tag${x ? ' x' : ''}">${esc(tag)}</span>` : ''}</span></div>`;
+  }).join('');
+}
+const fxLines = o => (o.fx && o.fx.length) ? `<div class="fx"><b>${esc(o.fxk || '고치면')}</b>` + o.fx.map(f => `<span class="en"><s>${esc(f[0])}</s> → <ins>${esc(f[1])}</ins></span>${f[2] ? `<small>${esc(f[2])}</small>` : ''}`).join(' · ') + '</div>' : '';
+function explain(it) {
+  const me = AM()[it.id], ks = keyState(it), ok = me === it.ans;
+  let h = '<div class="res">' + `<span class="big">정답 ${onum(it.ans)}${it.fmt === 'c5' ? ' (' + esc(it.combos[it.ans - 1]) + ')' : ''}</span>` +
+    (!st.show && me != null ? `<span class="me${ok ? '' : ' r'}">내 답 ${onum(me)} ${ok ? '— 맞았어요' : '— 틀렸어요'}</span>` : '') +
+    (!st.show && me != null ? `<button class="tb" id="redo" type="button" style="margin-left:auto">다시 풀기</button>` : '') + '</div>';
+  if (it.nokey) {
+    if (it.sub === '대답불가' || it.sub === '언급X') h += '<div class="pick">이 문제는 답이 지문에 <b>없는</b> 것을 찾는 문제라 근거 찍기는 하지 않아요. 선지마다 답이 있는 문장을 눌러 확인해 보세요.</div>';
+    else if (it.fmt === 'bl') h += '<div class="pick">이 빈칸은 <b>원문 문장을 바꿔 쓴</b> 것이라 근거 찍기는 채점하지 않아요. 아래 「바뀌기 전 원문」과 정답을 맞대어 보세요.</div>';
+  } else if (!st.show) {
+    h += '<div class="pick">' + (ks.pk.length ? `근거 찍기 — ${ks.hit.length ? '맞힌 근거 <b>' + ks.hit.map(circ).join(' ') + '</b>' : '맞힌 근거 없음'}` +
+      (ks.miss.length ? ` · <span class="x">근거 아님 ${ks.miss.map(circ).join(' ')}</span>` : '') + (ks.lost.length ? ` · 놓친 근거 <b>${ks.lost.map(circ).join(' ')}</b>` : '')
+      : `근거를 찍지 않았어요 — 정답 근거 문장: <b>${ks.key.map(circ).join(' ')}</b>`) + '</div>';
+  }
+  if (it.u) h += `<div class="why">밑줄 <span class="en"><u>${esc(it.u[1])}</u></span>${it.u[2] ? ' : ' + esc(it.u[2]) : ''}</div>`;
+  if (it.fmt === 'c5') {
+    const pol = it.sub === '보기불일치' ? 'F' : 'T';
+    h += '<ul>' + it.box.map(b => {
+      const x = b.tf === 'F', f = st.focus === b.l;
+      return `<li data-f="${b.l}" class="${f ? 'f' : ''}${b.tf === pol ? ' okl' : ''}"><span class="lab">${b.l}</span><span class="tag${x ? ' x' : ''}">${x ? '불일치' : '일치'}</span>` +
+        `<div class="ot en">${f ? chunked(b.en, b.ev, x) : esc(b.en)}</div>${b.kr ? `<span class="okr">${esc(b.kr)}</span>` : ''}${f ? plines(b.ev, x) : ''}<div class="why">${sref(b.why)}</div>${fxLines(b)}</li>`;
+    }).join('') + '</ul>';
+    const want = new Set(it.box.filter(b => b.tf === pol).map(b => b.l));
+    h += '<div class="cmb">' + it.combos.map((c, j) => {
+      if (j === it.ans - 1) return `${onum(j + 1)} 정답`;
+      const s = c.split(', '), extra = s.filter(l => !want.has(l)), lack = [...want].filter(l => !s.includes(l));
+      return `${onum(j + 1)} ` + [extra.length ? extra.join(',') + (pol === 'F' ? '는 일치' : '는 불일치') : '', lack.length ? lack.join(',') + ' 빠짐' : ''].filter(Boolean).join(' / ');
+    }).join(' · ') + '</div>';
+    return h;
+  }
+  const fo = st.focus == null ? it.ans - 1 : st.focus;
+  h += '<ul>' + it.opts.map((o, j) => {
+    const f = j === fo, x = !o.ok;
+    const txt = it.fmt === 'ab' ? `(A) ${o.A} …… (B) ${o.B}` : o.en;
+    const kr = it.fmt === 'ab' ? (o.Akr || o.Bkr ? `(A) ${o.Akr} · (B) ${o.Bkr}` : '') : o.kr;
+    return `<li data-f="${j}" class="${f ? 'f' : ''}${o.ok ? ' okl' : ''}"><span class="lab">${onum(j + 1)}</span>${o.lab ? `<span class="tag${x ? ' x' : ''}">${esc(o.lab)}</span>` : ''}` +
+      `<div class="ot en">${f ? chunked(txt, o.ev, x, it.fmt === 'ab') : esc(txt)}</div>${kr ? `<span class="okr">${esc(kr)}</span>` : ''}` +
+      (f && o.ev.length ? plines(o.ev, x, it.fmt === 'ab', o) : '') +
+      `<div class="why">${sref(o.why)}</div>${fxLines(o)}</li>`;
+  }).join('') + '</ul>';
+  if (it.fmt === 'ab' && it.frame && it.frame.length) h += '<div class="sgl">요약문 틀 ↔ 본문: ' + it.frame.map((q, i) => `<b class="en">${LET[i]}</b> <span class="en">${esc(q[2])}</span> ← ${circ(q[0])} <span class="en">${esc(q[1])}</span>`).join(' · ') + '</div>';
+  if (it.sig && it.sig.length) h += '<div class="sgl">신호어: ' + it.sig.map(([n, t, note]) => `${circ(n)} <span class="sg en">${esc(t)}</span> — ${esc(note)}`).join(' · ') + '</div>';
+  if (it.orig && it.orig.length) h += '<div class="orig"><h3>바뀌기 전 원문 — 정답은 이 말을 바꿔 쓴 것</h3>' +
+    it.orig.map(([n, t, fr]) => `<div><span class="en">${fr ? esc(t).replace(esc(fr), '<u>' + esc(fr) + '</u>') : esc(t)}</span></div>`).join('') +
+    ((it.map || []).length ? '<div style="margin-top:4px">' + it.map.map(([a, b]) => `<span class="en">${esc(a)}</span> → <span class="en"><b>${esc(b)}</b></span>`).join(' · ') + '</div>' : '') + '</div>';
+  return h;
+}
+function record() {
+  const rows = TYPES.map(t => {
+    const L = IT.filter(x => x.type === t), done = L.filter(x => st.A[x.id] != null), right = done.filter(x => st.A[x.id] === x.ans), wrong = done.filter(x => st.A[x.id] !== x.ans);
+    return `<dt>${t}</dt><dd>${L.length}문항 중 ${done.length}문항 풂 · ${right.length}문항 맞음${wrong.length ? ' · 틀린 문제 ' + wrong.map(x => `<button class="wr" type="button" data-go="${esc(x.id)}">${esc(PN(x.p))}${x.type === '빈칸' ? ' ' + circ(x.bn) : ''}</button>`).join('') : ''}</dd>`;
+  }).join('');
+  const ns = Object.keys(st.S).filter(id => BY[id]).length;
+  return `<h2>내 기록 <span class="qt" style="font-weight:400;font-size:.85em">(유형별 · 지문별에서 처음 푼 답 기준)</span></h2><dl class="rec">${rows}<dt>★ 중요</dt><dd>${ns}문항${ns ? ' — 「★ 모아 풀기」에서 다시 풀어 보세요' : ' — 문제 위 ☆ 중요를 누르면 모여요'}</dd></dl>`;
+}
+function render() {
+  document.documentElement.style.setProperty('--fs', st.fs);
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === '1') === st.show)));
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.view)));
+  $('#kr').setAttribute('aria-pressed', String(st.kr));
+  const ns = Object.keys(st.S).filter(id => BY[id]).length; $('#nst').textContent = ns;
+  const L = listOf(), it = cur(); if (it) st.id = it.id;
+  // 위 칩: 유형 / 지문 / ★
+  if (st.view === 'type') $('#gchips').innerHTML = TYPES.map(t => { const n = IT.filter(x => x.type === t).length, d = IT.filter(x => x.type === t && st.A[x.id] != null).length; return `<button type="button" data-ty="${t}" class="${t === st.ty ? 'cur' : ''}">${t}<small>${d ? d + '/' : ''}${n}</small></button>`; }).join('');
+  else if (st.view === 'pass') $('#gchips').innerHTML = D.order.map(k => { const n = IT.filter(x => x.p === k).length, d = IT.filter(x => x.p === k && st.A[x.id] != null).length; return `<button type="button" data-p="${k}" class="${k === st.p ? 'cur' : ''}" title="${esc(D.passages[k].title)}">${esc(PN(k))}<small>${d ? d + '/' : ''}${n}</small></button>`; }).join('');
+  else $('#gchips').innerHTML = ns ? `<button type="button" id="rclr" class="tb" style="min-height:34px">다시 푼 기록 지우기</button>` : '';
+  $('#vnote').textContent = st.view === 'star' ? '★ 모아 풀기는 처음 푼 답과 따로 기록돼요' : st.view === 'type' ? '유형 하나를 골라 지문 순서대로' : '지문 하나의 문제를 유형별로';
+  $('#qchips').innerHTML = L.map(x => {
+    const a = AM()[x.id], c = a == null ? '' : a === x.ans ? ' ok' : ' no';
+    return `<button type="button" data-q="${esc(x.id)}" class="${it && x.id === it.id ? 'cur' : ''}${st.show ? '' : c}">${st.S[x.id] && st.view !== 'star' ? '<span class="sm">★</span>' : ''}${chipLabel(x)}</button>`;
+  }).join('');
+  const cq = $('#qchips .cur'); if (cq && cq.scrollIntoView && $('#qchips').scrollWidth > $('#qchips').clientWidth) cq.scrollIntoView({block: 'nearest', inline: 'center'});
+  if (!it) {
+    $('#main').innerHTML = `<div class="empty">아직 ★ 중요 문제가 없어요.<br>유형별 · 지문별에서 문제 위 <b>☆ 중요</b>를 누르면 여기 모여, 처음 푼 답과 따로 다시 풀 수 있어요.</div>`;
+    $('#quick').innerHTML = record(); saveLocal(); return;
+  }
+  const R = rev(it), P = D.passages[it.p];
+  const guide = R ? (st.show ? '정답 보이기 상태 — 해설에서 선지를 누르면 그 근거가 본문에 나와요.' : '해설에서 선지를 누르면 그 선지의 근거가 본문에 나와요. <b>남색 실선</b> = 정답 근거 · 빨간 점선 = 오답이 가져온 곳 · 왼쪽 막대 = 문장 전체가 근거.')
+    : it.nokey ? '답을 고르면 정답과 근거가 나와요.' : '<b>① 근거라고 생각하는 문장 번호</b>를 눌러 찍고(여러 개 가능) <b>② 답</b>을 고르세요. 찍지 않고 풀어도 돼요.';
+  $('#main').innerHTML =
+    `<div class="qh"><span class="no">${esc(PN(it.p))}</span><span class="qn">${esc(tname(it))}</span><span class="qt">${SRC[it.src]} ${it.no || ''}번 · ${esc(P.title)}</span><button class="star" id="star" type="button" aria-pressed="${!!st.S[it.id]}">${st.S[it.id] ? '★ 중요' : '☆ 중요'}</button></div>` +
+    `<div class="guide">${guide}</div>` +
+    `<div class="grid"><section class="box psgbox"><h2>본문${it.fmt === 'bl' ? '<span class="lg">이 문제의 지문 — 빈칸 문장은 원문을 바꿔 쓴 것</span>' : ''}</h2>${passage(it)}</section>` +
+    `<div class="right"><section class="box"><h2>문제</h2>${question(it)}</section>` +
+    (R ? `<section class="box exp"><h2>정답 · 근거</h2>${explain(it)}</section>` : '') + '</div></div>' +
+    `<div class="pn"><button id="prev" type="button">← 이전 문제</button><button id="next" type="button">다음 문제 →</button></div>`;
+  $('#quick').innerHTML = st.show
+    ? '<h2>빠른 정답</h2><div class="qcols"><div class="qcol">' + L.map(x => `<div class="qrow${x.id === it.id ? ' cur' : ''}" data-q="${esc(x.id)}"><b>${esc(PN(x.p))}</b><span>${esc(tname(x))}${x.type === '빈칸' ? ' ' + circ(x.bn) : ''} <small style="color:var(--mut)">${SRC[x.src]} ${x.no || ''}번</small></span><span>${onum(x.ans)}${x.fmt === 'c5' ? ' (' + esc(x.combos[x.ans - 1]) + ')' : ''}</span></div>`).join('') + '</div></div>'
+    : record();
+  if (location.hash !== '#' + it.id) history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(it.id));
+  saveLocal();
+}
+function go(d) {
+  const L = listOf(), it = cur(); if (!it) return;
+  const i = L.indexOf(it), j = i + d;
+  if (j >= 0 && j < L.length) { st.id = L[j].id; }
+  else if (st.view === 'type') { const t = TYPES.indexOf(st.ty) + d; if (t < 0 || t >= TYPES.length) return; st.ty = TYPES[t]; const M = listOf(); st.id = (d > 0 ? M[0] : M[M.length - 1]).id; }
+  else if (st.view === 'pass') { const t = D.order.indexOf(st.p) + d; if (t < 0 || t >= D.order.length) return; st.p = D.order[t]; const M = listOf(); st.id = (d > 0 ? M[0] : M[M.length - 1]).id; }
+  else return;
+  st.focus = null; render(); window.scrollTo({top: 0});
+}
+function choose(k) {
+  const it = cur(); if (!it || rev(it)) return;
+  AM()[it.id] = k; st.focus = null; touch(); render();
+}
+function goto(id) {   // 기록 · 해시에서 바로 가기: 그 문제가 든 보기로
+  const x = BY[id]; if (!x) return;
+  if (st.view === 'star' && !st.S[id]) st.view = 'type';
+  if (st.view === 'type') st.ty = x.type; else if (st.view === 'pass') st.p = x.p;
+  st.id = id; st.focus = null;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,.exp li,.qrow'); if (!t) return;
+  const it = cur();
+  if (t.matches('#mode button')) { st.show = t.dataset.m === '1'; st.focus = null; render(); }
+  else if (t.matches('#views button')) { st.view = t.dataset.v; st.focus = null; render(); window.scrollTo({top: 0}); }
+  else if (t.id === 'kr') { st.kr = !st.kr; render(); }
+  else if (t.id === 'fsm' || t.id === 'fsp') { st.fs = Math.round(Math.min(1.6, Math.max(0.8, st.fs + (t.id === 'fsp' ? 0.1 : -0.1))) * 10) / 10; render(); }
+  else if (t.dataset.ty) { st.ty = t.dataset.ty; st.id = null; st.focus = null; render(); }
+  else if (t.dataset.p) { st.p = t.dataset.p; st.id = null; st.focus = null; render(); }
+  else if (t.dataset.q) { st.id = t.dataset.q; st.focus = null; render(); if (t.matches('.qrow')) window.scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (t.dataset.go) { goto(t.dataset.go); render(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (t.id === 'prev') go(-1);
+  else if (t.id === 'next') go(1);
+  else if (t.id === 'star' && it) { if (st.S[it.id]) delete st.S[it.id]; else st.S[it.id] = 1; touch(); render(); }
+  else if (t.id === 'rclr') { if (confirm('★ 모아 풀기에서 다시 푼 답과 근거 찍기를 모두 지울까요? (★ 표시와 처음 푼 답은 그대로)')) { st.R = {}; st.RK = {}; touch(); render(); } }
+  else if (t.id === 'redo' && it) { delete AM()[it.id]; delete PM()[it.id]; st.focus = null; touch(); render(); }
+  else if (t.dataset.o) choose(+t.dataset.o);
+  else if (t.dataset.n && it) {
+    if (rev(it) || it.nokey) return;
+    const n = +t.dataset.n, m = PM(), a = m[it.id] || [];
+    m[it.id] = a.includes(n) ? a.filter(x => x !== n) : a.concat(n).sort((x, y) => x - y);
+    if (!m[it.id].length) delete m[it.id];
+    touch(); render();
+  }
+  else if (t.matches('.exp li') && it) {
+    const f = it.fmt === 'c5' ? t.dataset.f : +t.dataset.f;
+    const def = it.fmt === 'c5' ? null : it.ans - 1;
+    st.focus = (st.focus === f || (st.focus == null && f === def)) && it.fmt === 'c5' ? null : f;
+    render();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test((e.target || {}).tagName || '')) return;
+  if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+  else if (/^[1-5]$/.test(e.key)) choose(+e.key);
+  else if (e.key === 'h' || e.key === 'H') { st.show = !st.show; st.focus = null; render(); }
+  else if (e.key === 'k' || e.key === 'K') { st.kr = !st.kr; render(); }
+  else if (e.key === 's' || e.key === 'S') { const it = cur(); if (it) { if (st.S[it.id]) delete st.S[it.id]; else st.S[it.id] = 1; touch(); render(); } }
+});
+function fromHash() { const id = decodeURIComponent(location.hash.slice(1)); if (BY[id]) goto(id); }
+addEventListener('hashchange', () => { fromHash(); render(); });
+fromHash(); syncLine(); render(); pull();
+})();
+</script>
+</body></html>
