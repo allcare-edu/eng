@@ -39,6 +39,7 @@
   --cP:light-dark(#0B57D0,#8ab4f8);
   --cQ:light-dark(#6B6B00,#d6d66b);
   --cR:light-dark(#5F6368,#bdc1c6);
+  --cZ:light-dark(#9C2A1F,#ff9b8f);
   --sig:light-dark(#D32F2F,#ff8a80);
   --en:"Times New Roman",Tinos,"Liberation Serif",serif;
   --kr:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -151,6 +152,7 @@ a{color:inherit}
 .sn summary{cursor:pointer;font-weight:800;color:var(--ink2)}
 .sn p{margin:6px 0 0;color:var(--ink2)}
 .sn .wr{font-family:var(--en);font-size:14.5px}
+.dtag{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--cZ);border-radius:6px;color:var(--cZ);font-size:11px;font-weight:800;line-height:1.55;vertical-align:1px;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 12px}
 .b{border:2px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:800;min-height:38px}
 .b[aria-pressed=true]{border-color:var(--navy);color:var(--navy)}
@@ -463,7 +465,7 @@ function mustCtl(id, label) {
 function mustRow(s) {
   const mu = s.o.map((o, oi) => [o, oi]).filter(([o]) => MUST.has('u:' + ukey(s.i, o)));
   if (!mu.length) return '';
-  return `<div class="mrow"><span class="ml">필수 문법</span>` + mu.map(([o, oi]) => `<button type="button" class="mu" data-unit="${oi}" style="${cvar(G[o[0]].cat)}">${esc(G[o[0]].name)}<span class="uq">${keyText(s, o)}</span></button>`).join('') + '</div>';
+  return `<div class="mrow"><span class="ml">필수 문법</span>` + mu.map(([o, oi]) => `<button type="button" class="mu" data-unit="${oi}" style="${cvar(G[o[0]].cat)}">${esc(nmOf(o))}${DN(o) ? DTAG : ''}<span class="uq">${keyText(s, o)}</span></button>`).join('') + '</div>';
 }
 function mustBar() {
   if (!TMODE) return; let el = $('#tbar');
@@ -527,7 +529,7 @@ function mustMine() {        // 학생 「내 기록」 맨 위 — 선생님 �
   const s2 = u => { const c = st.chk[ukey(u.s.i, u.o)] || 0; return c === 1 ? '<b class="hd">☑ 헷갈림</b>' : c === 2 ? '<b class="ok">✓ 해결</b>' : '체크 없음'; };
   return `<div class="sec msec"><h4>선생님 필수 — 문장 ${ns.length} · 문법 ${nu.length}</h4><p class="hint" style="margin-top:0">선생님이 「모두 꼭 볼 것」으로 고른 것이에요. 오른쪽은 내 체크 상태예요.</p>` +
     (ns.length ? '<h5>꼭 해석해 볼 문장</h5>' + ns.map(x => `<a class="mrv" href="#s-${x.s.i}"><span class="s">${sLab(x.s.i)}</span><span class="q">${esc(x.s.t.length > 90 ? x.s.t.slice(0, 90) + '…' : x.s.t)}</span><span class="me">${s1(x.s)}</span></a>`).join('') : '') +
-    (nu.length ? '<h5>꼭 알아 둘 문법</h5>' + nu.map(x => `<a class="mrv" href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}" style="${cvar(G[x.u.pid].cat)}"><span class="s">${sLab(x.s.i)}</span><span class="nm">${esc(G[x.u.pid].name)}</span><span class="q">${keyText(x.s, x.u.o)}</span><span class="me">${s2(x.u)}</span></a>`).join('') : '') + '</div>';
+    (nu.length ? '<h5>꼭 알아 둘 문법</h5>' + nu.map(x => `<a class="mrv" href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}" style="${cvar(G[x.u.pid].cat)}"><span class="s">${sLab(x.s.i)}</span><span class="nm">${esc(nmOf(x.u.o))}${DN(x.u.o) ? DTAG : ''}</span><span class="q">${keyText(x.s, x.u.o)}</span><span class="me">${s2(x.u)}</span></a>`).join('') : '') + '</div>';
 }
 function mustT(A, act, all) {   // 원장 집계 「필수」 탭
   const it = mustItems();
@@ -545,7 +547,7 @@ function mustT(A, act, all) {   // 원장 집계 「필수」 탭
     } else {
       const un = A.unit[ukey(x.s.i, x.u.o)], g = G[x.u.pid];
       const who = un ? un.who.map(([p, v]) => (v === 1 ? '<b>' : '') + esc(p.name) + (v === 1 ? '</b>' : '')).join(', ') : '';
-      h += `<div class="tgrp mt" style="${cvar(g.cat)}"><div class="trow"><span class="nm"><span class="mbg">문법</span> ${esc(g.name)} <small>${sLab(x.s.i)}</small><span class="q"> ${keyText(x.s, x.u.o)}</span></span>` +
+      h += `<div class="tgrp mt" style="${cvar(g.cat)}"><div class="trow"><span class="nm"><span class="mbg">문법</span> ${esc(nmOf(x.u.o))}${DN(x.u.o) ? DTAG : ''} <small>${sLab(x.s.i)}</small><span class="q"> ${keyText(x.s, x.u.o)}</span></span>` +
         `<span class="v">${un ? `헷갈림 체크 ${un.n}명 · 아직 <b>${un.open}</b>명 — ${who}` : '헷갈림 체크한 학생 없음'}</span>` +
         `<span class="ma"><a href="#s-${x.s.i}" data-goto="${x.s.i}|${x.u.oi}">열기</a><button type="button" class="mtg" data-must="${esc(x.id)}" aria-pressed="true">빼기</button></span></div></div>`;
     }
@@ -603,6 +605,10 @@ function enWithKeys(s, a, b, k) {
 }
 const nSent = pid => new Set((OCC[pid] || []).map(x => x[0])).size;
 const cvar = cat => `--hc:var(--c${cat})`;
+// 단권화 어법 단위(pid 'dan'): 이름 = 단위마다 적힌 이유(o[7]) · 꼬리표
+const DN = o => !!o && o[0] === 'dan';
+const nmOf = o => DN(o) && o[7] ? o[7] : G[o[0]].name;
+const DTAG = '<span class="dtag">단권화</span>';
 
 function cardsHTML(s) {
   const A = act[s.i]; if (!A) return '';
@@ -616,17 +622,17 @@ function cardsHTML(s) {
          `<p class="one">여기에는 따로 표시한 문법이 없어요. 덩어리 뜻을 확인하고, 어려운 낱말은 사전에서 찾아보세요.</p></div>`;
   } else {
     const oi = A.list[A.cur], o = s.o[oi], g = G[o[0]];
-    h += `<div class="gc" style="${cvar(g.cat)}"><div class="hd"><span class="ct">${esc(CAT[g.cat])}</span><b class="nm">${esc(g.name)}</b></div>` + ckRow(s, oi) +
+    h += `<div class="gc" style="${cvar(g.cat)}"><div class="hd"><span class="ct">${esc(CAT[g.cat])}</span><b class="nm">${esc(nmOf(o))}</b></div>` + ckRow(s, oi) +
          `<div class="q">${enWithKeys(s, o[1], o[2], o[3])}</div>` + (o[4] ? `<div class="nt">${esc(o[4])}</div>` : '') + stHTML(o) +
          `<div class="kr"><span>직독직해</span>${esc(krFor(s, o[1], o[2]))}</div>` + cvHTML(o) +
          `<p class="one">${esc(g.one)}</p>` +
          `<a class="more" href="#g-${hx(g.id)}" data-from="${s.i}">자세히 보기 · 범위 문장 ${nSent(g.id)}개</a>` +
          (ING_CATS.includes(g.cat) ? `<a class="more ingl" href="#ing" data-from="${s.i}">-ing 구별하기</a>` : '') + '</div>';
     if (A.list.length > 1) h += `<div class="alt" style="${cvar(g.cat)}">` + A.list.map((x, j) => j === A.cur ? '' :
-         `<button type="button" data-alt="${j}" style="${cvar(G[s.o[x][0]].cat)}">${esc(G[s.o[x][0]].name)}</button>`).join('') + '</div>';
+         `<button type="button" data-alt="${j}" style="${cvar(G[s.o[x][0]].cat)}">${esc(nmOf(s.o[x]))}</button>`).join('') + '</div>';
   }
-  for (const [a, b, lab, ex, wr] of s.g) if (ov(seg.a, seg.b, a, b))
-    h += `<details class="sn"><summary>시험 포인트 · ${esc(lab)}</summary><p>${esc(ex)}</p>${wr ? `<p class="wr">✗ ${esc(wr)}</p>` : ''}</details>`;
+  for (const [a, b, lab, ex, wr, tg] of s.g) if (ov(seg.a, seg.b, a, b))
+    h += `<details class="sn"><summary>시험 포인트 · ${esc(lab)}${tg ? DTAG : ''}</summary><p>${esc(ex)}</p>${wr ? `<p class="wr">✗ ${esc(wr)}</p>` : ''}</details>`;
   return h;
 }
 
@@ -639,8 +645,8 @@ function sentHTML(s) {
     `<p class="full"><span>전체 해석</span>${esc(s.r)}</p></div>` : '';
   const nck = s.o.filter(o => st.chk[ukey(s.i, o)] === 1).length;
   const gl = O.gl ? `<div class="ulist">` + (s.o.length ? `<p class="uh">해석하다 막힌 문법에 ☐ 체크 → 「내 기록」에서 다시 봐요. 이름을 누르면 설명이 열려요.</p>` + s.o.map((o, oi) => { const g = G[o[0]], c = st.chk[ukey(s.i, o)] || 0;
-      return `<div class="ui${c ? ' c' + c : ''}" style="${cvar(g.cat)}"><button type="button" class="ub" data-uck="${s.i}|${oi}" aria-pressed="${c === 1}" aria-label="${esc(g.name)} 헷갈림 체크">${c === 1 ? '☑' : c === 2 ? '✓' : '☐'}</button>` +
-        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(g.name)}</b><span class="uq">${keyText(s, o)}</span></button>${mustCtl('u:' + ukey(s.i, o))}</div>`; }).join('')
+      return `<div class="ui${c ? ' c' + c : ''}" style="${cvar(g.cat)}"><button type="button" class="ub" data-uck="${s.i}|${oi}" aria-pressed="${c === 1}" aria-label="${esc(nmOf(o))} 헷갈림 체크">${c === 1 ? '☑' : c === 2 ? '✓' : '☐'}</button>` +
+        `<button type="button" class="un" data-unit="${oi}"><span class="ug">${esc(CAT[g.cat])}</span><b>${esc(nmOf(o))}</b><span class="uq">${keyText(s, o)}</span></button>${mustCtl('u:' + ukey(s.i, o))}</div>`; }).join('')
     : '<span class="empty">표시한 문법이 없는 쉬운 문장이에요.</span>') + '</div>' : '';
   const pon = playing && playing.sid === s.i;
   return `<div class="sh"><div class="nocol"><span class="no">${CIRC[s.n - 1] || s.n}</span>${MUST.has('s:' + s.i) ? '<span class="msb">필수</span>' : ''}<button type="button" class="pl${pon ? ' on' : ''}" data-play="${s.i}" aria-label="문장 듣기">${pon ? '■' : '▶'}</button></div><div class="en" style="${hc}">${renderEn(s, {mark: st.opt.mark, chunk: st.opt.chunk, bone: st.opt.bone, hl})}</div></div>` +
@@ -713,7 +719,7 @@ function gramPage(pid, from) {
     const s = S[sid], os = bySid[sid].map(i => s.o[i]);
     const P = PIDX[sid.split('-')[0]];
     if (P.k !== lastP) { items += `<div class="grp">${esc(P.s)} · ${esc(P.kr)}</div>`; lastP = P.k; }
-    const notes = os.map(o => o[4]).filter(Boolean);
+    const notes = os.map(o => DN(o) && o[7] ? o[4] + ' — ' + o[7] : o[4]).filter(Boolean);
     items += `<div class="oi" data-sid="${sid}"><div class="meta"><button type="button" class="pl sm" data-play="${sid}" aria-label="문장 듣기">▶</button><span>${esc(P.s)} ${CIRC[s.n - 1] || s.n}</span>` +
       `<button type="button" class="tb" data-tr="${sid}">해석 보기</button><a class="go" href="#s-${sid}">연습하러 가기 →</a></div>` +
       `<div class="en">${renderEn(s, {hl: os.map(o => [o[1], o[2], o[3]])})}</div>` +
@@ -893,7 +899,7 @@ function tRender() {
     body = ss.length ? ss.map(({sid, se, n, h}) => { const s = S[sid], o = TV.open === 's:' + sid;
       const units = Object.values(A.unit).filter(u => u.u.s.i === sid).sort((a, b) => b.n - a.n);
       return `<div class="tgrp"><button type="button" class="trow" data-topen="s:${sid}" aria-expanded="${o}"><span class="nm">${sLab(sid)}<span class="q"> ${esc(s.t.length > 80 ? s.t.slice(0, 80) + '…' : s.t)}</span></span><span class="v">체크 ${n}명 · ★ ${h}명</span></button>` +
-        (o ? `<div class="tdet">${units.length ? '<h6>체크된 문법</h6>' + units.map(u => `<div class="ln" style="${cvar(G[u.u.pid].cat)}"><span class="s">${esc(G[u.u.pid].name)}</span><span class="q">${keyText(s, u.u.o)}</span><span class="w">${u.n}명 — ${u.who.map(([x, v]) => (v === 1 ? '<b>' : '') + esc(x.name) + (v === 1 ? '</b>' : '')).join(', ')}</span></div>`).join('') : ''}` +
+        (o ? `<div class="tdet">${units.length ? '<h6>체크된 문법</h6>' + units.map(u => `<div class="ln" style="${cvar(G[u.u.pid].cat)}"><span class="s">${esc(nmOf(u.u.o))}</span><span class="q">${keyText(s, u.u.o)}</span><span class="w">${u.n}명 — ${u.who.map(([x, v]) => (v === 1 ? '<b>' : '') + esc(x.name) + (v === 1 ? '</b>' : '')).join(', ')}</span></div>`).join('') : ''}` +
           (h ? `<h6>★ 어려움</h6><div class="pp">${se.hard.map(x => `<span>${tWho(x, all)}</span>`).join('')}</div>` : '') + `<a class="ln" href="#s-${sid}"><span class="s">문장 열기 →</span></a></div>` : '') + '</div>'; }).join('')
       : '<p class="empty">아직 체크한 문장이 없어요.</p>';
   } else {
@@ -1046,7 +1052,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange', route);
 
 async function load() {
-  const r = await fetch('data.json'); if (!r.ok) throw new Error(r.status);
+  const r = await fetch('data.json?v=1212'); if (!r.ok) throw new Error(r.status);
   const rd = r.body && r.body.getReader ? r.body.getReader() : null;
   if (!rd) return r.json();
   const parts = []; let n = 0;
