@@ -118,7 +118,7 @@ h3.sec::after{content:"";flex:1;border-bottom:1.5px solid var(--line)}
 .elm{font-size:13px;color:var(--ink2);line-height:1.6}
 .elm>b{color:var(--mute);margin-right:6px;font-size:12px}
 .elm .elb{height:18px;min-width:18px;line-height:14px;font-size:11px;border-width:1.5px;border-radius:5px;margin:0 1px;padding:0 2px}
-/* 주제 요소 퀴즈(원장 12/12): 처음엔 표시를 숨김 — 줄 끝 [요소]를 누르면 그 줄만, 맨 위 「요소 보기」를 켜면 전부 */
+/* 주제 요소 퀴즈(원장 12/12): 처음엔 표시를 숨김 — 줄 끝 [요소]를 누르면 그 줄만, 맨 위 「분석」(12/12 09:06 「요소 보기」에서 이름 바꿈)을 켜면 전부 */
 body:not(.elon) .elq:not(.elshow) .el{border:0;padding:0;border-image:none}
 body:not(.elon) .elq:not(.elshow) .elk,body:not(.elon) .elq:not(.elshow) .elm{display:none}
 body:not(.elon) .elx:not(.elshow) .elr{display:none}
@@ -732,7 +732,7 @@ function srcTag(src){ const s = [...new Set((src||[]).map(u => u.startsWith('top
 let ELP = null;                                   // 지금 그리는 지문(catBlock·itemsOf가 정함)
 const ELC = {A: 'a', B: 'b', C: 'c'};
 const ELSUB = {Ca: 'C-ⓐ', Cb: 'C-ⓑ'};                 // 대조 C가 A 쪽·B 쪽으로 나뉠 때(원장 12/11)
-// 퀴즈(원장 12/12): 표시는 처음엔 숨김 — 줄 끝 [요소](.elt)를 누르면 그 줄(.elq)만 .elshow, 맨 위 「요소 보기」는 body.elon
+// 퀴즈(원장 12/12): 표시는 처음엔 숨김 — 줄 끝 [요소](.elt)를 누르면 그 줄(.elq)만 .elshow, 맨 위 「분석」은 body.elon
 const ELT = '<button type="button" class="elt" aria-pressed="false" aria-label="주제 요소 보기">요소</button>';
 function elHas(id){ const t = ELP && ELP.el && ELP.el.tags && ELP.el.tags[id]; return !!(t && t.length); }
 function elBpHas(id){ const T = ELP && ELP.el && ELP.el.tags; if (!T) return false; const p = 'bp:' + id + ':'; return Object.keys(T).some(k => k.startsWith(p) && T[k].length); }
@@ -944,7 +944,7 @@ function render(k){
   const P = DATA[k]; LS.k = k; save(); VIEW = 'pass'; document.getElementById('colb').setAttribute('aria-pressed', 'false');
   document.querySelectorAll('.pc').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const cats = CAT.filter(([c]) => P.dae[c] && (c === '함의' ? P.imp.length : c === '요약' ? P.summ.length + (P.sumd || []).length : P.dae[c].ok.length + P.dae[c].wr.length + P.dae[c].extra.length + (P.dae[c].dan || []).length));
-  const tg = `<span class="togs"><button class="tg" id="tkr" aria-pressed="${!document.body.classList.contains('nokr')}">해석 보기</button><button class="tg" id="tx" aria-pressed="${!document.body.classList.contains('nox')}">오답 보기</button>${P.el && P.el.defs && P.el.defs.length ? `<button class="tg" id="tel" aria-pressed="${document.body.classList.contains('elon')}">요소 보기</button>` : ''}</span>`;
+  const tg = `<span class="togs"><button class="tg" id="tkr" aria-pressed="${!document.body.classList.contains('nokr')}">해석 보기</button><button class="tg" id="tx" aria-pressed="${!document.body.classList.contains('nox')}">오답 보기</button>${P.el && P.el.defs && P.el.defs.length ? `<button class="tg" id="tel" aria-pressed="${document.body.classList.contains('elon')}">분석</button>` : ''}</span>`;
   let hd = `<div class="phead"><div class="phr"><span class="lab">${esc(P.label.replace(/^\d+\s*/, ''))}</span>${tg}</div><h2>${esc(P.title || '')}</h2>` + vtRow(k);
   hd += `<div class="jump"><button class="pa" data-all="1" type="button">▶ 원문 전체 듣기</button>` + cats.map(([c, n]) => `<a href="#c-${c}">${n}</a>`).join('') + `<a href="#sl-${k}">문장별 정리</a></div></div>`;
   document.getElementById('phd').innerHTML = hd;
