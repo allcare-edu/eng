@@ -198,14 +198,19 @@ const SYNC = !!(SCODE && TAPI[SCLS] && /^[a-z0-9]{4,12}$/.test(SCODE));
 (function () { const f = {g1s: 'g1', hwa: 'hwa', wol: 'wol', g2s: 'g2'}[SCLS], a = $('#home');
   if (f && /^[a-z0-9]{4,12}$/.test(SCODE)) { a.href = '/eng/' + f + '?s=' + encodeURIComponent(SCODE); a.hidden = false; } })();
 let D;
-try { D = await fetch('data.json?v=12121507').then(r => { if (!r.ok) throw 0; return r.json(); }); }
+// 2026-12-13 ?d=fpil = 김유나 「Final 필수」 문항(학습현황 앱이 김유나 카드에만 붙임)
+const DF = QS.get('d') === 'fpil';
+try { D = await fetch((DF ? 'data_fpil.json' : 'data.json') + '?v=12131930').then(r => { if (!r.ok) throw 0; return r.json(); }); }
 catch (e) { $('#main').innerHTML = '<p class="qt">문제를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; return; }
 const IT = D.items, BY = {}; IT.forEach(x => { BY[x.id] = x; });
+if (DF) { document.title = 'Final 필수 - 근거찾기 · 고1'; const h1 = document.querySelector('header h1'); if (h1) h1.innerHTML = '<i>✦</i>Final 필수 <span>- 근거찾기</span><small>고1</small>'; }
 const PN = k => D.passages[k].name;
 const circ = n => n <= 10 ? String.fromCharCode(0x2775 + n) : n <= 20 ? String.fromCharCode(0x24EB + n - 11) : '(' + n + ')';   // ❶❷…⓫⓬ (문장 번호)
 const onum = n => '①②③④⑤'[n - 1];
 const sref = t => esc(t).replace(/[①-⑳]/g, c => circ(c.charCodeAt(0) - 0x245F));   // 해설 속 ①~⑳은 본문 문장 번호 → ❶
-const SRC = {'1차': '지문세트 1차', '2차': '지문세트 2차', '빈칸': '빈칸 변형'};
+const SRC = {'1차': '지문세트 1차', '2차': '지문세트 2차', '빈칸': '빈칸 변형', 'P': 'Final 필수 지문별', 'PM1': 'Final 필수 모의 1회', 'PM2': 'Final 필수 모의 2회', 'PM3': 'Final 필수 모의 3회'};
+for (let i = 1; i <= 10; i++) SRC['F' + i] = 'Final ' + i + '회';   // 2026-12-13 Final 1~10회 문항 추가
+const SSH = {'P': '필수', 'PM1': '필수 모의1', 'PM2': '필수 모의2', 'PM3': '필수 모의3'}; for (let i = 1; i <= 10; i++) SSH['F' + i] = 'Final ' + i;
 const SUB = {'보기불일치': '〈보기〉 불일치', '보기일치': '〈보기〉 일치', '불일치': '내용 불일치', '일치': '내용 일치', '대답불가': '대답할 수 없는 질문', '언급X': '언급되지 않은 것'};
 const tname = it => it.type === '내용일치' ? (SUB[it.sub] || '내용일치') : it.type;
 const TYPES = ['주제', '제목', '요지', '함의', '요약', '빈칸', '내용일치'].filter(t => IT.some(x => x.type === t));
@@ -258,7 +263,7 @@ async function pull() {
 }
 
 // ── 목록 ──
-const TORD = t => TYPES.indexOf(t), SORD = {'1차': 0, '2차': 1, '빈칸': 2};
+const TORD = t => TYPES.indexOf(t), SORD = {'1차': 0, '2차': 1, '빈칸': 2, 'P': 13, 'PM1': 14, 'PM2': 15, 'PM3': 16}; for (let i = 1; i <= 10; i++) SORD['F' + i] = 2 + i;
 const byType = (a, b) => TORD(a.type) - TORD(b.type) || SORD[a.src] - SORD[b.src] || (a.bn || 0) - (b.bn || 0) || (a.no || 0) - (b.no || 0);
 const listOf = () => st.view === 'type' ? IT.filter(x => x.type === st.ty) : st.view === 'pass' ? IT.filter(x => x.p === st.p).sort(byType) : IT.filter(x => st.S[x.id]);
 const AM = () => st.view === 'star' ? st.R : st.A;         // ★ 모아 풀기는 따로 다시 푼 답
@@ -268,12 +273,12 @@ const rev = it => st.show || AM()[it.id] != null;
 function chipLabel(x) {
   if (st.view === 'type') {
     const same = IT.filter(y => y.type === x.type && y.p === x.p);
-    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : x.src) : '';
+    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : (SSH[x.src] || x.src)) : '';
     return esc(PN(x.p)) + (sub ? `<small>${sub}</small>` : '');
   }
   if (st.view === 'pass') {
     const same = IT.filter(y => y.type === x.type && y.p === x.p);
-    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : x.src) : '';
+    const sub = same.length > 1 ? (x.type === '빈칸' ? circ(x.bn) : (SSH[x.src] || x.src)) : '';
     return esc(x.type) + (sub ? `<small>${sub}</small>` : '');
   }
   return esc(PN(x.p)) + `<small>${esc(x.type)}${x.type === '빈칸' ? ' ' + circ(x.bn) : ''}</small>`;
