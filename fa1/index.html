@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="https://allcare-edu.github.io/icon.png">
-<title>고1 Final 오답 분석 · 원장</title>
+<title>고1 오답 분석 · 원장</title>
 <style>
 /* 고1 Final 모의고사 1~3회 오답 분석 (2026-12-13) — 수업에서 더 설명할 지문·문항·근거 문장. Final 원장 대시보드 안에서 엶(원장키). 학생 화면 아님 */
 :root{--ink:#1d2433;--ink2:#3c4656;--sub:#5b6474;--line:#dfe3ea;--bg:#fff;--red:#C62828;--navy:#1F3864;--gold:#B8860B;--ok:#1B7F3B;--warn:#B45309;
@@ -60,8 +60,8 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
 </style></head><body>
 <div class="tbar" id="tbar"></div>
 <div class="wrap">
-  <h1>고1 Final 모의고사 1~3회 — 더 설명할 지문 · 문항 · 근거 문장</h1>
-  <p class="lead">학생들이 학습현황 앱에 입력한 Final 답(회차마다 마지막 입력)으로 문항마다 틀린 비율을 셉니다. 처음엔 <b>내용 문항만</b>(대의·함의·빈칸·순서·삽입·무관·내용일치·요약, 어법·어휘 빼고) 보여 줘요. 많이 틀린 지문부터, 그 지문에서 틀린 문항과 <b>정답 근거 문장</b>을 보여 줘요. 원장 화면에만 보입니다.</p>
+  <h1>고1 직접 만든 문제 오답 — 더 설명할 지문 · 문항 · 근거 문장</h1>
+  <p class="lead">학생들이 학습현황 앱에 입력한 <b>모든 직접 만든 문제</b>(Final · Pre-Final · 지문세트 · 지문세트 2차 · 어법 변형 등, 3STEP 제외)의 오답(회차마다 마지막 입력)으로 지문·문항마다 틀린 비율을 셉니다. 처음엔 <b>내용 문항만</b>(어법·어휘·서술형 빼고) 보여 줘요. 근거 문장은 Final 문항에 붙어 있어요. 원장 화면에만 보입니다.</p>
   <div class="ctl" id="ctl"></div>
   <div id="main"><div class="empty">불러오는 중…</div></div>
 </div>
@@ -76,25 +76,32 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     wol: 'https://script.google.com/macros/s/AKfycbwq4uCQD1Fvm1h2IumOB8_HJ4jkmZYfhidkMbBH5S4R_ZJVcyoLqXVWwV-M_v9_CmUk0Q/exec'
   };
   var CLS = [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']], CN = {}; CLS.forEach(function (c) { CN[c[0]] = c[1]; });
-  var D = {}, AT = '', CF = 'all', RF = 'all', MIN = 0, TF = 'content';   // TF: content = 내용 문항만(어법·어휘 빼기)
-  try { var o = JSON.parse(localStorage.getItem('allcare-fa1') || '{}'); if (o.c) CF = o.c; if (o.r) RF = o.r; if (o.m != null) MIN = o.m; if (o.t) TF = o.t; } catch (e) {}
-  function keep() { try { localStorage.setItem('allcare-fa1', JSON.stringify({ c: CF, r: RF, m: MIN, t: TF })); } catch (e) {} }
+  var EV = {}; META.items.forEach(function (m) { EV[m.r + '-' + m.n] = m; });   // Final 근거 문장
+  var CONTENT_OUT = /어법|어휘|서술형/;
+  var D = {}, AT = '', CF = 'all', SF = 'all', MIN = 0, TF = 'content';
+  try { var o = JSON.parse(localStorage.getItem('allcare-fa1b') || '{}'); if (o.c) CF = o.c; if (o.s) SF = o.s; if (o.m != null) MIN = o.m; if (o.t) TF = o.t; } catch (e) {}
+  function keep() { try { localStorage.setItem('allcare-fa1b', JSON.stringify({ c: CF, s: SF, m: MIN, t: TF })); } catch (e) {} }
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hms() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  var TAG2K = { '교①': 'T1', '교②': 'T2', '교③': 'T3' };
+  function pk(tag) { tag = String(tag || '').trim(); return TAG2K[tag] || (/^\d\d$/.test(tag) ? tag : ''); }
   function plab(k) { return /^T\d$/.test(k) ? '교과서 ' + '①②③'[+k.slice(1) - 1] : '지문 ' + k; }
+  function sname(st) { return st.key === 'Final' ? 'Final' : st.key === 'PreFinal' ? 'Pre-Final' : (st.sname || st.label || st.key).replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+  function skip(st) { return /3STEP|STEP/i.test(st.key + ' ' + (st.label || '')) || st.mode === 'check'; }
   function api(cid, fn, args) {
     return fetch(SRV[cid], { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
       .then(function (r) { return r.json(); }).then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
   }
+  function allSets() { var seen = {}, out = []; CLS.forEach(function (c) { var d = D[c[0]]; (d && d.sets || []).forEach(function (st) { if (!skip(st) && !seen[st.key]) { seen[st.key] = 1; out.push([st.key, sname(st)]); } }); }); return out; }
   function bar() {
     var errs = CLS.filter(function (c) { return D[c[0]] && D[c[0]].err; });
     var s = !AT ? ['', '학생 입력 불러오는 중…'] : errs.some(function (c) { return /키/.test(D[c[0]].err); }) ? ['err', '⚠ 원장 키가 맞지 않아요'] :
       errs.length ? ['err', '⚠ ' + errs.map(function (c) { return CN[c[0]]; }).join('·') + ' 반을 읽지 못했어요'] : ['ok', '☁ 학생 입력 ' + AT + ' 기준'];
     var st = AT ? stats() : null, top = st ? st.pass.slice(0, 3).map(function (p) { return p.k; }).join('·') : '';
-    var html = '<div class="in"><b class="tt">원장 · Final 오답 분석</b><span class="tst ' + s[0] + '">' + esc(s[1]) + '</span>' +
-      '<span class="tn">' + (top ? '먼저 설명할 지문 <b>' + esc(top) + '</b>' : 'Final 1~3회') + '</span><span class="sp"></span>' +
+    var html = '<div class="in"><b class="tt">원장 · 오답 분석(직접 만든 문제)</b><span class="tst ' + s[0] + '">' + esc(s[1]) + '</span>' +
+      '<span class="tn">' + (top ? '먼저 설명할 지문 <b>' + esc(top) + '</b>' : '직접 만든 문제') + '</span><span class="sp"></span>' +
       '<button class="tb" type="button" data-rl="1">↻ 학생 입력 다시 읽기</button></div>';
     var el = $('#tbar'); if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
   }
@@ -104,37 +111,48 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
       return api(c[0], 'apiAnAll', [KEY]).then(function (r) { D[c[0]] = r || {}; }, function (e) { D[c[0]] = { err: String((e && e.message) || e) }; });
     })).then(function () { AT = hms(); bar(); render(); });
   }
-  // 문항별: 응답(그 회차를 입력한 학생) · 틀린 학생
+  // 문항(문제집·회차·번호)마다 응답한 학생 · 틀린 학생 — 반마다 그 반 문제집 정보로 셈
   function stats() {
     var cls = CLS.filter(function (c) { return CF === 'all' || CF === c[0]; });
-    var resp = { 1: [], 2: [], 3: [] }, wrong = {};
+    var IT = {}, nSet = {};
     cls.forEach(function (c) {
-      var d = D[c[0]]; if (!d || !d.recs) return;
+      var d = D[c[0]]; if (!d || !d.recs || !d.sets) return;
       var nm = {}; (d.students || []).forEach(function (s) { nm[s.code] = s.name; });
+      var types = d.types || [], SETS = {};
+      d.sets.forEach(function (st) { if (!skip(st) && (SF === 'all' || SF === st.key)) SETS[st.key] = st; });
+      var resp = {};
       d.recs.forEach(function (r) {
-        if (r.key !== 'Final' || !(r.bi >= 0 && r.bi <= 2) || !nm[r.code]) return;
-        var R = r.bi + 1, who = nm[r.code] + (CF === 'all' ? '(' + CN[c[0]] + ')' : '');
-        resp[R].push(who);
-        (r.nums || []).forEach(function (n) { var id = R + '-' + n; (wrong[id] = wrong[id] || []).push(who); });
+        var st = SETS[r.key]; if (!st || !nm[r.code]) return;
+        var b = (st.blocks || [])[r.bi]; if (!b) return;
+        var who = nm[r.code] + (CF === 'all' ? '(' + CN[c[0]] + ')' : '');
+        var ps = String(st.p || '').split(','), ts = String(st.t || '').split(','), wrong = {};
+        (r.nums || []).forEach(function (n) { wrong[n] = 1; });
+        for (var id = b.from; id <= b.to; id++) {
+          var n = id - b.base; if (b.items && b.items.indexOf(n) < 0) continue;
+          var k = pk(ps[id - 1]); if (!k) continue;
+          var ty = types[+ts[id - 1]] || '';
+          if (TF === 'content' && CONTENT_OUT.test(ty)) continue;
+          var key = st.key + '|' + r.bi + '|' + n;
+          var it = IT[key] = IT[key] || { set: st.key, sn: sname(st), bi: r.bi, short: b.short, n: n, k: k, ty: ty, N: 0, w: [] };
+          it.N++; if (wrong[n]) it.w.push(who);
+        }
+        nSet[st.key] = 1;
       });
     });
-    var items = META.items.filter(function (m) { return (RF === 'all' || String(m.r) === RF) && (TF === 'all' || (m.st !== '어법' && m.st !== '어휘')); }).map(function (m) {
-      var w = wrong[m.r + '-' + m.n] || [], N = resp[m.r].length;
-      return { m: m, w: w, N: N, rate: N ? w.length / N : 0 };
-    });
+    var items = Object.keys(IT).map(function (x) { var it = IT[x]; it.rate = it.N ? it.w.length / it.N : 0; return it; });
     var byP = {};
-    items.forEach(function (x) { var p = byP[x.m.k] = byP[x.m.k] || { k: x.m.k, its: [], W: 0, N: 0 }; p.its.push(x); p.W += x.w.length; p.N += x.N; });
-    var pass = Object.keys(byP).map(function (k) { var p = byP[k]; p.rate = p.N ? p.W / p.N : 0; p.its.sort(function (a, b) { return b.rate - a.rate || a.m.r - b.m.r || a.m.n - b.m.n; }); return p; })
+    items.forEach(function (x) { var p = byP[x.k] = byP[x.k] || { k: x.k, its: [], W: 0, N: 0, sets: {} }; p.its.push(x); p.W += x.w.length; p.N += x.N; var s = p.sets[x.sn] = p.sets[x.sn] || [0, 0]; s[0] += x.w.length; s[1] += x.N; });
+    var pass = Object.keys(byP).map(function (k) { var p = byP[k]; p.rate = p.N ? p.W / p.N : 0; p.its.sort(function (a, b) { return b.rate - a.rate || b.w.length - a.w.length; }); return p; })
       .filter(function (p) { return p.N; }).sort(function (a, b) { return b.rate - a.rate || b.W - a.W; });
-    var tot = items.filter(function (x) { return x.N; });
-    return { resp: resp, items: items, pass: pass, hard: tot.filter(function (x) { return x.rate >= 0.5; }).sort(function (a, b) { return b.rate - a.rate; }) };
+    return { items: items, pass: pass, hard: items.filter(function (x) { return x.N >= 2 && x.rate >= 0.5; }), sets: Object.keys(nSet) };
   }
   function pct(x) { return Math.round(x * 100) + '%'; }
   function rcls(x) { return x >= 0.5 ? 'h' : x >= 0.3 ? 'm' : 'l'; }
   function evHTML(ev) { return esc(ev).replace(/([A-Za-z][A-Za-z ,'’;:\-—–"“”()….?!]{18,})/g, '<span class="en">$1</span>'); }
   function ctl() {
+    var sets = AT ? allSets() : [];
     var h = '<div class="seg" role="group" aria-label="반">' + [['all', '전체']].concat(CLS).map(function (c) { return '<button type="button" data-cf="' + c[0] + '" aria-pressed="' + (CF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
-      '<div class="seg" role="group" aria-label="회차">' + [['all', '1~3회'], ['1', '1회'], ['2', '2회'], ['3', '3회']].map(function (c) { return '<button type="button" data-rf="' + c[0] + '" aria-pressed="' + (RF === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="문제집">' + [['all', '문제집 모두']].concat(sets).map(function (c) { return '<button type="button" data-sf="' + esc(c[0]) + '" aria-pressed="' + (SF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="seg" role="group" aria-label="유형">' + [['content', '내용 문항만'], ['all', '어법·어휘 포함']].map(function (c) { return '<button type="button" data-tf="' + c[0] + '" aria-pressed="' + (TF === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       '<div class="seg" role="group" aria-label="보일 문항">' + [[0, '문항 모두'], [0.3, '30% 이상'], [0.5, '50% 이상']].map(function (c) { return '<button type="button" data-min="' + c[0] + '" aria-pressed="' + (MIN === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
     var el = $('#ctl'); if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
@@ -145,24 +163,24 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     if (!KEY) { m.innerHTML = '<div class="empty">원장 주소로 열어 주세요.</div>'; return; }
     if (!AT) { m.innerHTML = '<div class="empty">학생 입력 불러오는 중…</div>'; return; }
     var st = stats(), h = '';
-    h += '<div class="sum">' + [1, 2, 3].map(function (r) { return '<span>' + r + '회 입력 <b>' + st.resp[r].length + '</b>명</span>'; }).join('') +
-      '<span>오답률 50% 이상 문항 <b>' + st.hard.length + '</b>개</span></div>';
+    var totN = st.items.reduce(function (a, x) { return a + x.N; }, 0), totW = st.items.reduce(function (a, x) { return a + x.w.length; }, 0);
+    h += '<div class="sum"><span>문항 <b>' + st.items.length + '</b>개 · 응답 <b>' + totN + '</b>건</span><span>전체 오답률 <b>' + (totN ? pct(totW / totN) : '—') + '</b></span><span>오답률 50% 이상 문항 <b>' + st.hard.length + '</b>개</span></div>';
     if (!st.pass.length) { m.innerHTML = h + '<div class="empty">아직 입력한 학생이 없어요.</div>'; return; }
-    h += '<h2>지문별 설명 순서 (많이 틀린 지문부터)</h2><table class="rank"><thead><tr><th>순서</th><th>지문</th><th class="hide">내용</th><th>틀린 비율</th><th>많이 틀린 문항</th></tr></thead><tbody>' +
+    h += '<h2>지문별 설명 순서 (많이 틀린 지문부터)</h2><table class="rank"><thead><tr><th>순서</th><th>지문</th><th class="hide">내용</th><th>틀린 비율</th><th>문제집별</th><th class="hide">많이 틀린 문항</th></tr></thead><tbody>' +
       st.pass.map(function (p, i) {
-        var top = p.its.filter(function (x) { return x.N && x.rate >= 0.3; }).slice(0, 4).map(function (x) { return x.m.r + '회 ' + x.m.n + '번 ' + x.m.st + ' ' + pct(x.rate); }).join(' · ') || '—';
-        return '<tr><td class="r">' + (i + 1) + '</td><td><a href="#p-' + esc(p.k) + '">' + esc(plab(p.k)) + '</a></td><td class="hide">' + esc(META.titles[p.k] || '') + '</td><td class="r"><span class="bar"><i style="width:' + Math.round(p.rate * 100) + '%"></i></span>' + pct(p.rate) + '</td><td>' + esc(top) + '</td></tr>';
+        var bys = Object.keys(p.sets).map(function (k) { var s = p.sets[k]; return k + ' ' + pct(s[0] / s[1]); }).join(' · ');
+        var top = p.its.filter(function (x) { return x.N >= 2 && x.rate >= 0.3; }).slice(0, 3).map(function (x) { return x.sn + ' ' + x.short + ' ' + x.n + '번 ' + x.ty + ' ' + pct(x.rate); }).join(' · ') || '—';
+        return '<tr><td class="r">' + (i + 1) + '</td><td><a href="#p-' + esc(p.k) + '">' + esc(plab(p.k)) + '</a></td><td class="hide">' + esc(META.titles[p.k] || '') + '</td><td class="r"><span class="bar"><i style="width:' + Math.round(p.rate * 100) + '%"></i></span>' + pct(p.rate) + ' <small>(' + p.W + '/' + p.N + ')</small></td><td>' + esc(bys) + '</td><td class="hide">' + esc(top) + '</td></tr>';
       }).join('') + '</tbody></table>';
-    h += '<h2>지문마다 — 틀린 문항과 정답 근거 문장</h2>';
+    h += '<h2>지문마다 — 틀린 문항, 틀린 학생, 근거 문장(Final)</h2>';
     st.pass.forEach(function (p) {
-      var its = p.its.filter(function (x) { return x.N && x.rate >= MIN; });
+      var its = p.its.filter(function (x) { return x.rate >= MIN && (x.w.length || MIN === 0); });
       if (!its.length) return;
       h += '<div class="pc' + (p.rate >= 0.4 ? ' hot' : '') + '" id="p-' + esc(p.k) + '"><div class="ph"><span class="pk">' + esc(plab(p.k)) + '</span><span class="pt">' + esc(META.titles[p.k] || '') + '</span><span class="pr">틀린 비율 ' + pct(p.rate) + ' (' + p.W + '/' + p.N + ')</span></div>' +
         its.map(function (x) {
-          var mm = x.m;
-          return '<div class="it"><div class="rw"><span class="no">' + mm.r + '회 ' + mm.n + '번</span><span class="ty">' + esc(mm.st) + '</span><span class="rt ' + rcls(x.rate) + '">' + pct(x.rate) + ' (' + x.w.length + '/' + x.N + '명)</span><span class="who">' + esc(x.w.join(', ')) + '</span></div>' +
-            '<div class="ev">' + evHTML(mm.ev) + '</div>' +
-            (mm.ex && mm.ex.length ? '<details><summary>정답 ' + '①②③④⑤'[mm.a - 1] + ' · 선지 해설</summary><ul>' + mm.ex.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>';
+          var ev = x.set === 'Final' ? EV[(x.bi + 1) + '-' + x.n] : null;
+          return '<div class="it"><div class="rw"><span class="no">' + esc(x.sn + ' ' + x.short + ' ' + x.n + '번') + '</span><span class="ty">' + esc(x.ty || '—') + '</span><span class="rt ' + rcls(x.rate) + '">' + pct(x.rate) + ' (' + x.w.length + '/' + x.N + '명)</span><span class="who">' + esc(x.w.join(', ')) + '</span></div>' +
+            (ev ? '<div class="ev">' + evHTML(ev.ev) + '</div>' + (ev.ex && ev.ex.length ? '<details><summary>정답 ' + '①②③④⑤'[ev.a - 1] + ' · 선지 해설</summary><ul>' + ev.ex.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : '') : '') + '</div>';
         }).join('') + '</div>';
     });
     m.innerHTML = h;
@@ -171,7 +189,7 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.dataset.rl) { load(); return; }
     if (t.dataset.cf) { CF = t.dataset.cf; keep(); bar(); render(); return; }
-    if (t.dataset.rf) { RF = t.dataset.rf; keep(); bar(); render(); return; }
+    if (t.dataset.sf) { SF = t.dataset.sf; keep(); bar(); render(); return; }
     if (t.dataset.min != null) { MIN = +t.dataset.min; keep(); render(); return; }
     if (t.dataset.tf) { TF = t.dataset.tf; keep(); bar(); render(); return; }
   });
