@@ -27,7 +27,7 @@ header{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px
 .top .rl{appearance:none;-webkit-appearance:none;border:1px solid #c9d3e6;background:#fff;color:var(--cob);border-radius:8px;padding:2px 10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer}
 .top .rl:disabled{opacity:.5;cursor:default}
 .top a.pop{font-size:12.5px;color:var(--cob);text-decoration:none;border:1px solid #c9d3e6;border-radius:8px;padding:3px 9px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:3fr 4fr 2fr;gap:10px;max-width:1400px;margin:8px auto 0}
+.tabs{display:grid;grid-template-columns:4fr 4fr 2fr;gap:10px;max-width:1400px;margin:8px auto 0}
 .card .at{font-size:12px;color:var(--ink);font-weight:700}
 @media(max-width:620px){.card.cA .ln{display:none}}
 .gl{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 0 3px 2px;letter-spacing:.2px}
@@ -82,6 +82,7 @@ main iframe.on{display:block}
     { id: 'theme1', g: 'g1', nm: '주제', kind: 'theme' },
     { id: 'gram1', g: 'g1', nm: '문법', kind: 'gram' },
     { id: 'pf1', g: 'g1', nm: 'Pre-Final', kind: 'pf' },        // 12-12 학생 오답 보며 ★ 중요(원장 화면에만)
+    { id: 'reset1', g: 'g1', nm: '답 초기화', kind: 'reset' },  // 12-13 학생이 입력한 답(Final·Pre-Final)을 회차별로 지움 — 반 서버 apiRecAll · apiRecReset
     { id: 'theme2', g: 'g2', nm: '주제', kind: 'theme' },
     { id: 'gram2', g: 'g2', nm: '문법', kind: 'gram' },
     { id: 'table2', g: 'g2', nm: '표 완성', kind: 'table' },    // 12-12 반드시 다시 볼 문제 「필수」(학생 화면에 보임)
@@ -111,7 +112,7 @@ main iframe.on{display:block}
       return '<div class="grp"><div class="gl">' + GN[g] + '</div><div class="pair" style="--nc:' + ps.length + '">' + ps.map(function (p) {
         return '<button class="card' + (p.kind === 'an' ? ' cA' : '') + '" type="button" data-p="' + p.id + '" aria-pressed="false"' + (K[p.g] ? '' : ' disabled') + '>' +
           '<span class="nm">' + p.nm + (FINAL[p.kind] ? '<span class="w"> Final</span>' : '') + '</span>' +
-          '<span class="ln" id="ln-' + p.id + '">' + (K[p.g] ? (p.kind === 'an' ? '누르면 계산해요' : '불러오는 중…') : '원장키 없음') + '</span></button>';
+          '<span class="ln" id="ln-' + p.id + '">' + (K[p.g] ? (p.kind === 'an' ? '누르면 계산해요' : p.kind === 'reset' ? '회차별로 지우기' : '불러오는 중…') : '원장키 없음') + '</span></button>';
       }).join('') + '</div></div>';
     }).join('');
     $('#tabs').addEventListener('click', function (e) {
@@ -123,7 +124,7 @@ main iframe.on{display:block}
   function paint(id) {
     var s = S[id], p = pg(id), el = document.getElementById('ln-' + id);
     if (!el || !K[p.g]) return;
-    if (p.kind === 'an') { put(el, s.txt ? '<span class="at">' + esc(s.txt) + '</span>' : '<span class="st">누르면 계산해요</span>'); return; }
+    if (p.kind === 'an' || p.kind === 'reset') { put(el, s.txt ? '<span class="at">' + esc(s.txt) + '</span>' : '<span class="st">' + (p.kind === 'reset' ? '회차별로 지우기' : '누르면 계산해요') + '</span>'); return; }
     if (s.n == null) { put(el, s.st === 'err' ? '<span class="st err">' + esc(s.msg || '⚠ 연결 안 됨') + '</span>' : '불러오는 중…'); return; }
     var det = p.kind === 'gram' && s.n ? '<span class="det">문장 ' + s.ns + ' · 문법 ' + s.nu + '</span>' : '';
     var w = when(s.at);
@@ -180,7 +181,7 @@ main iframe.on{display:block}
     d.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('#tbar a[href^="../"]') : null;
       if (!a) return;
-      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12]|table2|pf[12]|an[12])\//);
+      var m = (a.getAttribute('href') || '').match(/\.\.\/(theme[12]|gram[12]|table2|pf[12]|an[12]|reset1)\//);
       if (m) { e.preventDefault(); e.stopPropagation(); select(m[1]); }
     }, true);
     read(id);
@@ -220,7 +221,7 @@ main iframe.on{display:block}
     if (!f) return;
     var bar = null; try { bar = f.contentDocument && f.contentDocument.getElementById('tbar'); } catch (e) {}
     var tst = bar && bar.querySelector('.tst'), tn = bar && bar.querySelector('.tn');
-    if (pg(id).kind === 'an') { var tx = tn ? (tn.textContent || '').trim() : ''; if (tx && tx !== s.txt) { s.txt = tx; paint(id); } return; }
+    if (pg(id).kind === 'an' || pg(id).kind === 'reset') { var tx = tn ? (tn.textContent || '').trim() : ''; if (tx && tx !== s.txt) { s.txt = tx; paint(id); } return; }
     if (!tst || !tn) { s.live = false; return; }
     var t = tst.textContent || '';
     if (/불러오는 중|연결하지 못/.test(t)) { s.live = false; return; }
@@ -248,7 +249,7 @@ main iframe.on{display:block}
       .then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
   }
   function pollOne(id) {
-    var p = pg(id); if (!K[p.g] || p.kind === 'an') { paint(id); return Promise.resolve(); }
+    var p = pg(id); if (!K[p.g] || p.kind === 'an' || p.kind === 'reset') { paint(id); return Promise.resolve(); }
     return api(p.g, 'apiMustGet', [id]).then(function (r) {
       var o = null; try { o = JSON.parse((r && r.data) || 'null'); } catch (e) {}
       var ck = o && Array.isArray(o.ck) ? o.ck : [], s = S[id];

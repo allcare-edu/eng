@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<title>답 초기화 · 원장</title>
+<style>
+/* 답 초기화 원장 화면 (2026-12-13) — 학습현황 앱에 입력한 답(채점 기록)을 문제집·회차별로 지움. Final 원장 대시보드 안에서 엶. 학생 화면 아님
+   지운 기록은 각 반 집계 시트 [초기화보관] 탭으로 옮겨짐(반 서버 apiRecReset) */
+:root{--ink:#1d2433;--ink2:#3c4656;--sub:#5b6474;--line:#dfe3ea;--bg:#fff;--red:#C62828;--navy:#1F3864;--gold:#B8860B;--ok:#1B7F3B;
+  --kr:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--kr)}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent}
+button:disabled{opacity:.45;cursor:default}
+.tbar{border-bottom:2px solid var(--red);background:var(--bg);position:sticky;top:0;z-index:5}
+.tbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:1100px;margin:0 auto;padding:6px 14px;font-size:13px}
+.tbar .tt{color:var(--red);font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800;color:var(--ink2)}
+.tbar .tst.ok{color:var(--ok)}
+.tbar .tst.err{color:var(--red)}
+.tbar .tn b{color:var(--gold)}
+.tbar .sp{flex:1}
+.tbar .src{color:var(--sub)}
+.tbar button.tb{color:var(--red);font-weight:800;border:1.5px solid var(--red);border-radius:999px;padding:3px 10px;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 14px 48px}
+h1{font-size:19px;margin:6px 0 2px;font-weight:800;color:var(--navy)}
+.lead{color:var(--sub);font-size:12.5px;margin:0 0 6px}
+.lead b{color:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;color:var(--navy);font-weight:700;padding:4px 11px;min-height:34px}
+.seg button+button{border-left:1.5px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.chips button{min-width:56px;border:1.5px solid var(--line);border-radius:8px;padding:3px 6px;text-align:center;line-height:1.25}
+.chips button b{display:block;font-size:13.5px}
+.chips button small{display:block;font-size:11px;color:var(--sub);white-space:nowrap}
+.chips button.cur{border:2.5px solid var(--navy);padding:2px 5px}
+.chips button.cur b{color:var(--navy)}
+.chips button.has small{color:var(--ink2);font-weight:700}
+.sum{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;align-items:center}
+.sum .ti{font-weight:800;color:var(--navy);font-size:15px}
+.sum .sp{flex:1}
+.act{border:1.5px solid var(--red);color:var(--red);font-weight:800;border-radius:8px;padding:5px 12px;min-height:36px}
+.act.all{border-width:2px}
+.err{color:var(--red);font-weight:700}
+.list{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.row input{width:19px;height:19px;margin:0;accent-color:var(--red);flex:none}
+.row.on{border:2px solid var(--red);padding:6.5px 9.5px}
+.row .cl{font-size:12px;font-weight:700;color:var(--navy);border:1.3px solid var(--navy);border-radius:5px;padding:0 6px;white-space:nowrap}
+.row .nm{font-weight:800;font-size:15px;min-width:3.5em}
+.row .at{color:var(--ink2);font-size:13px;white-space:nowrap}
+.row .rs{margin-left:auto;font-size:13px;white-space:nowrap}
+.row .rs b{color:var(--red)}
+.row .rs .okk{color:var(--ok);font-weight:800}
+.row .n2{color:var(--sub);font-size:12px;white-space:nowrap}
+.row.z{cursor:default;color:var(--sub);border-style:dashed}
+.row.z .nm{color:var(--sub);font-weight:700}
+.row.z .cl{color:var(--sub);border-color:var(--line)}
+.cf{border:2.5px solid var(--red);border-radius:12px;padding:10px 12px;margin:10px 0;position:sticky;bottom:10px;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.cf p{margin:0 0 6px}
+.cf .who{font-weight:800}
+.cf .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cf .bt .go{background:var(--red);border:1.5px solid var(--red);color:#fff;font-weight:800;border-radius:8px;padding:6px 14px;min-height:38px}
+.cf .bt .no{border:1.5px solid var(--sub);color:var(--ink2);font-weight:700;border-radius:8px;padding:6px 14px;min-height:38px}
+.done{border:1.5px solid var(--ok);color:var(--ok);border-radius:10px;padding:7px 12px;margin:8px 0;font-weight:700}
+.empty{color:var(--sub);padding:28px 0;text-align:center}
+.note{color:var(--sub);font-size:12px;margin-top:14px;line-height:1.6}
+@media(max-width:620px){.wrap{padding:6px 10px 40px}.tbar .src{display:none}.row .rs{margin-left:0;flex-basis:100%;padding-left:29px}}
+</style></head><body>
+<div class="tbar" id="tbar"></div>
+<div class="wrap">
+  <h1 id="ttl">답 초기화</h1>
+  <p class="lead">학생이 학습현황 앱에 입력한 답(채점 기록)을 <b>회차별로</b> 지워요. 지우면 학생은 그 회차를 처음부터 다시 입력할 수 있어요. 지운 기록은 각 반 집계 시트 <b>[초기화보관]</b> 탭에 그대로 남아요.</p>
+  <div class="ctl" id="ctl"></div>
+  <div id="main"><div class="empty">불러오는 중…</div></div>
+  <p class="note">· 학생 화면에는 바로 반영돼요(학생이 앱을 다시 열면 그 회차가 「입력 전」으로 보임). 반 집계 시트의 표·순위는 10분 안에 다시 계산돼요.<br>
+  · 잘못 지웠다면: 그 반 집계 시트 [초기화보관] 탭에서 그 줄의 「초기화 시각」 칸을 뺀 나머지를 [입력기록] 탭 맨 아래에 붙여 넣으면 되살아나요.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var KEY = (Q.get('t') || '').trim();
+  var G = /\/reset2(\/|$)/.test(location.pathname) ? 2 : 1;
+  var SRV = {
+    g1s: 'https://script.google.com/macros/s/AKfycbwuAl8rM9QVtDx2NoBbcdojueOca9asUXkClcOGchReXzs9l2dOgUWLS0OyxF_naOpA5A/exec',
+    hwa: 'https://script.google.com/macros/s/AKfycbxZP1QbI3atLy_cS3SR8P2t1EhKlTO42ccJrDsOvZTXahAr04OOr9RmFTGvNwrAJffWxw/exec',
+    wol: 'https://script.google.com/macros/s/AKfycbwq4uCQD1Fvm1h2IumOB8_HJ4jkmZYfhidkMbBH5S4R_ZJVcyoLqXVWwV-M_v9_CmUk0Q/exec',
+    g2s: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'
+  };
+  var CLS = G === 1 ? [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']] : [['g2s', '수능']];
+  var SETS = G === 1 ? [['Final', 'Final 모의고사'], ['PreFinal', 'Pre-Final']] : [['PreFinal', 'Pre-Final']];
+  var CN = {}; CLS.forEach(function (c) { CN[c[0]] = c[1]; });
+  var LS = 'allcare-reset-dash-' + G;
+  var SET = SETS[0][0], BI = -1, CF = 'all', D = {}, AT = '', SEL = new Set(), ASK = null, BUSY = false, DONE = '', ERR = '';
+  try { var o = JSON.parse(localStorage.getItem(LS) || '{}'); if (o.s && SETS.some(function (x) { return x[0] === o.s; })) SET = o.s; if (o.c) CF = o.c; } catch (e) {}
+  if (G === 2) CF = 'all';
+  function keep() { try { localStorage.setItem(LS, JSON.stringify({ s: SET, c: CF })); } catch (e) {} }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hms() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function setName(k) { for (var i = 0; i < SETS.length; i++) if (SETS[i][0] === k) return SETS[i][1]; return k; }
+  function api(cid, fn, args) {
+    return fetch(SRV[cid], { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
+  }
+  document.title = '고' + G + ' 답 초기화 · 원장';
+  $('#ttl').textContent = '고' + G + ' 답 초기화 — 회차별 학생 입력 지우기';
+
+  function scope() { return CLS.filter(function (c) { return CF === 'all' || CF === c[0]; }); }
+  function nRounds() { var n = 0; CLS.forEach(function (c) { var d = D[c[0]]; if (d && d.blocks) n = Math.max(n, d.blocks.length); }); return n; }
+  function roundLabel(bi) { for (var i = 0; i < CLS.length; i++) { var d = D[CLS[i][0]]; if (d && d.blocks && d.blocks[bi]) return d.blocks[bi].short; } return (bi + 1) + '회'; }
+  function rowsFor(bi) {   // 고른 반들의 재원생 + 그 회차 최신 기록
+    var out = [];
+    scope().forEach(function (c) {
+      var d = D[c[0]]; if (!d || !d.students) return;
+      var rec = {}; (d.recs || []).forEach(function (r) { if (r.bi === bi) rec[r.code] = r; });
+      d.students.forEach(function (s) { out.push({ cid: c[0], code: s.code, name: s.name, r: rec[s.code] || null }); });
+    });
+    out.sort(function (a, b) { return (b.r ? 1 : 0) - (a.r ? 1 : 0) || (a.r && b.r ? String(b.r.at).localeCompare(String(a.r.at)) : 0) || a.cid.localeCompare(b.cid) || a.name.localeCompare(b.name, 'ko'); });
+    return out;
+  }
+  function nEntered(bi) { return rowsFor(bi).filter(function (x) { return x.r; }).length; }
+
+  function bar() {
+    var errs = CLS.filter(function (c) { return D[c[0]] && D[c[0]].err; });
+    var key = errs.some(function (c) { return /키/.test(D[c[0]].err); });
+    var s = !AT ? ['', '학생 입력 불러오는 중…'] : key ? ['err', '⚠ 원장 키가 맞지 않아요 — 원장 주소로 다시 열어 주세요'] :
+      errs.length ? ['err', '⚠ ' + errs.map(function (c) { return CN[c[0]]; }).join('·') + ' 반을 읽지 못했어요'] :
+      BUSY ? ['', '지우는 중…'] : ['ok', '☁ 학생 입력 ' + AT + ' 기준'];
+    var nb = BI >= 0 && AT ? nEntered(BI) : 0;
+    var html = '<div class="in"><b class="tt">원장 · 답 초기화</b><span class="tst ' + s[0] + '">' + esc(s[1]) + '</span>' +
+      '<span class="tn">' + esc(setName(SET)) + (BI >= 0 && AT ? ' ' + esc(roundLabel(BI)) : '') + ' 입력 <b>' + nb + '</b>명</span><span class="sp"></span>' +
+      '<button class="tb" type="button" data-rl="1"' + (BUSY ? ' disabled' : '') + '>↻ 다시 읽기</button></div>';
+    var el = $('#tbar'); if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+  }
+
+  function load() {
+    AT = ''; bar();
+    var set = SET;
+    return Promise.all(CLS.map(function (c) {
+      return api(c[0], 'apiRecAll', [KEY, set]).then(function (r) { D[c[0]] = r || {}; }, function (e) { D[c[0]] = { err: String((e && e.message) || e) }; });
+    })).then(function () {
+      if (set !== SET) return;
+      AT = hms();
+      var n = nRounds();
+      if (BI >= n) BI = -1;
+      if (BI < 0) { BI = 0; for (var i = n - 1; i >= 0; i--) if (nEntered(i)) { BI = i; break; } }
+      var ok = {}; rowsFor(BI).forEach(function (x) { if (x.r) ok[x.cid + '|' + x.code] = 1; });
+      SEL.forEach(function (k) { if (!ok[k]) SEL.delete(k); });
+      bar(); render();
+    });
+  }
+
+  function ctl() {
+    var h = '<div class="seg" role="group" aria-label="문제집">' + SETS.map(function (s) {
+      return '<button type="button" data-set="' + s[0] + '" aria-pressed="' + (SET === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>';
+    if (CLS.length > 1) h += '<div class="seg" role="group" aria-label="반">' + [['all', '전체']].concat(CLS).map(function (c) {
+      return '<button type="button" data-cf="' + c[0] + '" aria-pressed="' + (CF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
+    var el = $('#ctl'); if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  }
+
+  function render() {
+    ctl();
+    var m = $('#main');
+    if (!KEY) { m.innerHTML = '<div class="empty">원장 주소로 열어 주세요(주소에 원장키가 있어야 해요).</div>'; return; }
+    if (!AT) { m.innerHTML = '<div class="empty">학생 입력 불러오는 중…</div>'; return; }
+    var n = nRounds();
+    if (!n) { m.innerHTML = '<div class="empty">' + esc(setName(SET)) + ' 회차가 아직 없어요.</div>'; return; }
+    var h = '<div class="chips" role="group" aria-label="회차">';
+    for (var i = 0; i < n; i++) { var k = nEntered(i); h += '<button type="button" data-bi="' + i + '" class="' + (i === BI ? 'cur' : '') + (k ? ' has' : '') + '" aria-pressed="' + (i === BI) + '"><b>' + esc(roundLabel(i)) + '</b><small>' + (k ? k + '명 입력' : '입력 없음') + '</small></button>'; }
+    h += '</div>';
+    var rows = rowsFor(BI), ent = rows.filter(function (x) { return x.r; });
+    if (DONE) h += '<div class="done">' + esc(DONE) + '</div>';
+    if (ERR) h += '<div class="err">' + esc(ERR) + '</div>';
+    h += '<div class="sum"><span class="ti">' + esc(setName(SET) + ' ' + roundLabel(BI)) + '</span><span>입력 ' + ent.length + '명 / 재원 ' + rows.length + '명</span><span class="sp"></span>' +
+      '<button type="button" class="act" data-go="sel"' + (SEL.size && !BUSY ? '' : ' disabled') + '>선택한 학생 초기화 (' + SEL.size + '명)</button>' +
+      '<button type="button" class="act all" data-go="all"' + (ent.length && !BUSY ? '' : ' disabled') + '>이 회차 모두 초기화 (' + ent.length + '명)</button></div>';
+    if (ASK) {
+      var names = ASK.map(function (x) { return x.name + (CLS.length > 1 ? '(' + CN[x.cid] + ')' : ''); });
+      h += '<div class="cf" role="alertdialog" aria-label="초기화 확인"><p><b>' + esc(setName(SET) + ' ' + roundLabel(BI)) + '</b> 입력 기록을 지울까요?</p>' +
+        '<p class="who">' + esc(names.join(', ')) + ' — ' + ASK.length + '명</p>' +
+        '<p>지우면 학생은 ' + esc(roundLabel(BI)) + '를 처음부터 다시 입력하게 돼요. 지운 기록은 반 집계 시트 [초기화보관] 탭에 남아요.</p>' +
+        '<div class="bt"><button type="button" class="go" data-yes="1"' + (BUSY ? ' disabled' : '') + '>' + (BUSY ? '지우는 중…' : ASK.length + '명 초기화') + '</button>' +
+        '<button type="button" class="no" data-no="1"' + (BUSY ? ' disabled' : '') + '>취소</button></div></div>';
+    }
+    var errs = scope().filter(function (c) { return D[c[0]] && D[c[0]].err; });
+    if (errs.length) h += '<p class="err">' + esc(errs.map(function (c) { return CN[c[0]] + ': ' + D[c[0]].err; }).join(' / ')) + '</p>';
+    h += '<div class="list">' + rows.map(function (x) {
+      var k = x.cid + '|' + x.code, on = SEL.has(k);
+      var cl = CLS.length > 1 ? '<span class="cl">' + esc(CN[x.cid]) + '</span>' : '';
+      if (!x.r) return '<div class="row z">' + '<input type="checkbox" disabled aria-label="입력 없음">' + cl + '<span class="nm">' + esc(x.name) + '</span><span class="at">입력 없음</span></div>';
+      var rs = x.r.all ? '<span class="okk">다 맞음</span>' : '오답 <b>' + x.r.nw + '</b>개';
+      return '<label class="row' + (on ? ' on' : '') + '"><input type="checkbox" data-k="' + esc(k) + '"' + (on ? ' checked' : '') + (BUSY ? ' disabled' : '') + '>' + cl +
+        '<span class="nm">' + esc(x.name) + '</span><span class="at">' + esc(x.r.at) + ' 입력</span>' + (x.r.n > 1 ? '<span class="n2">' + x.r.n + '번 입력(처음 ' + esc(x.r.first) + ')</span>' : '') +
+        '<span class="rs">' + rs + '</span></label>';
+    }).join('') + '</div>';
+    m.innerHTML = h;
+  }
+
+  function doReset() {
+    if (!ASK || BUSY) return;
+    var by = {}; ASK.forEach(function (x) { (by[x.cid] = by[x.cid] || []).push(x); });
+    var set = SET, bi = BI, lab = setName(set) + ' ' + roundLabel(bi), moved = 0, fails = [];
+    BUSY = true; ERR = ''; DONE = ''; bar(); render();
+    var jobs = Object.keys(by).map(function (cid) {
+      return api(cid, 'apiRecReset', [KEY, set, bi, by[cid].map(function (x) { return x.code; })])
+        .then(function (r) { moved += (r && r.moved) || 0; }, function (e) { fails.push(CN[cid] + ': ' + String((e && e.message) || e)); });
+    });
+    Promise.all(jobs).then(function () {
+      var names = ASK.map(function (x) { return x.name; });
+      BUSY = false; ASK = null; SEL.clear();
+      DONE = '✓ ' + lab + ' — ' + names.join(', ') + ' 입력 기록 ' + moved + '건 초기화 (' + hms() + ')';
+      if (fails.length) ERR = '⚠ 일부 반은 지우지 못했어요 — ' + fails.join(' / ');
+      return load();
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button,input') : null; if (!t) return;
+    if (t.dataset.rl) { if (!BUSY) { DONE = ''; ERR = ''; load(); } return; }
+    if (t.dataset.set) { if (BUSY || t.dataset.set === SET) return; SET = t.dataset.set; BI = -1; SEL.clear(); ASK = null; DONE = ''; ERR = ''; keep(); D = {}; render(); load(); return; }
+    if (t.dataset.cf) { if (BUSY) return; CF = t.dataset.cf; SEL.clear(); ASK = null; keep(); bar(); render(); return; }
+    if (t.dataset.bi) { if (BUSY) return; BI = +t.dataset.bi; SEL.clear(); ASK = null; DONE = ''; bar(); render(); return; }
+    if (t.dataset.k && t.type === 'checkbox') { if (t.checked) SEL.add(t.dataset.k); else SEL.delete(t.dataset.k); ASK = null; render(); return; }
+    if (t.dataset.go) {
+      var rows = rowsFor(BI).filter(function (x) { return x.r && (t.dataset.go === 'all' || SEL.has(x.cid + '|' + x.code)); });
+      ASK = rows.length ? rows : null; DONE = ''; ERR = ''; render();
+      var cf = document.querySelector('.cf'); if (cf && cf.scrollIntoView) cf.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (t.dataset.yes) { doReset(); return; }
+    if (t.dataset.no) { ASK = null; render(); return; }
+  });
+
+  bar(); render();
+  if (KEY) load();
+})();
+</script>
+</body></html>
