@@ -516,7 +516,7 @@ const TAPI = MUST_PAGE === 'theme2'
      wol: {n: '월수금 고1 내신집중반', s: '월수금', u: 'https://script.google.com/macros/s/AKfycbwq4uCQD1Fvm1h2IumOB8_HJ4jkmZYfhidkMbBH5S4R_ZJVcyoLqXVWwV-M_v9_CmUk0Q/exec'}};
 const SYNC = !TMODE && !!(SCODE && TAPI[SCLS] && /^[a-z0-9]{4,12}$/.test(SCODE));
 const STAR_BETA = ['c6e3e9e1aa9ed8a4'];   // 먼저 보여 줄 학생(학생 코드의 SHA-256 앞 16자리). 비우면 아무 학생도 안 보임 · 모두 열 때는 STAR_ALL = true
-const STAR_ALL = false;
+const STAR_ALL = true;    // 12-13 원장 「학생전체에게 열고」
 let STAR_ON = TMODE || STAR_ALL;
 (async () => {
   if (STAR_ON || !SCODE || !(window.crypto && crypto.subtle)) return;
