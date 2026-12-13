@@ -1,5 +1,6 @@
 /* 올케어 화면 사전 — 영어 낱말을 길게 누르면 바로 뜻(문법 파이널·다른 화면에 붙여 쓰는 모듈)
-   같은 폴더의 lex.json(tools/lex.py가 만든 G·P·I·F·IRR)을 처음에 한 번 받아 둔다.
+   같은 폴더의 lex.json(tools/lex.py가 만든 G·P·I·F·IRR + 12-13 C·X)을 처음에 한 번 받아 둔다.
+   C = 시험범위 어구 [지문, 영어 어구, 해석], X = 원형 → [[C 번호, 본문 꼴]] — 사전 창 「시험범위」(그 낱말이 나온 어구 + 해석).
    지문 키: 가장 가까운 [data-pk] → 문장 카드 [data-sid] 앞부분(문법 파이널 01-3 → 01) → 주소 #p-지문 → '' 순.
    길게 누르기(480ms) 뒤에 오는 클릭은 막는다(짧게 누르기 = 원래 기능, 예: 문법 설명). */
 (function () {
@@ -23,6 +24,15 @@
 .adict .ds{font-size:13.5px;color:var(--ink2,#454a52);margin:1px 0 1px 2px}
 .adict .ds .q,.adict i{font-family:var(--en,"Times New Roman",serif);font-style:italic}
 .adict .nm{color:var(--mute,#71767e)}
+.adict .dt.x{color:#4E2A84;border-color:#4E2A84}
+.adict .xn{font-size:12.5px;color:var(--mute,#71767e)}
+.adict .dx{margin:3px 0 5px 4px;font-size:14px;line-height:1.45}
+.adict .dx .xp{font:800 10.5px var(--kr,sans-serif);color:#4E2A84;border:1px solid #CFC3E3;border-radius:5px;padding:0 4px;margin-right:5px;white-space:nowrap}
+.adict .dx.here .xp{color:#fff;background:#4E2A84;border-color:#4E2A84}
+.adict .dx .xe{font-family:var(--en,"Times New Roman",serif)}
+.adict .dx .xe b{color:#A3122A}
+.adict .dx .xk{display:block;color:var(--ink2,#454a52);font-size:12.5px;margin-left:2px}
+.adict .dxm{font-size:12.5px;color:#4E2A84;font-weight:800;cursor:pointer;margin:2px 0 5px 4px}
 .adict .dl{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line,#d9dce1);font-size:12px;color:var(--mute,#71767e);display:flex;gap:10px;align-items:center}
 .adict .dl a{font-weight:800;text-decoration:none}
 .adict .dl a.nv{color:#03A94D}.adict .dl a.dm{color:#1F5FA8}
@@ -77,7 +87,7 @@
     return '';
   }
   function info(word, pk, node) {
-    const o = {lm: '', ctx: null, gen: '', idi: [], parts: null, neg: false};
+    const o = {lm: '', ctx: null, gen: '', idi: [], parts: null, neg: false, key: '', lmx: ''};
     if (!LEX) return o;
     let raw = word.toLowerCase();
     const NEG = {"won't": 'will', "can't": 'can', "shan't": 'shall'};
@@ -86,6 +96,7 @@
     const key = LEX.G[raw] ? raw : raw.replace(/'s$/, '').replace(/'.*$/, '');
     const lm = LEX.F[key] || key;
     if (lm !== key) o.lm = lm;
+    o.key = key; o.lmx = lm;
     const P = LEX.P[pk] || {};
     const inPassage = !!(node && node.parentElement && node.parentElement.closest('.en, .sen'));
     o.ctx = P[key] || (inPassage ? P[lm] : null) || null;
@@ -104,6 +115,22 @@
     }
     return o;
   }
+  // 사전 창 「시험범위」: 시험 범위 지문에서 이 낱말(활용형 포함)이 나온 어구 + 해석 — 이 글 먼저, 그다음 지문 순서, 4곳 넘으면 접기
+  const plab = k => /^T\d$/.test(k) ? '교' + '①②③④⑤'[+k.slice(1) - 1] : k;
+  let ORD = null;
+  function rangeRows(o, pk) {
+    const X = (LEX && LEX.X) || {}, C = (LEX && LEX.C) || [];
+    const xr = X[o.lmx] || X[o.key] || [];
+    if (!xr.length) return '';
+    if (!ORD) { ORD = []; for (const c of C) if (!ORD.includes(c[0])) ORD.push(c[0]); }
+    const its = xr.map(([ci, f]) => C[ci] ? [C[ci][0], C[ci][1], C[ci][2], f] : null).filter(Boolean)
+      .sort((a, b) => (a[0] === pk ? 0 : 1) - (b[0] === pk ? 0 : 1) || ORD.indexOf(a[0]) - ORD.indexOf(b[0]));
+    const bold = (en, f) => esc(en).replace(new RegExp(`\\b(${reEsc(f)})\\b`, 'g'), '<b>$1</b>');
+    const one = it => `<div class="dx${it[0] === pk ? ' here' : ''}"><span class="xp">${it[0] === pk ? '이 글' : esc(plab(it[0]))}</span><span class="xe">${bold(it[1], it[3])}</span><span class="xk">${esc(it[2])}</span></div>`;
+    const N = 4;
+    return `<div class="dr"><span class="dt x">시험범위</span><span class="xn">${its.length}곳</span></div>` + its.slice(0, N).map(one).join('')
+      + (its.length > N ? `<div class="dxm" data-more="1">+ ${its.length - N}곳 더 보기</div><div class="dxh" hidden>${its.slice(N).map(one).join('')}</div>` : '');
+  }
   function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {} }
   function close() { const d = document.getElementById('adict'); if (d) d.remove(); }
   async function open(hit, x, y) {
@@ -111,18 +138,22 @@
     const w = hit.w;
     if (!/^[A-Za-z](?:[A-Za-z'-]*[A-Za-z])?$/.test(w)) return;
     if (!LEX) await load();
-    const o = info(w, pkOf(hit.node), hit.node);
+    const pk = pkOf(hit.node);
+    const o = info(w, pk, hit.node);
     const q = encodeURIComponent((o.lm || w).toLowerCase());
     const syn = (L, s) => L && L.length ? `<div class="ds">${s} ${L.map(([e, m]) => `<span class="q">${esc(e)}</span> ${esc(m)}`).join(' · ')}</div>` : '';
     let h = `<div class="dh"><b>${esc(w)}</b>${o.lm ? `<span class="lm">← ${esc(o.lm)}</span>` : ''}<span class="sp"></span><button class="say" aria-label="발음 듣기">▶ 발음</button><button class="x" aria-label="닫기">✕</button></div>`;
     if (o.ctx) h += `<div class="dr"><span class="dt">이 글에서</span><span>${esc(o.ctx[0])}</span></div>` + syn(o.ctx[1], '=') + syn(o.ctx[2], '↔');
+    const xsec = LEX ? rangeRows(o, pk) : '';
+    if (o.ctx) h += xsec;
     let gen = o.gen;
     if (o.ctx && gen) gen = gen.split(' / ').filter(x => x.trim() && x.trim() !== o.ctx[0].trim()).join(' / ');
     if (gen) h += `<div class="dr"><span class="dt g">${o.ctx ? '사전' : '뜻'}</span><span>${esc(gen)}${o.neg ? ' <b>+ not(부정)</b>' : ''}</span></div>`;
     for (const [p, m] of (o.parts || [])) h += `<div class="dr"><span class="dt g"><i>${esc(p)}</i></span><span>${esc(m)}</span></div>`;
     for (const [p, m] of o.idi) h += `<div class="dr"><span class="dt i">숙어</span><span><i>${esc(p)}</i> ${esc(m)}</span></div>`;
+    if (!o.ctx) h += xsec;
     if (!LEX) h += `<div class="dr nm">사전을 불러오지 못했어요. 아래 사전에서 찾아보세요.</div>`;
-    else if (!o.ctx && !gen && !(o.parts || []).length && !o.idi.length) h += `<div class="dr nm">이 낱말은 화면 사전에 없어요. 아래 사전에서 찾아보세요.</div>`;
+    else if (!o.ctx && !gen && !(o.parts || []).length && !o.idi.length && !xsec) h += `<div class="dr nm">이 낱말은 화면 사전에 없어요. 아래 사전에서 찾아보세요.</div>`;
     h += `<div class="dl">더 보기 <a class="nv" href="https://en.dict.naver.com/#/search?query=${q}" target="_blank" rel="noopener">네이버 사전</a><a class="dm" href="https://dic.daum.net/search.do?q=${q}&dic=eng" target="_blank" rel="noopener">다음 사전</a></div>`;
     const d = document.createElement('div'); d.className = 'adict'; d.id = 'adict'; d.innerHTML = h;
     document.body.appendChild(d);
@@ -132,6 +163,7 @@
     d.querySelector('.x').onclick = close;
     d.querySelector('.say').onclick = () => say(w);
     d.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setTimeout(close, 300)));
+    const mb = d.querySelector('[data-more]'); if (mb) mb.onclick = () => { mb.remove(); const hx = d.querySelector('.dxh'); if (hx) hx.hidden = false; };
   }
   let lp = null, fired = 0;
   document.addEventListener('pointerdown', e => {
