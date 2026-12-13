@@ -131,7 +131,7 @@ a{color:inherit}
 .st b,.cv b{font-family:var(--en);font-weight:700}
 .cv{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line2)}
 .cv .cvh{display:block;font-size:12px;font-weight:800;color:var(--hc);margin-bottom:1px}
-.cv .cl{display:grid;grid-template-columns:14px 1fr;column-gap:5px;align-items:baseline;line-height:1.5;margin:2px 0}
+.cv .cl{display:grid;grid-template-columns:minmax(14px,auto) 1fr;column-gap:5px;align-items:baseline;line-height:1.5;margin:2px 0}
 .cv .cl i{font-style:normal;font-weight:800;color:var(--hc)}
 .cv .cl .n{grid-column:2}
 .cv .cl .e{font-family:var(--en);font-size:16px}
@@ -152,6 +152,16 @@ a{color:inherit}
 .sn summary{cursor:pointer;font-weight:800;color:var(--ink2)}
 .sn p{margin:6px 0 0;color:var(--ink2)}
 .sn .wr{font-family:var(--en);font-size:14.5px}
+/* 맞다·틀리다 (12-13): 표현 (o) 초록 · 표현 (x) 빨강 · 주의! 주황 */
+.oxo{color:var(--ok);font-weight:700}.oxx{color:var(--sig);font-weight:700}
+.oxo b,.oxx b,b.oxo,b.oxx{font-family:var(--kr);font-weight:800;font-style:normal;text-decoration:none}
+.nt .oxo,.nt .oxx,.sn .oxx,.sn .oxo,.wr .oxx{font-style:normal}
+.nt .oxo,.nt .oxx,.wr .oxx{font-family:var(--en);font-size:1.06em}
+.nt .oxo+.oxx{margin-left:8px}
+.xc{color:var(--mute);font-family:var(--kr);font-size:12px}
+.cv .cl .mk{font:800 13px var(--kr);font-style:normal;text-decoration:none;margin-left:4px}
+.cv .cl .mk.o{color:var(--ok)}.cv .cl .mk.x{color:var(--sig)}
+.cv .cl i.wn{color:var(--hard);font-size:12.5px;white-space:nowrap}
 .dtag{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid var(--cZ);border-radius:6px;color:var(--cZ);font-size:11px;font-weight:800;line-height:1.55;vertical-align:1px;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 12px}
 .b{border:2px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:800;min-height:38px}
@@ -595,8 +605,27 @@ function renderEn(s, o) {
 
 function mk(x) { let h = '', i = 0, m; const re = /\[([^\]]+)\]/g; while ((m = re.exec(x))) { h += esc(x.slice(i, m.index)) + '<b>' + esc(m[1]) + '</b>'; i = re.lastIndex; } return h + esc(x.slice(i)); }
 function stHTML(o) { const t = o[6]; if (!t || !t[0]) return ''; return `<div class="st"><span class="stb${t[0].startsWith('불') ? ' inc' : ''}">뒤: ${esc(t[0])}</span>${mk(t[1] || '')}</div>`; }
-function cvHTML(o) { const L = o[5]; if (!L || !L.length) return ''; return '<div class="cv"><span class="cvh">문장전환</span>' + L.map(x => { const w = x.startsWith('✗'), ok = x.startsWith('✓'), t = (w || ok) ? x.replace(/^[✗✓]\s*/, '') : x, i = t.indexOf(' | ');
-  return `<div class="cl${w ? ' x' : ok ? ' o' : ''}"><i>${w ? '✗' : ok ? '✓' : '='}</i><span class="e">${mk(i < 0 ? t : t.slice(0, i))}</span>${i < 0 ? '' : `<span class="n">${esc(t.slice(i + 3))}</span>`}</div>`; }).join('') + '</div>'; }
+// 맞다·틀리다 표시(12-13 원장 「표현 뒤에 (o) 혹은 (x) … 맞는 건 녹색, 틀린 건 적색」): 단권화 「○ A ✗ B」 · 시험 포인트 · 메모·설명 속 ✗ · (○)(×)를 모두 「표현 (o)/(x)」로
+function okx(s) {
+  let h = esc(s);
+  h = h.replace(/\((o|x)\)/g, (m, c) => `<b class="ox${c}">(${c})</b>`);
+  h = h.replace(/○\s*원문 꼴:\s*(.+?)\s+—/g, '원문 꼴: <span class="oxo">$1 <b>(o)</b></span> —');
+  h = h.replace(/([A-Za-z][A-Za-z'’-]*)\(✗\s*([^()]+?)\)/g, '<span class="oxo">$1 <b>(o)</b></span> <span class="oxx">$2 <b>(x)</b></span>');
+  h = h.replace(/\s*\(✗\s*([^()]+?)\)/g, ' <span class="oxx">$1 <b>(x)</b></span>');
+  h = h.replace(/\s*\(([^()]+?)\s*✗\)/g, ' <span class="oxx">$1 <b>(x)</b></span>');
+  h = h.replace(/\s*\(([^()]+?)\s*○\)/g, ' <span class="oxo">$1 <b>(o)</b></span>');
+  h = h.replace(/\s*\(([^()]+?)\s+×\)/g, ' <span class="oxx">$1 <b>(x)</b></span>');
+  h = h.replace(/○\s+(.+?)(?=\s{2,}✗|\s+·\s|\s+│|$)/g, '<span class="oxo">$1 <b>(o)</b></span>');
+  h = h.replace(/\s*✗\s+(.+?)(?=\s+·\s|\s+│|\s{2,}|$)/g, ' <span class="oxx">$1 <b>(x)</b></span>');
+  h = h.replace(/\(○\)/g, ' <b class="oxo">(o)</b>').replace(/\(×\)/g, ' <b class="oxx">(x)</b>');
+  h = h.replace(/\s*✗/g, ' <b class="oxx">(x)</b>');
+  return h;
+}
+function wrx(w) { const m = /^(.*?)(\s+×\d+)?$/.exec(String(w)); return m[1].split(' / ').map(x => `<span class="oxx">${esc(x)} <b>(x)</b></span>`).join(' / ') + (m[2] ? ` <small class="xc">${esc(m[2].trim())}</small>` : ''); }
+// 문장전환: = 같은 뜻 다른 꼴 · ✗ 틀린 꼴 → 표현 (x) · ✓ 뒤를 바꾸면 맞는 꼴 → 「주의!」 표현 (o). 단권화 카드는 = 줄도 (o)이고 제목이 「바꿔 쓸 수 있는 경우」
+function cvHTML(o) { const L = o[5]; if (!L || !L.length) return ''; const dn = DN(o), hasEq = L.some(x => !/^[✗✓]/.test(x));
+  return '<div class="cv"><span class="cvh">' + (dn ? (hasEq ? '바꿔 쓸 수 있는 경우' : '주의 — 뒤를 바꾸면 맞는 문장') : '문장전환') + '</span>' + L.map(x => { const w = x.startsWith('✗'), ok = x.startsWith('✓'), t = (w || ok) ? x.replace(/^[✗✓]\s*/, '') : x, i = t.indexOf(' | ');
+  return `<div class="cl${w ? ' x' : ok ? ' o' : ''}"><i${ok ? ' class="wn"' : ''}>${w ? '' : ok ? '주의!' : '='}</i><span class="e">${mk(i < 0 ? t : t.slice(0, i))}${w ? '<span class="mk x">(x)</span>' : ok || dn ? '<span class="mk o">(o)</span>' : ''}</span>${i < 0 ? '' : `<span class="n">${okx(t.slice(i + 3))}</span>`}</div>`; }).join('') + '</div>'; }
 function krFor(s, a, b) { const out = []; s.c.forEach((c, i) => { if (ov(c[0], c[1], a, b)) out.push(s.k[i]); }); return out.join(' / '); }
 function enWithKeys(s, a, b, k) {
   let h = '', p = a;
@@ -623,16 +652,16 @@ function cardsHTML(s) {
   } else {
     const oi = A.list[A.cur], o = s.o[oi], g = G[o[0]];
     h += `<div class="gc" style="${cvar(g.cat)}"><div class="hd"><span class="ct">${esc(CAT[g.cat])}</span><b class="nm">${esc(nmOf(o))}</b></div>` + ckRow(s, oi) +
-         `<div class="q">${enWithKeys(s, o[1], o[2], o[3])}</div>` + (o[4] ? `<div class="nt">${esc(o[4])}</div>` : '') + stHTML(o) +
+         `<div class="q">${enWithKeys(s, o[1], o[2], o[3])}</div>` + (o[4] ? `<div class="nt">${okx(o[4])}</div>` : '') + stHTML(o) +
          `<div class="kr"><span>직독직해</span>${esc(krFor(s, o[1], o[2]))}</div>` + cvHTML(o) +
-         `<p class="one">${esc(g.one)}</p>` +
+         `<p class="one">${okx(g.one)}</p>` +
          `<a class="more" href="#g-${hx(g.id)}" data-from="${s.i}">자세히 보기 · 범위 문장 ${nSent(g.id)}개</a>` +
          (ING_CATS.includes(g.cat) ? `<a class="more ingl" href="#ing" data-from="${s.i}">-ing 구별하기</a>` : '') + '</div>';
     if (A.list.length > 1) h += `<div class="alt" style="${cvar(g.cat)}">` + A.list.map((x, j) => j === A.cur ? '' :
          `<button type="button" data-alt="${j}" style="${cvar(G[s.o[x][0]].cat)}">${esc(nmOf(s.o[x]))}</button>`).join('') + '</div>';
   }
   for (const [a, b, lab, ex, wr, tg] of s.g) if (ov(seg.a, seg.b, a, b))
-    h += `<details class="sn"><summary>시험 포인트 · ${esc(lab)}${tg ? DTAG : ''}</summary><p>${esc(ex)}</p>${wr ? `<p class="wr">✗ ${esc(wr)}</p>` : ''}</details>`;
+    h += `<details class="sn"><summary>시험 포인트 · ${esc(lab)}${tg ? DTAG : ''}</summary><p>${okx(ex)}</p>${wr ? `<p class="wr">${wrx(wr)}</p>` : ''}</details>`;
   return h;
 }
 
@@ -723,22 +752,22 @@ function gramPage(pid, from) {
     items += `<div class="oi" data-sid="${sid}"><div class="meta"><button type="button" class="pl sm" data-play="${sid}" aria-label="문장 듣기">▶</button><span>${esc(P.s)} ${CIRC[s.n - 1] || s.n}</span>` +
       `<button type="button" class="tb" data-tr="${sid}">해석 보기</button><a class="go" href="#s-${sid}">연습하러 가기 →</a></div>` +
       `<div class="en">${renderEn(s, {hl: os.map(o => [o[1], o[2], o[3]])})}</div>` +
-      (notes.length ? `<div class="nt">${esc(notes.join(' / '))}</div>` : '') + os.map(o => stHTML(o) + cvHTML(o)).join('') +
+      (notes.length ? `<div class="nt">${notes.map(okx).join(' / ')}</div>` : '') + os.map(o => stHTML(o) + cvHTML(o)).join('') +
       `<div class="tr" hidden><div><i>직독직해</i>${esc(os.map(o => krFor(s, o[1], o[2])).join(' / '))}</div><div><i>전체</i>${esc(s.r)}</div></div></div>`;
   }
-  const fm = g.how.map(x => { const i = x.indexOf(' → '); return i < 0 ? `<span class="l" style="grid-column:1/-1">${esc(x)}</span>` :
-    `<span class="l">${esc(x.slice(0, i))}</span><span class="a">→</span><span class="r">${esc(x.slice(i + 3))}</span>`; }).join('');
-  const pr = g.pair.map(x => { const i = x.indexOf(': '); return i > 0 && i < 40 ? `<li><b>${esc(x.slice(0, i))}</b> — ${esc(x.slice(i + 2))}</li>` : `<li>${esc(x)}</li>`; }).join('');
+  const fm = g.how.map(x => { const i = x.indexOf(' → '); return i < 0 ? `<span class="l" style="grid-column:1/-1">${okx(x)}</span>` :
+    `<span class="l">${okx(x.slice(0, i))}</span><span class="a">→</span><span class="r">${okx(x.slice(i + 3))}</span>`; }).join('');
+  const pr = g.pair.map(x => { const i = x.indexOf(': '); return i > 0 && i < 40 ? `<li><b>${okx(x.slice(0, i))}</b> — ${okx(x.slice(i + 2))}</li>` : `<li>${okx(x)}</li>`; }).join('');
   $('#gpage').innerHTML = `<div style="${cvar(g.cat)}">` +
     `<button type="button" class="back" data-back="${from || ''}">← ${from ? '보던 문장으로' : '문법 목록'}</button>` +
-    `<div class="ctl">${esc(CAT[g.cat])}</div><h2>${esc(g.name)}</h2><p class="lead">${esc(g.one)}</p>` +
+    `<div class="ctl">${esc(CAT[g.cat])}</div><h2>${esc(g.name)}</h2><p class="lead">${okx(g.one)}</p>` +
     (ING_CATS.includes(g.cat) ? `<a class="more" href="#ing">-ing 구별하기 — 동명사 · 현재분사 · 분사구문 →</a>` : '') +
-    `<div class="sec"><h4>이렇게 알아봐요</h4><ul>${g.sig.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+    `<div class="sec"><h4>이렇게 알아봐요</h4><ul>${g.sig.map(x => `<li>${okx(x)}</li>`).join('')}</ul></div>` +
     `<div class="sec"><h4>이렇게 해석해요</h4><div class="fm">${fm}</div></div>` +
-    `<div class="sec"><h4>해석 순서</h4><ol>${g.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` +
+    `<div class="sec"><h4>해석 순서</h4><ol>${g.steps.map(x => `<li>${okx(x)}</li>`).join('')}</ol></div>` +
     `<div class="sec pr"><h4>헷갈리는 것</h4><ul>${pr}</ul></div>` +
     `<div class="sec exs"><div class="exh"><h4>범위 문장으로 해부하기 · ${esc(PIDX[ex.i.split('-')[0]].s)} ${CIRC[ex.n - 1]}</h4><button type="button" class="pl sm" data-play="${ex.i}" aria-label="문장 듣기">▶</button></div><div class="en">${renderEn(ex, {hl: exO})}</div>` +
-    `<ol>${g.ex.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="tr">${esc(ex.r)}</div></div>` +
+    `<ol>${g.ex.lines.map(x => `<li>${okx(x)}</li>`).join('')}</ol><div class="tr">${esc(ex.r)}</div></div>` +
     `<div class="sec occ"><h4>시험 범위에서 이 문법이 나온 문장 ${Object.keys(bySid).length}개</h4>` +
     `<p class="empty">먼저 해석해 보고 「해석 보기」로 맞춰 보세요.</p>${items}</div></div>`;
 }
@@ -759,7 +788,7 @@ function ingPage(from) {
   const grp = rows.map(([name, c, pids, list]) => `<div class="sec igrp" style="${cvar(c)}"><h4>${esc(name)}<span class="n">${list.length}곳</span></h4>` +
     pids.map(p => { const L = list.filter(x => x[0] === p).sort((a, b) => S[a[1]].ord - S[b[1]].ord || S[a[1]].o[a[2]][1] - S[b[1]].o[b[2]][1]); if (!L.length) return '';
       return `<div class="sh">${esc(G[p].name)} · ${L.length}</div>` + L.map(([pp, sid, oi]) => { const s = S[sid], o = s.o[oi];
-        return `<a class="ir" href="#s-${sid}"><span class="s">${sLab(sid)}</span><span class="x">${enWithKeys(s, o[1], o[2], o[3])}</span>${o[4] ? `<span class="v">${esc(o[4])}</span>` : ''}</a>`; }).join(''); }).join('') + '</div>').join('');
+        return `<a class="ir" href="#s-${sid}"><span class="s">${sLab(sid)}</span><span class="x">${enWithKeys(s, o[1], o[2], o[3])}</span>${o[4] ? `<span class="v">${okx(o[4])}</span>` : ''}</a>`; }).join(''); }).join('') + '</div>').join('');
   $('#gpage').innerHTML = `<div style="${cvar('P')}">` +
     `<button type="button" class="back" data-back="${from || ''}">← ${from ? '보던 문장으로' : '문법 목록'}</button>` +
     `<div class="ctl">문법 비교</div><h2>${esc(I.title)} — ${esc(I.sub)}</h2><p class="lead">${esc(I.lead)}</p>` +
@@ -1052,7 +1081,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange', route);
 
 async function load() {
-  const r = await fetch('data.json?v=1212'); if (!r.ok) throw new Error(r.status);
+  const r = await fetch('data.json?v=1213'); if (!r.ok) throw new Error(r.status);
   const rd = r.body && r.body.getReader ? r.body.getReader() : null;
   if (!rd) return r.json();
   const parts = []; let n = 0;
