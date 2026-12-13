@@ -696,7 +696,8 @@ function renderChips() {
     const n = p.ss.length, d = p.ss.filter(s => st.ok[s.i]).length;
     return `<button type="button" class="pc${p.k === st.p ? ' on' : ''}${vtOf(p.k).length ? ' vtp' : ''}" data-p="${p.k}">${esc(p.s)}<small>${d ? (d === n ? '✓' : d + '/' + n) : ''}</small>${mustN(p.k) ? `<i class="pmn">${mustN(p.k)}</i>` : ''}</button>`;
   }).join('');
-  const on = $('#pchips .on'); if (on) on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  const c = $('#pchips'), on = c.querySelector('.on');   // 칩 줄만 가로로 맞춤 — 화면(세로)은 그대로 (12-13: 필수 체크·✓ 해석됨 누르면 맨 위로 튀던 것 고침)
+  if (on) { const cr = c.getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.left < cr.left) c.scrollLeft += r.left - cr.left - 8; else if (r.right > cr.right) c.scrollLeft += r.right - cr.right + 8; }
 }
 function renderPassage() {
   const p = PIDX[st.p]; renderChips();
