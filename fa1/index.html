@@ -61,7 +61,7 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
 <div class="tbar" id="tbar"></div>
 <div class="wrap">
   <h1>고1 Final 모의고사 1~3회 — 더 설명할 지문 · 문항 · 근거 문장</h1>
-  <p class="lead">학생들이 학습현황 앱에 입력한 Final 답(회차마다 마지막 입력)으로 문항마다 틀린 비율을 셉니다. 많이 틀린 지문부터, 그 지문에서 틀린 문항과 <b>정답 근거 문장</b>을 보여 줘요. 원장 화면에만 보입니다.</p>
+  <p class="lead">학생들이 학습현황 앱에 입력한 Final 답(회차마다 마지막 입력)으로 문항마다 틀린 비율을 셉니다. 처음엔 <b>내용 문항만</b>(대의·함의·빈칸·순서·삽입·무관·내용일치·요약, 어법·어휘 빼고) 보여 줘요. 많이 틀린 지문부터, 그 지문에서 틀린 문항과 <b>정답 근거 문장</b>을 보여 줘요. 원장 화면에만 보입니다.</p>
   <div class="ctl" id="ctl"></div>
   <div id="main"><div class="empty">불러오는 중…</div></div>
 </div>
@@ -76,9 +76,9 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     wol: 'https://script.google.com/macros/s/AKfycbwq4uCQD1Fvm1h2IumOB8_HJ4jkmZYfhidkMbBH5S4R_ZJVcyoLqXVWwV-M_v9_CmUk0Q/exec'
   };
   var CLS = [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']], CN = {}; CLS.forEach(function (c) { CN[c[0]] = c[1]; });
-  var D = {}, AT = '', CF = 'all', RF = 'all', MIN = 0;
-  try { var o = JSON.parse(localStorage.getItem('allcare-fa1') || '{}'); if (o.c) CF = o.c; if (o.r) RF = o.r; if (o.m != null) MIN = o.m; } catch (e) {}
-  function keep() { try { localStorage.setItem('allcare-fa1', JSON.stringify({ c: CF, r: RF, m: MIN })); } catch (e) {} }
+  var D = {}, AT = '', CF = 'all', RF = 'all', MIN = 0, TF = 'content';   // TF: content = 내용 문항만(어법·어휘 빼기)
+  try { var o = JSON.parse(localStorage.getItem('allcare-fa1') || '{}'); if (o.c) CF = o.c; if (o.r) RF = o.r; if (o.m != null) MIN = o.m; if (o.t) TF = o.t; } catch (e) {}
+  function keep() { try { localStorage.setItem('allcare-fa1', JSON.stringify({ c: CF, r: RF, m: MIN, t: TF })); } catch (e) {} }
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -118,7 +118,7 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
         (r.nums || []).forEach(function (n) { var id = R + '-' + n; (wrong[id] = wrong[id] || []).push(who); });
       });
     });
-    var items = META.items.filter(function (m) { return RF === 'all' || String(m.r) === RF; }).map(function (m) {
+    var items = META.items.filter(function (m) { return (RF === 'all' || String(m.r) === RF) && (TF === 'all' || (m.st !== '어법' && m.st !== '어휘')); }).map(function (m) {
       var w = wrong[m.r + '-' + m.n] || [], N = resp[m.r].length;
       return { m: m, w: w, N: N, rate: N ? w.length / N : 0 };
     });
@@ -135,6 +135,7 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
   function ctl() {
     var h = '<div class="seg" role="group" aria-label="반">' + [['all', '전체']].concat(CLS).map(function (c) { return '<button type="button" data-cf="' + c[0] + '" aria-pressed="' + (CF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="seg" role="group" aria-label="회차">' + [['all', '1~3회'], ['1', '1회'], ['2', '2회'], ['3', '3회']].map(function (c) { return '<button type="button" data-rf="' + c[0] + '" aria-pressed="' + (RF === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="유형">' + [['content', '내용 문항만'], ['all', '어법·어휘 포함']].map(function (c) { return '<button type="button" data-tf="' + c[0] + '" aria-pressed="' + (TF === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       '<div class="seg" role="group" aria-label="보일 문항">' + [[0, '문항 모두'], [0.3, '30% 이상'], [0.5, '50% 이상']].map(function (c) { return '<button type="button" data-min="' + c[0] + '" aria-pressed="' + (MIN === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
     var el = $('#ctl'); if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
   }
@@ -172,6 +173,7 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     if (t.dataset.cf) { CF = t.dataset.cf; keep(); bar(); render(); return; }
     if (t.dataset.rf) { RF = t.dataset.rf; keep(); bar(); render(); return; }
     if (t.dataset.min != null) { MIN = +t.dataset.min; keep(); render(); return; }
+    if (t.dataset.tf) { TF = t.dataset.tf; keep(); bar(); render(); return; }
   });
   bar(); render();
   if (KEY) load();
