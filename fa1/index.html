@@ -166,10 +166,12 @@ h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(
     var totN = st.items.reduce(function (a, x) { return a + x.N; }, 0), totW = st.items.reduce(function (a, x) { return a + x.w.length; }, 0);
     h += '<div class="sum"><span>문항 <b>' + st.items.length + '</b>개 · 응답 <b>' + totN + '</b>건</span><span>전체 오답률 <b>' + (totN ? pct(totW / totN) : '—') + '</b></span><span>오답률 50% 이상 문항 <b>' + st.hard.length + '</b>개</span></div>';
     if (!st.pass.length) { m.innerHTML = h + '<div class="empty">아직 입력한 학생이 없어요.</div>'; return; }
-    h += '<h2>지문별 설명 순서 (많이 틀린 지문부터)</h2><table class="rank"><thead><tr><th>순서</th><th>지문</th><th class="hide">내용</th><th>틀린 비율</th><th>문제집별</th><th class="hide">많이 틀린 문항</th></tr></thead><tbody>' +
+    h += '<h2>지문별 설명 순서 (많이 틀린 지문부터)</h2><table class="rank"><thead><tr><th>순서</th><th>지문</th><th class="hide">내용</th><th>틀린 비율 (틀린 수/푼 수)</th><th>문제집별 (틀린 수/푼 수)</th><th class="hide">많이 틀린 문항 (틀린 학생/푼 학생)</th></tr></thead><tbody>' +
       st.pass.map(function (p, i) {
-        var bys = Object.keys(p.sets).map(function (k) { var s = p.sets[k]; return k + ' ' + pct(s[0] / s[1]); }).join(' · ');
-        var top = p.its.filter(function (x) { return x.N >= 2 && x.rate >= 0.3; }).slice(0, 3).map(function (x) { return x.sn + ' ' + x.short + ' ' + x.n + '번 ' + x.ty + ' ' + pct(x.rate); }).join(' · ') || '—';
+        var bys = Object.keys(p.sets).map(function (k) { var s = p.sets[k]; return k + ' ' + pct(s[0] / s[1]) + ' (' + s[0] + '/' + s[1] + ')'; }).join(' · ');
+        var hot = p.its.filter(function (x) { return x.N >= 3 && x.rate >= 0.5; }).sort(function (a, b) { return b.w.length - a.w.length || b.rate - a.rate; });
+        if (!hot.length) hot = p.its.filter(function (x) { return x.N >= 2 && x.rate >= 0.3; });
+        var top = hot.slice(0, 3).map(function (x) { return x.sn + ' ' + x.short + ' ' + x.n + '번 ' + x.ty + ' ' + x.w.length + '/' + x.N + '명'; }).join(' · ') || '—';
         return '<tr><td class="r">' + (i + 1) + '</td><td><a href="#p-' + esc(p.k) + '">' + esc(plab(p.k)) + '</a></td><td class="hide">' + esc(META.titles[p.k] || '') + '</td><td class="r"><span class="bar"><i style="width:' + Math.round(p.rate * 100) + '%"></i></span>' + pct(p.rate) + ' <small>(' + p.W + '/' + p.N + ')</small></td><td>' + esc(bys) + '</td><td class="hide">' + esc(top) + '</td></tr>';
       }).join('') + '</tbody></table>';
     h += '<h2>지문마다 — 틀린 문항, 틀린 학생, 근거 문장(Final)</h2>';
