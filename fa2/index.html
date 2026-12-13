@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="https://allcare-edu.github.io/icon.png">
+<title>고2 오답 분석 · 원장</title>
+<style>
+/* 고2 직접 만든 문제 오답 분석 (2026-12-14) — 수업에서 더 설명할 지문·문항·근거 문장. Final 원장 대시보드 안에서 엶(원장키). 학생 화면 아님 */
+:root{--ink:#1d2433;--ink2:#3c4656;--sub:#5b6474;--line:#dfe3ea;--bg:#fff;--red:#C62828;--navy:#1F3864;--gold:#B8860B;--ok:#1B7F3B;--warn:#B45309;
+  --en:"Times New Roman",Tinos,Times,serif;--kr:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--kr)}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent}
+.tbar{border-bottom:2px solid var(--red);background:var(--bg);position:sticky;top:0;z-index:5}
+.tbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:1100px;margin:0 auto;padding:6px 14px;font-size:13px}
+.tbar .tt{color:var(--red);font-weight:800;font-size:14px}
+.tbar .tst{font-weight:800;color:var(--ink2)}.tbar .tst.ok{color:var(--ok)}.tbar .tst.err{color:var(--red)}
+.tbar .tn b{color:var(--gold)}.tbar .sp{flex:1}
+.tbar button.tb{color:var(--red);font-weight:800;border:1.5px solid var(--red);border-radius:999px;padding:3px 10px;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 14px 48px}
+h1{font-size:19px;margin:6px 0 2px;font-weight:800;color:var(--navy)}
+.lead{color:var(--sub);font-size:12.5px;margin:0 0 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;color:var(--navy);font-weight:700;padding:4px 11px;min-height:34px}
+.seg button+button{border-left:1.5px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.sum{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}
+.sum b{color:var(--navy)}
+h2{font-size:16px;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--navy);padding-left:8px}
+.rank{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}
+.rank th,.rank td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.rank th{color:var(--sub);font-weight:700;font-size:12px}
+.rank td.r{white-space:nowrap;font-weight:800}
+.rank a{color:var(--navy);font-weight:800;text-decoration:none}
+.bar{display:inline-block;width:70px;height:8px;border:1.3px solid var(--red);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:5px}
+.bar i{display:block;height:100%;background:var(--red)}
+.pc{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0;scroll-margin-top:60px}
+.pc.hot{border-color:var(--red)}
+.pc .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pc .pk{font-weight:800;font-size:16px;color:var(--navy)}
+.pc .pt{font-weight:700;color:var(--ink2)}
+.pc .pr{margin-left:auto;font-weight:800;color:var(--red)}
+.it{border-top:1px dashed var(--line);padding:7px 0 4px;margin-top:6px}
+.it .rw{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px}
+.it .no{font-weight:800;color:var(--navy);white-space:nowrap}
+.it .ty{border:1.3px solid var(--navy);color:var(--navy);border-radius:5px;font-size:12px;font-weight:700;padding:0 6px;white-space:nowrap}
+.it .rt{font-weight:800;white-space:nowrap}
+.it .rt.h{color:var(--red)}.it .rt.m{color:var(--warn)}.it .rt.l{color:var(--ok)}
+.it .who{color:var(--sub);font-size:12.5px}
+.it .ev{margin:4px 0 2px;padding:5px 9px;border-left:3px solid var(--gold);font-size:13.5px;color:var(--ink)}
+.it .ev .en{font-family:var(--en);font-size:14.5px}
+.it details{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.it details summary{cursor:pointer;color:var(--navy);font-weight:700}
+.it details li{margin:2px 0}
+.empty{color:var(--sub);padding:28px 0;text-align:center}
+.err{color:var(--red);font-weight:700}
+@media(max-width:620px){.wrap{padding:6px 10px 40px}.rank .hide{display:none}.pc .pr{margin-left:0}}
+</style></head><body>
+<div class="tbar" id="tbar"></div>
+<div class="wrap">
+  <h1>고2 직접 만든 문제 오답 — 더 설명할 지문 · 문항 · 근거 문장</h1>
+  <p class="lead">학생들이 학습현황 앱에 입력한 <b>모든 직접 만든 문제</b>(Final · Pre-Final · 서술형 표 완성 등, 3STEP 제외)의 오답(회차마다 마지막 입력)으로 지문·문항마다 틀린 비율을 셉니다. 처음엔 <b>내용 문항만</b>(어법·어휘·서술형 빼고) 보여 줘요. 근거 문장은 Final 문항에 붙어 있어요. 원장 화면에만 보입니다.</p>
+  <div class="ctl" id="ctl"></div>
+  <div id="main"><div class="empty">불러오는 중…</div></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var META = {"items": [], "titles": {"01": "텃밭 생태계와 재배자의 개입", "02": "약속(commitment)과 사회생활", "03": "친숙함과 회상(두 단계 기억)", "04": "음식 글의 사회적 측면과 맛", "05": "연구비와 과학의 편향", "06": "대중음악과 음악의 접근성", "07": "위대한 과학자와 마태 효과", "08": "몸짓은 생각을 앞선다", "09": "사전 정의의 한계", "10": "식량 안보와 자급자족", "11": "스트레스와 해마", "12": "과학의 창의성과 베이즈 갱신", "13": "불평등한 집단 간 언어 차용", "14": "부에 대한 욕망과 기대", "15": "원근법과 하나의 시점", "16": "유가 하락과 경제", "17": "자신과 관련된 정보 처리", "18": "잡스의 비유와 가상 사무실", "19": "새끼 거북과 불빛", "20": "감각 기관과 뇌", "21": "발과 다리의 정직한 반응", "22": "이유와 전제의 사슬", "23": "이주에 대한 오해", "24": "정부의 화폐 발행과 금", "25": "감정과 의사 결정", "26": "선택의 폭정"}};  // Final 근거 문장(items)은 그 회차를 연 뒤에 넣음 — 정답이 먼저 새지 않게
+  var Q = new URLSearchParams(location.search), KEY = (Q.get('t') || '').trim();
+  var SRV = {
+    g2s: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'
+  };
+  var CLS = [['g2s', '수능집중반']], CN = {}; CLS.forEach(function (c) { CN[c[0]] = c[1]; });
+  var EV = {}; META.items.forEach(function (m) { EV[m.r + '-' + m.n] = m; });   // Final 근거 문장
+  var CONTENT_OUT = /어법|어휘|서술형/;
+  var D = {}, AT = '', CF = 'all', SF = 'all', MIN = 0, TF = 'content';
+  try { var o = JSON.parse(localStorage.getItem('allcare-fa2') || '{}'); if (o.c) CF = o.c; if (o.s) SF = o.s; if (o.m != null) MIN = o.m; if (o.t) TF = o.t; } catch (e) {}
+  function keep() { try { localStorage.setItem('allcare-fa2', JSON.stringify({ c: CF, s: SF, m: MIN, t: TF })); } catch (e) {} }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hms() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  var TAG2K = { '교①': 'T1', '교②': 'T2', '교③': 'T3' };
+  function pk(tag) { tag = String(tag || '').trim(); return TAG2K[tag] || (/^\d\d$/.test(tag) ? tag : ''); }
+  var JN = {"01": "자료집 29번", "02": "자료집 30번", "03": "자료집 31번", "04": "자료집 32번", "05": "자료집 33번", "06": "자료집 34번", "07": "자료집 35번", "08": "자료집 36번", "09": "자료집 37번", "10": "자료집 38번", "11": "자료집 39번", "12": "자료집 40번", "13": "자료집 41번", "14": "자료집 42번", "15": "자료집 43번", "16": "자료집 44번", "17": "자료집 45번", "18": "자료집 46번", "19": "자료집 47번", "20": "자료집 48번", "21": "자료집 49번", "22": "자료집 50번", "23": "자료집 51번", "24": "자료집 52번", "25": "자료집 53번", "26": "자료집 54-55번"};
+  function plab(k) { return '지문 ' + k + (JN[k] ? ' (' + JN[k] + ')' : ''); }
+  function sname(st) { return st.key === 'Final' ? 'Final' : (st.key === 'PreFinal' || st.key === 'PF') ? 'Pre-Final' : (st.sname || st.label || st.key).replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+  function skip(st) { return /3STEP|STEP/i.test(st.key + ' ' + (st.label || '')) || st.mode === 'check'; }
+  function api(cid, fn, args) {
+    return fetch(SRV[cid], { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.error) throw new Error(j.error); return j ? j.result : null; });
+  }
+  function allSets() { var seen = {}, out = []; CLS.forEach(function (c) { var d = D[c[0]]; (d && d.sets || []).forEach(function (st) { if (!skip(st) && !seen[st.key]) { seen[st.key] = 1; out.push([st.key, sname(st)]); } }); }); return out; }
+  function bar() {
+    var errs = CLS.filter(function (c) { return D[c[0]] && D[c[0]].err; });
+    var s = !AT ? ['', '학생 입력 불러오는 중…'] : errs.some(function (c) { return /키/.test(D[c[0]].err); }) ? ['err', '⚠ 원장 키가 맞지 않아요'] :
+      errs.length ? ['err', '⚠ ' + errs.map(function (c) { return CN[c[0]]; }).join('·') + ' 반을 읽지 못했어요'] : ['ok', '☁ 학생 입력 ' + AT + ' 기준'];
+    var st = AT ? stats() : null, top = st ? st.pass.slice(0, 3).map(function (p) { return p.k; }).join('·') : '';
+    var html = '<div class="in"><b class="tt">원장 · 오답 분석(직접 만든 문제)</b><span class="tst ' + s[0] + '">' + esc(s[1]) + '</span>' +
+      '<span class="tn">' + (top ? '먼저 설명할 지문 <b>' + esc(top) + '</b>' : '직접 만든 문제') + '</span><span class="sp"></span>' +
+      '<button class="tb" type="button" data-rl="1">↻ 학생 입력 다시 읽기</button></div>';
+    var el = $('#tbar'); if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
+  }
+  function load() {
+    AT = ''; bar();
+    return Promise.all(CLS.map(function (c) {
+      return api(c[0], 'apiAnAll', [KEY]).then(function (r) { D[c[0]] = r || {}; }, function (e) { D[c[0]] = { err: String((e && e.message) || e) }; });
+    })).then(function () { AT = hms(); bar(); render(); });
+  }
+  // 문항(문제집·회차·번호)마다 응답한 학생 · 틀린 학생 — 반마다 그 반 문제집 정보로 셈
+  function stats() {
+    var cls = CLS.filter(function (c) { return CF === 'all' || CF === c[0]; });
+    var IT = {}, nSet = {};
+    cls.forEach(function (c) {
+      var d = D[c[0]]; if (!d || !d.recs || !d.sets) return;
+      var nm = {}; (d.students || []).forEach(function (s) { nm[s.code] = s.name; });
+      var types = d.types || [], SETS = {};
+      d.sets.forEach(function (st) { if (!skip(st) && (SF === 'all' || SF === st.key)) SETS[st.key] = st; });
+      var resp = {};
+      d.recs.forEach(function (r) {
+        var st = SETS[r.key]; if (!st || !nm[r.code]) return;
+        var b = (st.blocks || [])[r.bi]; if (!b) return;
+        var who = nm[r.code] + (CF === 'all' && CLS.length > 1 ? '(' + CN[c[0]] + ')' : '');
+        var ps = String(st.p || '').split(','), ts = String(st.t || '').split(','), wrong = {};
+        (r.nums || []).forEach(function (n) { wrong[n] = 1; });
+        for (var id = b.from; id <= b.to; id++) {
+          var n = id - b.base; if (b.items && b.items.indexOf(n) < 0) continue;
+          var k = pk(ps[id - 1]); if (!k) continue;
+          var ty = types[+ts[id - 1]] || '';
+          if (TF === 'content' && CONTENT_OUT.test(ty)) continue;
+          var key = st.key + '|' + r.bi + '|' + n;
+          var it = IT[key] = IT[key] || { set: st.key, sn: sname(st), bi: r.bi, short: b.short, n: n, k: k, ty: ty, N: 0, w: [] };
+          it.N++; if (wrong[n]) it.w.push(who);
+        }
+        nSet[st.key] = 1;
+      });
+    });
+    var items = Object.keys(IT).map(function (x) { var it = IT[x]; it.rate = it.N ? it.w.length / it.N : 0; return it; });
+    var byP = {};
+    items.forEach(function (x) { var p = byP[x.k] = byP[x.k] || { k: x.k, its: [], W: 0, N: 0, sets: {} }; p.its.push(x); p.W += x.w.length; p.N += x.N; var s = p.sets[x.sn] = p.sets[x.sn] || [0, 0]; s[0] += x.w.length; s[1] += x.N; });
+    var pass = Object.keys(byP).map(function (k) { var p = byP[k]; p.rate = p.N ? p.W / p.N : 0; p.its.sort(function (a, b) { return b.rate - a.rate || b.w.length - a.w.length; }); return p; })
+      .filter(function (p) { return p.N; }).sort(function (a, b) { return b.rate - a.rate || b.W - a.W; });
+    return { items: items, pass: pass, hard: items.filter(function (x) { return x.N >= 2 && x.rate >= 0.5; }), sets: Object.keys(nSet) };
+  }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function rcls(x) { return x >= 0.5 ? 'h' : x >= 0.3 ? 'm' : 'l'; }
+  function evHTML(ev) { return esc(ev).replace(/([A-Za-z][A-Za-z ,'’;:\-—–"“”()….?!]{18,})/g, '<span class="en">$1</span>'); }
+  function ctl() {
+    var sets = AT ? allSets() : [];
+    var h = (CLS.length > 1 ? '<div class="seg" role="group" aria-label="반">' + [['all', '전체']].concat(CLS).map(function (c) { return '<button type="button" data-cf="' + c[0] + '" aria-pressed="' + (CF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="seg" role="group" aria-label="문제집">' + [['all', '문제집 모두']].concat(sets).map(function (c) { return '<button type="button" data-sf="' + esc(c[0]) + '" aria-pressed="' + (SF === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="유형">' + [['content', '내용 문항만'], ['all', '어법·어휘 포함']].map(function (c) { return '<button type="button" data-tf="' + c[0] + '" aria-pressed="' + (TF === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="보일 문항">' + [[0, '문항 모두'], [0.3, '30% 이상'], [0.5, '50% 이상']].map(function (c) { return '<button type="button" data-min="' + c[0] + '" aria-pressed="' + (MIN === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    var el = $('#ctl'); if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+  }
+  function render() {
+    ctl();
+    var m = $('#main');
+    if (!KEY) { m.innerHTML = '<div class="empty">원장 주소로 열어 주세요.</div>'; return; }
+    if (!AT) { m.innerHTML = '<div class="empty">학생 입력 불러오는 중…</div>'; return; }
+    var st = stats(), h = '';
+    var totN = st.items.reduce(function (a, x) { return a + x.N; }, 0), totW = st.items.reduce(function (a, x) { return a + x.w.length; }, 0);
+    h += '<div class="sum"><span>문항 <b>' + st.items.length + '</b>개 · 응답 <b>' + totN + '</b>건</span><span>전체 오답률 <b>' + (totN ? pct(totW / totN) : '—') + '</b></span><span>오답률 50% 이상 문항 <b>' + st.hard.length + '</b>개</span></div>';
+    if (!st.pass.length) { m.innerHTML = h + '<div class="empty">아직 입력한 학생이 없어요.</div>'; return; }
+    h += '<h2>지문별 설명 순서 (많이 틀린 지문부터)</h2><table class="rank"><thead><tr><th>순서</th><th>지문</th><th class="hide">내용</th><th>틀린 비율 (틀린 수/푼 수)</th><th>문제집별 (틀린 수/푼 수)</th><th class="hide">많이 틀린 문항 (틀린 학생/푼 학생)</th></tr></thead><tbody>' +
+      st.pass.map(function (p, i) {
+        var bys = Object.keys(p.sets).map(function (k) { var s = p.sets[k]; return k + ' ' + pct(s[0] / s[1]) + ' (' + s[0] + '/' + s[1] + ')'; }).join(' · ');
+        var hot = p.its.filter(function (x) { return x.N >= 3 && x.rate >= 0.5; }).sort(function (a, b) { return b.w.length - a.w.length || b.rate - a.rate; });
+        if (!hot.length) hot = p.its.filter(function (x) { return x.N >= 2 && x.rate >= 0.3; });
+        var top = hot.slice(0, 3).map(function (x) { return x.sn + ' ' + x.short + ' ' + x.n + '번 ' + x.ty + ' ' + x.w.length + '/' + x.N + '명'; }).join(' · ') || '—';
+        return '<tr><td class="r">' + (i + 1) + '</td><td><a href="#p-' + esc(p.k) + '">' + esc(plab(p.k)) + '</a></td><td class="hide">' + esc(META.titles[p.k] || '') + '</td><td class="r"><span class="bar"><i style="width:' + Math.round(p.rate * 100) + '%"></i></span>' + pct(p.rate) + ' <small>(' + p.W + '/' + p.N + ')</small></td><td>' + esc(bys) + '</td><td class="hide">' + esc(top) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    h += '<h2>지문마다 — 틀린 문항, 틀린 학생, 근거 문장(Final)</h2>';
+    st.pass.forEach(function (p) {
+      var its = p.its.filter(function (x) { return x.rate >= MIN && (x.w.length || MIN === 0); });
+      if (!its.length) return;
+      h += '<div class="pc' + (p.rate >= 0.4 ? ' hot' : '') + '" id="p-' + esc(p.k) + '"><div class="ph"><span class="pk">' + esc(plab(p.k)) + '</span><span class="pt">' + esc(META.titles[p.k] || '') + '</span><span class="pr">틀린 비율 ' + pct(p.rate) + ' (' + p.W + '/' + p.N + ')</span></div>' +
+        its.map(function (x) {
+          var ev = x.set === 'Final' ? EV[(x.bi + 1) + '-' + x.n] : null;
+          return '<div class="it"><div class="rw"><span class="no">' + esc(x.sn + ' ' + x.short + ' ' + x.n + '번') + '</span><span class="ty">' + esc(x.ty || '—') + '</span><span class="rt ' + rcls(x.rate) + '">' + pct(x.rate) + ' (' + x.w.length + '/' + x.N + '명)</span><span class="who">' + esc(x.w.join(', ')) + '</span></div>' +
+            (ev ? '<div class="ev">' + evHTML(ev.ev) + '</div>' + (ev.ex && ev.ex.length ? '<details><summary>정답 ' + '①②③④⑤'[ev.a - 1] + ' · 선지 해설</summary><ul>' + ev.ex.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></details>' : '') : '') + '</div>';
+        }).join('') + '</div>';
+    });
+    m.innerHTML = h;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.dataset.rl) { load(); return; }
+    if (t.dataset.cf) { CF = t.dataset.cf; keep(); bar(); render(); return; }
+    if (t.dataset.sf) { SF = t.dataset.sf; keep(); bar(); render(); return; }
+    if (t.dataset.min != null) { MIN = +t.dataset.min; keep(); render(); return; }
+    if (t.dataset.tf) { TF = t.dataset.tf; keep(); bar(); render(); return; }
+  });
+  bar(); render();
+  if (KEY) load();
+})();
+</script>
+</body></html>
