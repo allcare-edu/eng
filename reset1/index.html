@@ -94,7 +94,7 @@ h1{font-size:19px;margin:6px 0 2px;font-weight:800;color:var(--navy)}
     g2s: 'https://script.google.com/macros/s/AKfycbwASNJudyPhFj4MLn5cdNkerwkwFtMHma7ktvj2jtIL_YgT860Uku58Fsb5il6QcvwQBA/exec'
   };
   var CLS = G === 1 ? [['g1s', '수능'], ['hwa', '화목토'], ['wol', '월수금']] : [['g2s', '수능']];
-  var SETS = G === 1 ? [['Final', 'Final 모의고사'], ['PreFinal', 'Pre-Final']] : [['PreFinal', 'Pre-Final']];
+  var SETS = G === 1 ? [['Final', 'Final 모의고사'], ['PreFinal', 'Pre-Final']] : [['PF', 'Pre-Final']];   // 고2 서버의 Pre-Final 키는 PF
   var CN = {}; CLS.forEach(function (c) { CN[c[0]] = c[1]; });
   var LS = 'allcare-reset-dash-' + G;
   var SET = SETS[0][0], BI = -1, CF = 'all', D = {}, AT = '', SEL = new Set(), ASK = null, BUSY = false, DONE = '', ERR = '';
